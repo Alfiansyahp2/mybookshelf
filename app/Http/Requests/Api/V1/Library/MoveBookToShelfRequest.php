@@ -12,7 +12,7 @@ class MoveBookToShelfRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'shelf_id' => ['required', $this->ownedRule('shelves')],
+            'shelf_id' => $this->ownedUuidRule('shelves', true),
             'position' => 'nullable|integer|min:0',
         ];
     }

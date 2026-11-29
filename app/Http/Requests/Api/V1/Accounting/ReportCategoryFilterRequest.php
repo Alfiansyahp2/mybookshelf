@@ -10,7 +10,7 @@ class ReportCategoryFilterRequest extends DateRangeRequest
     public function rules(): array
     {
         return array_merge(parent::rules(), [
-            'category_id' => ['nullable', 'uuid', $this->ownedRule('expense_categories')],
+            'category_id' => $this->ownedUuidRule('expense_categories'),
         ]);
     }
 }

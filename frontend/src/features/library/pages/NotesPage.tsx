@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { StickyNote } from "lucide-react";
+import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import type { BooksFilterKey } from "@shared/api/queryKeys";
 import type { Book } from "@shared/types";
@@ -40,8 +41,8 @@ export default function NotesPage() {
             ...(filter === "with_notes"
                 ? { has_notes: true }
                 : filter === "without_notes"
-                  ? { has_notes: false }
-                  : {}),
+                    ? { has_notes: false }
+                    : {}),
             ...(debouncedSearch ? { search: debouncedSearch } : {}),
             per_page: 500,
         }),
@@ -92,12 +93,13 @@ export default function NotesPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center py-20">
+            <>
                 <SEO title={t("navigation.notes", "Notes")} />
-                <p className="text-walnut">
-                    {t("notes.loading", "Loading reading notes...")}
-                </p>
-            </div>
+                <BookLoader
+                    variant="page"
+                    label={t("notes.loading", "Loading reading notes...")}
+                />
+            </>
         );
     }
 

@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import type { AxiosError } from "axios";
+import { BookInlineLoader } from "@shared/components/ui/BookLoader";
 import Modal from "@shared/components/ui/Modal";
 import { useUpdateBook, useUploadCover } from "../../hooks/useBooks";
 import type { Book } from "@shared/types";
@@ -70,9 +71,9 @@ export default function EditBookModal({
                 isbn: book.isbn || "",
                 genres: book.genre
                     ? book.genre
-                          .split(",")
-                          .map((s) => s.trim())
-                          .filter(Boolean)
+                        .split(",")
+                        .map((s) => s.trim())
+                        .filter(Boolean)
                     : [],
                 language: book.language || "Indonesian",
                 publisher: book.publisher || "",
@@ -92,31 +93,31 @@ export default function EditBookModal({
                 purchaseCurrency: book.purchaseCurrency || "IDR",
                 acquisitionType:
                     book.purchaseLocation?.startsWith("Borrowed from: ") ||
-                    book.personalNotes?.startsWith("Borrowed from: ")
+                        book.personalNotes?.startsWith("Borrowed from: ")
                         ? "borrowed"
                         : book.isGift ||
-                          book.purchaseLocation?.startsWith("Gift from: ") ||
-                          book.personalNotes?.startsWith("Gift from: ")
-                          ? "gift"
-                          : "purchased",
+                            book.purchaseLocation?.startsWith("Gift from: ") ||
+                            book.personalNotes?.startsWith("Gift from: ")
+                            ? "gift"
+                            : "purchased",
                 giftFrom: book.purchaseLocation?.startsWith("Gift from: ")
                     ? book.purchaseLocation.replace("Gift from: ", "")
                     : book.personalNotes?.startsWith("Gift from: ")
-                      ? book.personalNotes.replace("Gift from: ", "").split('\n')[0]
-                      : "",
+                        ? book.personalNotes.replace("Gift from: ", "").split('\n')[0]
+                        : "",
                 borrowedFrom: book.purchaseLocation?.startsWith("Borrowed from: ")
                     ? book.purchaseLocation.replace("Borrowed from: ", "")
                     : book.personalNotes?.startsWith("Borrowed from: ")
-                      ? book.personalNotes.replace("Borrowed from: ", "").split('\n')[0]
-                      : "",
+                        ? book.personalNotes.replace("Borrowed from: ", "").split('\n')[0]
+                        : "",
                 borrowedBy: book.borrowedBy || "",
                 borrowedDate:
                     book.borrowedDate?.split("T")[0] ||
                     new Date().toISOString().split("T")[0],
                 dueDate: book.dueDate?.split("T")[0] || "",
-                purchaseLocation: 
+                purchaseLocation:
                     book.purchaseLocation && !book.purchaseLocation.startsWith("Gift from: ") && !book.purchaseLocation.startsWith("Borrowed from: ")
-                        ? book.purchaseLocation 
+                        ? book.purchaseLocation
                         : "",
             });
         }
@@ -203,17 +204,17 @@ export default function EditBookModal({
                         formData.acquisitionType !== "purchased"
                             ? undefined
                             : formData.purchasePrice
-                              ? parseFloat(formData.purchasePrice)
-                              : undefined,
+                                ? parseFloat(formData.purchasePrice)
+                                : undefined,
                     purchaseCurrency: formData.purchaseCurrency,
                     purchaseLocation:
                         formData.acquisitionType === "purchased"
                             ? formData.purchaseLocation
                             : formData.acquisitionType === "gift" && formData.giftFrom
-                              ? `Gift from: ${formData.giftFrom}`
-                              : formData.acquisitionType === "borrowed" && formData.borrowedFrom
-                                ? `Borrowed from: ${formData.borrowedFrom}`
-                                : undefined,
+                                ? `Gift from: ${formData.giftFrom}`
+                                : formData.acquisitionType === "borrowed" && formData.borrowedFrom
+                                    ? `Borrowed from: ${formData.borrowedFrom}`
+                                    : undefined,
                     isGift: formData.acquisitionType === "gift",
                     status: formData.status,
                     personalNotes: book.personalNotes, // Keep original personalNotes intact
@@ -337,7 +338,7 @@ export default function EditBookModal({
                             <div className="opacity-0 group-hover:opacity-100 transition-opacity duration-200 text-center text-white">
                                 {isUploading ? (
                                     <div className="flex flex-col items-center gap-2">
-                                        <div className="w-8 h-8 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                                        <BookInlineLoader tone="light" />
                                         <span className="text-xs font-medium">
                                             {t(
                                                 "modals.editBook.uploading",
@@ -351,13 +352,13 @@ export default function EditBookModal({
                                         <span className="text-xs font-medium">
                                             {coverPreview
                                                 ? t(
-                                                      "modals.editBook.change_cover",
-                                                      "Ganti Cover",
-                                                  )
+                                                    "modals.editBook.change_cover",
+                                                    "Ganti Cover",
+                                                )
                                                 : t(
-                                                      "modals.editBook.upload_cover",
-                                                      "Upload Cover",
-                                                  )}
+                                                    "modals.editBook.upload_cover",
+                                                    "Upload Cover",
+                                                )}
                                         </span>
                                     </div>
                                 )}

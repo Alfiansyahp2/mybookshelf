@@ -25,6 +25,55 @@ abstract class ApiFormRequest extends FormRequest
     }
 
     /**
+     * Validate UUID format with bail before hitting PostgreSQL ownership lookups.
+     *
+     * @return list<string|Exists>
+     */
+    protected function ownedUuidRule(string $table, bool $required = false): array
+    {
+        return [
+            'bail',
+            $required ? 'required' : 'nullable',
+            'uuid',
+            $this->ownedRule($table),
+        ];
+    }
+
+    /**
+     * Convert string boolean query flags ("true"/"false") before boolean validation.
+     *
+     * @param  list<string>  $fields
+     */
+    protected function normalizeBooleanQueryFields(array $fields): void
+    {
+        $normalized = [];
+
+        foreach ($fields as $field) {
+            if (! $this->has($field)) {
+                continue;
+            }
+
+            $raw = $this->input($field);
+            if ($raw === '' || $raw === null) {
+                $normalized[$field] = null;
+
+                continue;
+            }
+
+            if (is_string($raw)) {
+                $lower = strtolower(trim($raw));
+                if ($lower === 'true' || $lower === 'false') {
+                    $normalized[$field] = $lower === 'true';
+                }
+            }
+        }
+
+        if ($normalized !== []) {
+            $this->merge($normalized);
+        }
+    }
+
+    /**
      * Reusable hex color validation rules.
      *
      * @return list<string>

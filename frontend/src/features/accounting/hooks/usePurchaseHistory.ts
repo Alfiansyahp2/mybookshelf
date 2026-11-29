@@ -1,6 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import { apiClient } from "@shared/api/apiClient";
 import { queryKeys } from "@shared/api/queryKeys";
+import { useAuthUser } from "@shared/hooks/useAuthSession";
 
 export interface PurchaseHistoryData {
     month: string;
@@ -25,6 +26,9 @@ export interface PurchaseHistoryResponse {
 }
 
 export function usePurchaseHistory(months: number = 12) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery<PurchaseHistoryResponse>({
         queryKey: queryKeys.books.purchaseHistory(months),
         queryFn: async () => {
@@ -44,6 +48,7 @@ export function usePurchaseHistory(months: number = 12) {
 
             return response as PurchaseHistoryResponse;
         },
+        enabled: isAuthenticated,
         staleTime: 1000 * 60 * 5, // 5 minutes
     });
 }

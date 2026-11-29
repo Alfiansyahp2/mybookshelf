@@ -1,25 +1,71 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+    useQuery,
+    useMutation,
+    useQueryClient,
+    type QueryClient,
+} from "@tanstack/react-query";
+import { queryKeys } from "@shared/api/queryKeys";
+import { useAuthUser } from "@shared/hooks/useAuthSession";
 import { expensesApi } from "../api/accounting.api";
 import type {
     ExpenseFormData,
     ExpenseFilters,
 } from "../types/accounting";
 
+function invalidateExpenseRelatedQueries(
+    queryClient: QueryClient,
+    expenseId?: string,
+) {
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.expenses(),
+    });
+    if (expenseId) {
+        queryClient.invalidateQueries({
+            queryKey: queryKeys.accounting.expense(expenseId),
+        });
+    }
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.budgets(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.budgetSummary(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.topSpendingCategories(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.overview(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.reports(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.analytics.dashboard(),
+    });
+}
+
 // Get all expenses
 export function useExpenses(filters?: ExpenseFilters) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["expenses", filters],
+        queryKey: queryKeys.accounting.expenses(filters),
         queryFn: () => expensesApi.getExpenses(filters),
+        enabled: isAuthenticated,
         staleTime: 1000 * 60, // 1 minute
     });
 }
 
 // Get single expense
 export function useExpense(id: string) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["expenses", id],
+        queryKey: queryKeys.accounting.expense(id),
         queryFn: () => expensesApi.getExpense(id),
-        enabled: !!id,
+        enabled: isAuthenticated && !!id,
     });
 }
 
@@ -30,10 +76,7 @@ export function useCreateExpense() {
     return useMutation({
         mutationFn: (data: ExpenseFormData) => expensesApi.createExpense(data),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["expenses"] });
-            queryClient.invalidateQueries({
-                queryKey: ["accounting-overview"],
-            });
+            invalidateExpenseRelatedQueries(queryClient);
         },
     });
 }
@@ -51,13 +94,7 @@ export function useUpdateExpense() {
             data: Partial<ExpenseFormData>;
         }) => expensesApi.updateExpense(id, data),
         onSuccess: (_, variables) => {
-            queryClient.invalidateQueries({ queryKey: ["expenses"] });
-            queryClient.invalidateQueries({
-                queryKey: ["expenses", variables.id],
-            });
-            queryClient.invalidateQueries({
-                queryKey: ["accounting-overview"],
-            });
+            invalidateExpenseRelatedQueries(queryClient, variables.id);
         },
     });
 }
@@ -68,11 +105,8 @@ export function useDeleteExpense() {
 
     return useMutation({
         mutationFn: (id: string) => expensesApi.deleteExpense(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["expenses"] });
-            queryClient.invalidateQueries({
-                queryKey: ["accounting-overview"],
-            });
+        onSuccess: (_, id) => {
+            invalidateExpenseRelatedQueries(queryClient, id);
         },
     });
 }
@@ -97,7 +131,10 @@ export function useUploadReceipt() {
         }) => expensesApi.uploadReceipt(id, receiptData),
         onSuccess: (_, variables) => {
             queryClient.invalidateQueries({
-                queryKey: ["expenses", variables.id],
+                queryKey: queryKeys.accounting.expenses(),
+            });
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.accounting.expense(variables.id),
             });
         },
     });
@@ -110,10 +147,7 @@ export function useDuplicateExpense() {
     return useMutation({
         mutationFn: (id: string) => expensesApi.duplicateExpense(id),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["expenses"] });
-            queryClient.invalidateQueries({
-                queryKey: ["accounting-overview"],
-            });
+            invalidateExpenseRelatedQueries(queryClient);
         },
     });
 }
@@ -123,9 +157,13 @@ export function useExpensesByCategory(params?: {
     start_date?: string;
     end_date?: string;
 }) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["expenses", "by-category", params],
+        queryKey: queryKeys.accounting.expensesByCategory(params),
         queryFn: () => expensesApi.getExpensesByCategory(params),
+        enabled: isAuthenticated,
         staleTime: 1000 * 60, // 1 minute
     });
 }
@@ -135,9 +173,13 @@ export function useTotalExpenses(params?: {
     start_date?: string;
     end_date?: string;
 }) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["expenses", "total", params],
+        queryKey: queryKeys.accounting.expensesTotal(params),
         queryFn: () => expensesApi.getTotalExpenses(params),
+        enabled: isAuthenticated,
         staleTime: 1000 * 60, // 1 minute
     });
 }
@@ -149,13 +191,7 @@ export function useMarkAsPaid() {
     return useMutation({
         mutationFn: (id: string) => expensesApi.markAsPaid(id),
         onSuccess: (_, id) => {
-            queryClient.invalidateQueries({ queryKey: ["expenses"] });
-            queryClient.invalidateQueries({
-                queryKey: ["expenses", id],
-            });
-            queryClient.invalidateQueries({
-                queryKey: ["accounting-overview"],
-            });
+            invalidateExpenseRelatedQueries(queryClient, id);
         },
     });
 }

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { motion } from "framer-motion";
 import {
     Wallet,
@@ -6,17 +5,12 @@ import {
     TrendingDown,
     AlertCircle,
     Target,
-    Plus,
-    Edit,
-    Trash2,
 } from "lucide-react";
-import {
-    useBudgets,
-    useBudgetProgress,
-} from "../hooks/useBudgets";
-import { useBudgetSummary } from "../hooks/useBudgets";
+import { useBudgets, useBudgetSummary } from "../hooks/useBudgets";
 import type { Budget } from "../types/accounting";
 import { useTranslation } from "react-i18next";
+import BookLoader from "@shared/components/ui/BookLoader";
+
 interface BudgetTrackerProps {
     userId?: string;
     period?: "monthly" | "yearly" | "all";
@@ -26,29 +20,28 @@ export default function BudgetTracker({
     period = "monthly",
 }: BudgetTrackerProps) {
     const { t } = useTranslation();
-    const [, setShowCreateModal] = useState(false);
-    const [, setSelectedBudget] = useState<Budget | null>(null);
     const { data: budgetsResponse, isLoading } = useBudgets({
         is_active: true,
         period,
     });
-    const { data: summaryResponse } = useBudgetSummary();
+    const { data: summary } = useBudgetSummary();
 
-    const budgets = Array.isArray(budgetsResponse?.data?.data)
-        ? budgetsResponse.data.data
-        : Array.isArray(budgetsResponse?.data)
-            ? budgetsResponse.data
-            : [];
-    const summary = summaryResponse?.data || null;
+    const budgets = Array.isArray(budgetsResponse?.data)
+        ? budgetsResponse.data
+        : Array.isArray(budgetsResponse)
+          ? budgetsResponse
+          : [];
 
     if (isLoading) {
         return (
-            <div className="bg-cream border border-beige rounded-lg shadow-sm p-6">
-                <div className="animate-pulse space-y-4">
-                    <div className="h-4 bg-beige rounded w-1/4"></div>
-                    <div className="h-32 bg-beige rounded"></div>
-                </div>
-            </div>
+            <BookLoader
+                size="sm"
+                className="py-12"
+                label={t(
+                    "accounting.loading_budgets",
+                    "Memuat anggaran buku...",
+                )}
+            />
         );
     }
 
@@ -67,7 +60,9 @@ export default function BudgetTracker({
                             </p>
                             <p className="text-2xl font-bold font-serif text-darkBrown">
                                 Rp{" "}
-                                {(summary?.total_budget || 0).toLocaleString()}
+                                {Number(
+                                    summary?.total_budget ?? 0,
+                                ).toLocaleString()}
                             </p>
                         </div>
                         <Wallet className="w-8 h-8 text-blue-500" />
@@ -85,7 +80,9 @@ export default function BudgetTracker({
                             </p>
                             <p className="text-2xl font-bold font-serif text-darkBrown">
                                 Rp{" "}
-                                {(summary?.total_spent || 0).toLocaleString()}
+                                {Number(
+                                    summary?.total_spent ?? 0,
+                                ).toLocaleString()}
                             </p>
                         </div>
                         <TrendingDown className="w-8 h-8 text-green-500" />
@@ -103,8 +100,8 @@ export default function BudgetTracker({
                             </p>
                             <p className="text-2xl font-bold font-serif text-darkBrown">
                                 Rp{" "}
-                                {(
-                                    summary?.total_remaining || 0
+                                {Number(
+                                    summary?.total_remaining ?? 0,
                                 ).toLocaleString()}
                             </p>
                         </div>
@@ -119,27 +116,28 @@ export default function BudgetTracker({
                                 {t("accounting.budget_tracker.usage", "Usage")}
                             </p>
                             <p className="text-2xl font-bold font-serif text-darkBrown">
-                                {summary?.overall_usage_percentage?.toFixed(
-                                    1,
-                                ) || 0}
+                                {Number(
+                                    summary?.overall_usage_percentage ?? 0,
+                                ).toFixed(1)}
                                 %
                             </p>
                         </div>
                         <div
-                            className={`w-8 h-8 rounded-full flex items-center justify-center ${(summary?.overall_usage_percentage || 0) > 80
-                                ? "bg-red-100"
-                                : "bg-green-100"
-                                }`}
+                            className={`w-8 h-8 rounded-full flex items-center justify-center ${
+                                (summary?.overall_usage_percentage ?? 0) > 80
+                                    ? "bg-red-100"
+                                    : "bg-green-100"
+                            }`}
                         >
                             <span
                                 className={
-                                    (summary?.overall_usage_percentage || 0) >
-                                        80
+                                    (summary?.overall_usage_percentage ?? 0) >
+                                    80
                                         ? "text-red-600"
                                         : "text-green-600"
                                 }
                             >
-                                {(summary?.overall_usage_percentage || 0) > 80
+                                {(summary?.overall_usage_percentage ?? 0) > 80
                                     ? "!"
                                     : "✓"}
                             </span>
@@ -157,54 +155,23 @@ export default function BudgetTracker({
                             "Active Budgets",
                         )}
                     </h3>
-                    <button
-                        onClick={() => setShowCreateModal(true)}
-                        className="flex items-center gap-2 px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition-colors"
-                    >
-                        <Plus className="w-4 h-4" />
-                        {t(
-                            "accounting.budget_tracker.add_budget",
-                            "Add Budget",
-                        )}
-                    </button>
                 </div>
 
                 <div className="p-6">
                     {budgets.length === 0 ? (
                         <div className="text-center py-12">
                             <Wallet className="w-12 h-12 mx-auto text-gray-400 mb-4" />
-                            <p className="text-walnut/80 mb-4">
+                            <p className="text-walnut/80">
                                 {t(
                                     "accounting.budget_tracker.no_budgets",
                                     "No budgets set up yet",
                                 )}
                             </p>
-                            <button
-                                onClick={() => setShowCreateModal(true)}
-                                className="text-blue-600 hover:text-blue-700 font-medium"
-                            >
-                                {t(
-                                    "accounting.budget_tracker.create_first",
-                                    "Create your first budget",
-                                )}
-                            </button>
                         </div>
                     ) : (
                         <div className="space-y-4">
                             {budgets.map((budget: Budget) => (
-                                <BudgetCard
-                                    key={budget.id}
-                                    budget={budget}
-                                    onViewDetails={() =>
-                                        setSelectedBudget(budget)
-                                    }
-                                    onEdit={() => {
-                                        /* Handle edit */
-                                    }}
-                                    onDelete={() => {
-                                        /* Handle delete */
-                                    }}
-                                />
+                                <BudgetCard key={budget.id} budget={budget} />
                             ))}
                         </div>
                     )}
@@ -212,8 +179,8 @@ export default function BudgetTracker({
             </div>
 
             {/* Alerts Summary */}
-            {summary?.data?.exceeded_count > 0 ||
-                summary?.data?.warning_count > 0 ? (
+            {(summary?.exceeded_count ?? 0) > 0 ||
+            (summary?.warning_count ?? 0) > 0 ? (
                 <div className="bg-cream border border-beige rounded-lg shadow-sm p-6">
                     <h4 className="text-lg font-semibold text-darkBrown mb-4">
                         {t(
@@ -222,7 +189,7 @@ export default function BudgetTracker({
                         )}
                     </h4>
                     <div className="space-y-3">
-                        {summary?.data?.exceeded_count > 0 && (
+                        {(summary?.exceeded_count ?? 0) > 0 && (
                             <motion.div
                                 initial={{ opacity: 0, x: -20 }}
                                 animate={{ opacity: 1, x: 0 }}
@@ -237,8 +204,7 @@ export default function BudgetTracker({
                                             "accounting.budget_tracker.budgets_exceeded",
                                             "{{count}} Budget(s) Exceeded",
                                             {
-                                                count: summary.data
-                                                    .exceeded_count,
+                                                count: summary?.exceeded_count,
                                             },
                                         )}
                                     </p>
@@ -252,7 +218,7 @@ export default function BudgetTracker({
                             </motion.div>
                         )}
 
-                        {summary?.data?.warning_count > 0 && (
+                        {(summary?.warning_count ?? 0) > 0 && (
                             <motion.div
                                 initial={{ opacity: 0, x: -20 }}
                                 animate={{ opacity: 1, x: 0 }}
@@ -267,8 +233,7 @@ export default function BudgetTracker({
                                             "accounting.budget_tracker.budgets_warning",
                                             "{{count}} Budget(s) at Warning Level",
                                             {
-                                                count: summary.data
-                                                    .warning_count,
+                                                count: summary?.warning_count,
                                             },
                                         )}
                                     </p>
@@ -291,25 +256,38 @@ export default function BudgetTracker({
 // Budget Card Component
 interface BudgetCardProps {
     budget: Budget;
-    onViewDetails: () => void;
-    onEdit: () => void;
-    onDelete: () => void;
 }
 
-function BudgetCard({
-    budget,
-    onViewDetails,
-    onEdit,
-    onDelete,
-}: BudgetCardProps) {
+function BudgetCard({ budget }: BudgetCardProps) {
     const { t } = useTranslation();
-    const { data: progress } = useBudgetProgress(budget.id);
+
+    const budgetAmount = Number(
+        budget.amount_base_currency ?? budget.amount ?? 0,
+    );
+    const totalSpent = Number(budget.total_spent ?? 0);
+    const remainingAmount = Number(
+        budget.remaining_amount ?? Math.max(0, budgetAmount - totalSpent),
+    );
+    const usagePercentage = Number(
+        budget.usage_percentage ??
+            (budgetAmount > 0 ? (totalSpent / budgetAmount) * 100 : 0),
+    );
+    const derivedStatus =
+        budget.status ??
+        (!budget.is_active
+            ? "inactive"
+            : usagePercentage > 100
+              ? "exceeded"
+              : usagePercentage >= Number(budget.alert_threshold ?? 80)
+                ? "warning"
+                : "healthy");
+
     const StatusIcon =
-        budget.status === "exceeded"
+        derivedStatus === "exceeded"
             ? TrendingUp
-            : budget.status === "warning"
-                ? AlertCircle
-                : Target;
+            : derivedStatus === "warning"
+              ? AlertCircle
+              : Target;
 
     return (
         <motion.div
@@ -321,7 +299,7 @@ function BudgetCard({
                 <div className="flex-1">
                     <div className="flex items-center gap-3 mb-2">
                         <div
-                            className={`p-2 rounded-lg ${getBudgetStatusColor(budget.status || "healthy")}`}
+                            className={`p-2 rounded-lg ${getBudgetStatusColor(derivedStatus)}`}
                         >
                             <StatusIcon className="w-4 h-4" />
                         </div>
@@ -345,29 +323,6 @@ function BudgetCard({
                         </div>
                     )}
                 </div>
-                <div className="flex items-center gap-2">
-                    <button
-                        onClick={onViewDetails}
-                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-                        title="View details"
-                    >
-                        <Target className="w-4 h-4 text-gray-500" />
-                    </button>
-                    <button
-                        onClick={onEdit}
-                        className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors"
-                        title="Edit budget"
-                    >
-                        <Edit className="w-4 h-4 text-gray-500" />
-                    </button>
-                    <button
-                        onClick={onDelete}
-                        className="p-2 hover:bg-red-100 dark:hover:bg-red-900 rounded-lg transition-colors"
-                        title="Delete budget"
-                    >
-                        <Trash2 className="w-4 h-4 text-gray-500" />
-                    </button>
-                </div>
             </div>
 
             {/* Progress Bar */}
@@ -377,24 +332,26 @@ function BudgetCard({
                         {t("accounting.budget_tracker.progress", "Progress")}
                     </span>
                     <span
-                        className={`font-medium ${(progress?.usage_percentage || 0) > 80
-                            ? "text-red-600"
-                            : "text-darkBrown"
-                            }`}
+                        className={`font-medium ${
+                            usagePercentage > 80
+                                ? "text-red-600"
+                                : "text-darkBrown"
+                        }`}
                     >
-                        {progress?.usage_percentage?.toFixed(1)}%
+                        {usagePercentage.toFixed(1)}%
                     </span>
                 </div>
                 <div className="w-full bg-beige rounded-full h-2">
                     <div
-                        className={`h-2 rounded-full transition-all ${(progress?.usage_percentage || 0) > 80
-                            ? "bg-red-500"
-                            : (progress?.usage_percentage || 0) > 50
-                                ? "bg-yellow-500"
-                                : "bg-green-500"
-                            }`}
+                        className={`h-2 rounded-full transition-all ${
+                            usagePercentage > 80
+                                ? "bg-red-500"
+                                : usagePercentage > 50
+                                  ? "bg-yellow-500"
+                                  : "bg-green-500"
+                        }`}
                         style={{
-                            width: `${Math.min(progress?.usage_percentage || 0, 100)}%`,
+                            width: `${Math.min(usagePercentage, 100)}%`,
                         }}
                     />
                 </div>
@@ -407,7 +364,7 @@ function BudgetCard({
                         {t("accounting.budget_tracker.budget", "Budget")}
                     </p>
                     <p className="font-medium text-darkBrown">
-                        Rp {progress?.budget_amount?.toLocaleString() || 0}
+                        Rp {budgetAmount.toLocaleString()}
                     </p>
                 </div>
                 <div>
@@ -415,7 +372,7 @@ function BudgetCard({
                         {t("accounting.budget_tracker.spent", "Spent")}
                     </p>
                     <p className="font-medium text-darkBrown">
-                        Rp {progress?.total_spent?.toLocaleString() || 0}
+                        Rp {totalSpent.toLocaleString()}
                     </p>
                 </div>
                 <div>
@@ -423,12 +380,13 @@ function BudgetCard({
                         {t("accounting.budget_tracker.remaining", "Remaining")}
                     </p>
                     <p
-                        className={`font-medium ${(progress?.remaining_amount || 0) < 0
-                            ? "text-red-600"
-                            : "text-green-600"
-                            }`}
+                        className={`font-medium ${
+                            remainingAmount < 0
+                                ? "text-red-600"
+                                : "text-green-600"
+                        }`}
                     >
-                        Rp {progress?.remaining_amount?.toLocaleString() || 0}
+                        Rp {remainingAmount.toLocaleString()}
                     </p>
                 </div>
             </div>

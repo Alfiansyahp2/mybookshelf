@@ -107,11 +107,23 @@ class ExpenseCategory extends Model
     }
 
     /**
-     * Get total expenses for this category.
+     * Get total expenses for this category strictly from preloaded aggregate attributes or loaded relation.
      */
     public function getTotalExpensesAttribute(): float
     {
-        return (float) $this->expenses()->sum('amount_base_currency');
+        if (array_key_exists('total_expenses', $this->attributes)) {
+            return (float) ($this->attributes['total_expenses'] ?? 0);
+        }
+
+        if (array_key_exists('expenses_sum_amount_base_currency', $this->attributes)) {
+            return (float) ($this->attributes['expenses_sum_amount_base_currency'] ?? 0);
+        }
+
+        if ($this->relationLoaded('expenses')) {
+            return (float) $this->expenses->sum('amount_base_currency');
+        }
+
+        return 0.0;
     }
 
     /**

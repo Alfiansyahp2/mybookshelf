@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { FolderKanban, Plus } from "lucide-react";
+import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import type { Collection } from "@shared/types";
 import {
@@ -177,12 +178,13 @@ export default function CollectionsPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center py-20">
+            <>
                 <SEO title={t("navigation.collections", "Collections")} />
-                <p className="text-walnut">
-                    {t("collections.loading", "Loading collections...")}
-                </p>
-            </div>
+                <BookLoader
+                    variant="page"
+                    label={t("collections.loading", "Loading collections...")}
+                />
+            </>
         );
     }
 

@@ -1,17 +1,23 @@
 import { create } from "zustand";
 import {
+    APP_PALETTES,
     DARK_PALETTES,
     LIGHT_PALETTES,
+    getUnifiedPalette,
+    resolveUnifiedPaletteIdFromDark,
+    type AppPaletteId,
     type DarkPaletteId,
     type LightPaletteId,
 } from "@shared/constants/appPalettes";
 
 interface ThemeState {
     isDarkMode: boolean;
+    palette: AppPaletteId;
     lightPalette: LightPaletteId;
     darkPalette: DarkPaletteId;
     toggleDarkMode: () => void;
     setDarkMode: (val: boolean) => void;
+    setPalette: (id: AppPaletteId) => void;
     setLightPalette: (id: LightPaletteId) => void;
     setDarkPalette: (id: DarkPaletteId) => void;
 }
@@ -25,26 +31,39 @@ const getInitialTheme = (): boolean => {
     }
 };
 
-const getInitialLightPalette = (): LightPaletteId => {
+const getInitialUnifiedPalette = (isDark: boolean): AppPaletteId => {
     if (typeof window === "undefined") return "parchment";
     try {
-        const stored = localStorage.getItem("app_light_palette");
-        if (LIGHT_PALETTES.some((p) => p.id === stored)) {
-            return stored as LightPaletteId;
+        const storedUnified = localStorage.getItem("app_palette");
+        if (APP_PALETTES.some((p) => p.id === storedUnified)) {
+            return storedUnified as AppPaletteId;
+        }
+
+        if (isDark) {
+            const storedDark = localStorage.getItem("app_dark_palette");
+            if (DARK_PALETTES.some((p) => p.id === storedDark)) {
+                return resolveUnifiedPaletteIdFromDark(
+                    storedDark as DarkPaletteId,
+                );
+            }
+        }
+
+        const storedLight = localStorage.getItem("app_light_palette");
+        if (LIGHT_PALETTES.some((p) => p.id === storedLight)) {
+            return storedLight as AppPaletteId;
         }
     } catch {}
     return "parchment";
 };
 
-const getInitialDarkPalette = (): DarkPaletteId => {
-    if (typeof window === "undefined") return "espresso";
+const persistPalettePair = (id: AppPaletteId) => {
+    const pair = getUnifiedPalette(id);
     try {
-        const stored = localStorage.getItem("app_dark_palette");
-        if (DARK_PALETTES.some((p) => p.id === stored)) {
-            return stored as DarkPaletteId;
-        }
+        localStorage.setItem("app_palette", pair.id);
+        localStorage.setItem("app_light_palette", pair.lightId);
+        localStorage.setItem("app_dark_palette", pair.darkId);
     } catch {}
-    return "espresso";
+    return pair;
 };
 
 const syncDomThemeClass = (isDark: boolean) => {
@@ -60,12 +79,23 @@ const syncDomThemeClass = (isDark: boolean) => {
 
 export const useThemeStore = create<ThemeState>((set) => {
     const initialDark = getInitialTheme();
+    const initialPair = getUnifiedPalette(getInitialUnifiedPalette(initialDark));
     syncDomThemeClass(initialDark);
+
+    const applyUnifiedPalette = (id: AppPaletteId) => {
+        const pair = persistPalettePair(id);
+        set({
+            palette: pair.id,
+            lightPalette: pair.lightId,
+            darkPalette: pair.darkId,
+        });
+    };
 
     return {
         isDarkMode: initialDark,
-        lightPalette: getInitialLightPalette(),
-        darkPalette: getInitialDarkPalette(),
+        palette: initialPair.id,
+        lightPalette: initialPair.lightId,
+        darkPalette: initialPair.darkId,
         toggleDarkMode: () =>
             set((state) => {
                 const next = !state.isDarkMode;
@@ -82,17 +112,9 @@ export const useThemeStore = create<ThemeState>((set) => {
             syncDomThemeClass(val);
             set({ isDarkMode: val });
         },
-        setLightPalette: (id: LightPaletteId) => {
-            try {
-                localStorage.setItem("app_light_palette", id);
-            } catch {}
-            set({ lightPalette: id });
-        },
-        setDarkPalette: (id: DarkPaletteId) => {
-            try {
-                localStorage.setItem("app_dark_palette", id);
-            } catch {}
-            set({ darkPalette: id });
-        },
+        setPalette: applyUnifiedPalette,
+        setLightPalette: (id: LightPaletteId) => applyUnifiedPalette(id),
+        setDarkPalette: (id: DarkPaletteId) =>
+            applyUnifiedPalette(resolveUnifiedPaletteIdFromDark(id)),
     };
 });

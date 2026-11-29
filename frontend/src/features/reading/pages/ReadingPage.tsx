@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { BookOpen, Library, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
+import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import type { BooksFilterKey } from "@shared/api/queryKeys";
 import type { Book } from "@shared/types";
@@ -228,15 +229,13 @@ export default function ReadingPage() {
 
     if (isLoading) {
         return (
-            <div
-                className="min-h-full px-4 pt-[70px] pb-16 flex items-center justify-center transition-colors duration-500"
-                style={{ background: "var(--app-wall-bg)" }}
-            >
+            <>
                 <SEO title={t("navigation.reading", "Reading")} />
-                <div className="text-sm font-medium text-walnut dark:text-gold">
-                    {t("reading.loading", "Loading reading progress...")}
-                </div>
-            </div>
+                <BookLoader
+                    variant="page"
+                    label={t("reading.loading", "Loading reading progress...")}
+                />
+            </>
         );
     }
 

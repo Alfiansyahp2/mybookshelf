@@ -1,6 +1,9 @@
-import { Suspense, lazy, type ReactNode } from "react";
-import { Routes, Route } from "react-router-dom";
+import { Suspense, lazy, useEffect, type ReactNode } from "react";
+import { Routes, Route, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import { ProtectedRoute } from "@features/auth";
+import { setOnUnauthorizedHandler } from "@shared/api/apiClient";
+import BookLoader from "@shared/components/ui/BookLoader";
 import AppLayout from "../layout/AppLayout";
 import CatchAll from "./CatchAll";
 import { RouteErrorBoundary } from "./RouteErrorBoundary";
@@ -46,10 +49,13 @@ const SettingsPage = lazy(
 );
 
 function PageLoader() {
+    const { t } = useTranslation();
+
     return (
-        <div className="min-h-[60vh] flex items-center justify-center">
-            <div className="w-8 h-8 border-4 border-walnut/30 border-t-walnut rounded-full animate-spin" />
-        </div>
+        <BookLoader
+            variant="page"
+            label={t("common.loading_page", "Menyiapkan halaman...")}
+        />
     );
 }
 
@@ -62,6 +68,18 @@ function wrapRoute(element: ReactNode) {
 }
 
 export function AppRoutes() {
+    const navigate = useNavigate();
+
+    useEffect(() => {
+        setOnUnauthorizedHandler(() => {
+            navigate("/login", { replace: true });
+        });
+
+        return () => {
+            setOnUnauthorizedHandler(null);
+        };
+    }, [navigate]);
+
     return (
         <Routes>
             {/* Public Routes */}

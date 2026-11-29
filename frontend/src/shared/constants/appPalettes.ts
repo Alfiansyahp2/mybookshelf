@@ -2,6 +2,7 @@ import type { CSSProperties } from "react";
 
 export type LightPaletteId = "parchment" | "sage" | "slate" | "rosewood";
 export type DarkPaletteId = "espresso" | "midnight" | "forest" | "plum";
+export type AppPaletteId = LightPaletteId;
 
 export type AppThemeVars = CSSProperties & Record<`--${string}`, string>;
 
@@ -14,6 +15,55 @@ export interface AppPaletteDefinition<TId extends string> {
     swatches: [string, string, string, string];
     cssVars: AppThemeVars;
 }
+
+export interface UnifiedPaletteDefinition {
+    id: AppPaletteId;
+    lightId: LightPaletteId;
+    darkId: DarkPaletteId;
+    nameKey: string;
+    defaultName: string;
+    descKey: string;
+    defaultDesc: string;
+}
+
+export const APP_PALETTES: readonly UnifiedPaletteDefinition[] = [
+    {
+        id: "parchment",
+        lightId: "parchment",
+        darkId: "espresso",
+        nameKey: "settings.palettes.unified.parchment.name",
+        defaultName: "Perkamen & Espresso",
+        descKey: "settings.palettes.unified.parchment.desc",
+        defaultDesc: "Krem hangat di siang hari, kayu espresso di malam hari",
+    },
+    {
+        id: "sage",
+        lightId: "sage",
+        darkId: "forest",
+        nameKey: "settings.palettes.unified.sage.name",
+        defaultName: "Zaitun & Hutan Pinus",
+        descKey: "settings.palettes.unified.sage.desc",
+        defaultDesc: "Sage botani menenangkan di mode terang, pinus gelap di mode gelap",
+    },
+    {
+        id: "slate",
+        lightId: "slate",
+        darkId: "midnight",
+        nameKey: "settings.palettes.unified.slate.name",
+        defaultName: "Arsip & Larut Malam",
+        descKey: "settings.palettes.unified.slate.desc",
+        defaultDesc: "Ivory arsip bersih & navy mendalam dengan aksen oker",
+    },
+    {
+        id: "rosewood",
+        lightId: "rosewood",
+        darkId: "plum",
+        nameKey: "settings.palettes.unified.rosewood.name",
+        defaultName: "Terakota & Velvet",
+        descKey: "settings.palettes.unified.rosewood.desc",
+        defaultDesc: "Mawar linen lembut & arang velvet bersentuhan tembaga",
+    },
+];
 
 export const LIGHT_PALETTES: readonly AppPaletteDefinition<LightPaletteId>[] =
     [
@@ -264,6 +314,21 @@ export function getLightPalette(id: LightPaletteId) {
 export function getDarkPalette(id: DarkPaletteId) {
     return (
         DARK_PALETTES.find((palette) => palette.id === id) ?? DARK_PALETTES[0]
+    );
+}
+
+export function getUnifiedPalette(id: AppPaletteId): UnifiedPaletteDefinition {
+    return (
+        APP_PALETTES.find((palette) => palette.id === id) ?? APP_PALETTES[0]
+    );
+}
+
+export function resolveUnifiedPaletteIdFromDark(
+    darkId: DarkPaletteId,
+): AppPaletteId {
+    return (
+        APP_PALETTES.find((palette) => palette.darkId === darkId)?.id ??
+        "parchment"
     );
 }
 

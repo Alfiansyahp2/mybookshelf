@@ -15,7 +15,16 @@ class BookObserver
      */
     public function saved(Book $book): void
     {
-        $this->expenseService->syncFromBook($book);
+        if ($book->wasRecentlyCreated || $book->wasChanged([
+            'purchase_price',
+            'purchase_currency',
+            'purchase_date',
+            'is_gift',
+            'title',
+        ])) {
+            $this->expenseService->syncFromBook($book);
+        }
+
         BookSaved::dispatch($book->user_id);
     }
 

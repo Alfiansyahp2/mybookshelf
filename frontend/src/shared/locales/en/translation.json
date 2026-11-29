@@ -1,5 +1,10 @@
 {
   "locale": "en-US",
+  "common": {
+    "loading": "Loading...",
+    "loading_page": "Opening chapter...",
+    "loading_sanctuary": "Preparing your reading sanctuary..."
+  },
   "nav": {
     "library": "My Library",
     "reading": "Reading",
@@ -218,10 +223,28 @@
     "dark_mode": "Dark Mode",
     "palettes": {
       "title": "App Color Palettes",
-      "subtitle": "Applies only inside the app (does not affect the Landing Page).",
+      "subtitle": "Applies only inside the app (does not affect the Landing Page). Each palette pairs tailored Light and Dark tones automatically.",
       "light_heading": "Light Mode Palettes",
       "dark_heading": "Dark Mode Palettes",
       "active_mode": "Active Mode",
+      "unified": {
+        "parchment": {
+          "name": "Warm Parchment & Espresso",
+          "desc": "Cream paper & walnut wood by day, amber espresso by night"
+        },
+        "sage": {
+          "name": "Botanical Sage & Forest",
+          "desc": "Calming sage & brass in Light mode, deep pine study in Dark mode"
+        },
+        "slate": {
+          "name": "Archival & Midnight Ink",
+          "desc": "Crisp archival ivory in Light mode, deep navy brass in Dark mode"
+        },
+        "rosewood": {
+          "name": "Rosewood & Velvet Copper",
+          "desc": "Soft blush linen in Light mode, warm charcoal copper in Dark mode"
+        }
+      },
       "light": {
         "parchment": {
           "name": "Warm Parchment",
@@ -324,6 +347,11 @@
     "budgets": "Budgets",
     "categories": "Categories",
     "add_expense": "Add Expense",
+    "loading_dashboard": "Preparing financial overview...",
+    "loading_budgets": "Loading book budgets...",
+    "loading_categories": "Loading categories...",
+    "loading_expenses": "Loading expenses...",
+    "loading_chart": "Preparing purchase chart...",
     "dashboard": {
       "overview": "Accounting Overview",
       "track_expenses": "Track your book-related expenses",

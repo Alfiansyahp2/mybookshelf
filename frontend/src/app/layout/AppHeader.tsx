@@ -5,6 +5,7 @@ import { useTranslation } from "react-i18next";
 import { BookOpen, Layers, Award, Settings, LogOut, Moon, Sun, Globe } from "lucide-react";
 import SearchBar from "./SearchBar";
 import NotificationCenter from "./NotificationCenter";
+import { headerActionPillClass } from "./headerStyles";
 import { useLogout } from "@features/auth";
 import { useAuthUser } from "@shared/hooks/useAuthSession";
 
@@ -170,11 +171,7 @@ export default function AppHeader({
                                         : "en",
                                 )
                             }
-                            className={`hidden sm:flex w-8 h-8 md:w-10 md:h-10 rounded-lg md:rounded-xl items-center justify-center font-bold text-xs md:text-sm transition-colors border shadow-xs ${
-                                isScrolled 
-                                    ? "bg-cream hover:bg-walnut/10 text-walnut border-walnut/10 hover:border-walnut/20 rounded-full" 
-                                    : "bg-walnut/10 hover:bg-walnut/20 text-walnut border-transparent hover:border-walnut/20"
-                            }`}
+                            className={`hidden sm:flex w-8 h-8 md:w-10 md:h-10 font-bold text-xs md:text-sm ${headerActionPillClass(isScrolled)}`}
                             whileHover={{ scale: 1.1 }}
                             whileTap={{ scale: 0.95 }}
                             transition={{ duration: 0.2 }}
@@ -220,11 +217,7 @@ export default function AppHeader({
                         {/* Dark Mode Toggle */}
                         <motion.button
                             onClick={toggleDarkMode}
-                            className={`header-icon-btn w-8 h-8 md:w-10 md:h-10 backdrop-blur-md flex items-center justify-center shadow-xs border transition-all duration-300 ${
-                                isScrolled 
-                                    ? "bg-cream hover:bg-walnut/10 text-walnut border-walnut/10 hover:border-walnut/20 rounded-full" 
-                                    : "bg-walnut/10 hover:bg-walnut/20 text-walnut border-transparent hover:border-walnut/20 rounded-lg md:rounded-xl"
-                            }`}
+                            className={`w-8 h-8 md:w-10 md:h-10 ${headerActionPillClass(isScrolled)}`}
                             whileHover={{ scale: 1.1 }}
                             whileTap={{ scale: 0.95 }}
                             transition={{ duration: 0.2 }}

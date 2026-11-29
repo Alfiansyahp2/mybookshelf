@@ -1,13 +1,11 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import { useAchievements } from "../hooks/useAchievements";
 import AchievementsOverviewHeader from "../components/achievements/AchievementsOverviewHeader";
 import AchievementCard from "../components/achievements/AchievementCard";
-import {
-    ACHIEVEMENT_BRAND,
-    mapApiAchievementsToItems,
-} from "../components/achievements/achievementConfig";
+import { mapApiAchievementsToItems } from "../components/achievements/achievementConfig";
 
 export default function AchievementsPage() {
     const { t } = useTranslation();
@@ -20,12 +18,13 @@ export default function AchievementsPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center py-24">
+            <>
                 <SEO title={t("navigation.achievements", "Achievements")} />
-                <p style={{ color: ACHIEVEMENT_BRAND.walnut, fontSize: 13 }}>
-                    {t("achievements.loading", "Memuat pencapaian…")}
-                </p>
-            </div>
+                <BookLoader
+                    variant="page"
+                    label={t("achievements.loading", "Memuat pencapaian…")}
+                />
+            </>
         );
     }
 

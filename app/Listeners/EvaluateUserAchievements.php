@@ -2,6 +2,7 @@
 
 namespace App\Listeners;
 
+use App\Events\AchievementEvaluationRequested;
 use App\Events\BookFinished;
 use App\Events\ReadingSessionCompleted;
 use App\Services\Analytics\AchievementService;
@@ -12,9 +13,16 @@ class EvaluateUserAchievements implements ShouldQueue
 {
     use InteractsWithQueue;
 
+    public bool $afterCommit = true;
+
     public function __construct(
         private AchievementService $achievementService
     ) {}
+
+    public function handleEvaluationRequested(AchievementEvaluationRequested $event): void
+    {
+        $this->achievementService->evaluateForUser($event->userId);
+    }
 
     public function handleBookFinished(BookFinished $event): void
     {

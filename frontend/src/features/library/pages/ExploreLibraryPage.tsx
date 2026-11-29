@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import type { Book } from "@shared/types";
 import { useDashboardSummary } from "@features/analytics";
@@ -67,10 +68,13 @@ export default function ExploreLibraryPage() {
 
     if (isLoading) {
         return (
-            <div className="p-8">
+            <>
                 <SEO title={t("navigation.explorelibrary", "Explore Library")} />
-                {t("explore.loading_shelves", "Memuat rak...")}
-            </div>
+                <BookLoader
+                    variant="page"
+                    label={t("explore.loading_shelves", "Memuat rak...")}
+                />
+            </>
         );
     }
 
@@ -129,11 +133,10 @@ export default function ExploreLibraryPage() {
                             <button
                                 key={index}
                                 onClick={() => setCurrentShelf(index)}
-                                className={`w-12 h-12 rounded-xl flex items-center justify-center font-medium transition-all ${
-                                    currentShelf === index
-                                        ? "bg-walnut text-white shadow-lg scale-110"
-                                        : "bg-walnut/10 text-walnut/70 hover:bg-walnut/20"
-                                }`}
+                                className={`w-12 h-12 rounded-xl flex items-center justify-center font-medium transition-all ${currentShelf === index
+                                    ? "bg-walnut text-white shadow-lg scale-110"
+                                    : "bg-walnut/10 text-walnut/70 hover:bg-walnut/20"
+                                    }`}
                             >
                                 {index + 1}
                             </button>

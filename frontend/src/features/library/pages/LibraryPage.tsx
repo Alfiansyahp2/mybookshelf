@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import ReadingCalendarModal from "@shared/components/modals/ReadingCalendarModal";
 import type { Book, BookStatus } from "@shared/types";
@@ -63,15 +64,13 @@ export default function LibraryPage() {
 
     if (isLoading || shelvesLoading) {
         return (
-            <div className="flex items-center justify-center py-20">
+            <>
                 <SEO title={t("navigation.library", "Library")} />
-                <div className="flex flex-col items-center gap-3">
-                    <div className="w-8 h-8 border-3 border-walnut/30 border-t-walnut rounded-full animate-spin" />
-                    <p className="text-sm text-walnut/60">
-                        {t("library.loading")}
-                    </p>
-                </div>
-            </div>
+                <BookLoader
+                    variant="page"
+                    label={t("library.loading")}
+                />
+            </>
         );
     }
 
