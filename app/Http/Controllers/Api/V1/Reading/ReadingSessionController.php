@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Reading;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\Reading\IndexReadingSessionRequest;
 use App\Http\Requests\Api\V1\Reading\PauseReadingSessionRequest;
 use App\Http\Requests\Api\V1\Reading\StoreReadingSessionRequest;
 use App\Http\Requests\Api\V1\Reading\UpdateReadingSessionRequest;
@@ -10,7 +11,6 @@ use App\Http\Resources\Api\V1\Reading\ReadingSessionResource;
 use App\Models\ReadingSession;
 use App\Services\Reading\ReadingSessionService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
 
 class ReadingSessionController extends Controller
@@ -22,11 +22,11 @@ class ReadingSessionController extends Controller
     /**
      * Display a listing of reading sessions.
      */
-    public function index(Request $request): JsonResponse
+    public function index(IndexReadingSessionRequest $request): JsonResponse
     {
         $sessions = $this->readingSessionService->listForUser(
             $request->user()->id,
-            $request->query('book_id')
+            $request->validated('book_id')
         );
 
         return response()->success(

@@ -17,6 +17,7 @@ import {
 import { useBudgetSummary } from "../hooks/useBudgets";
 import type { Budget } from "../types/accounting";
 import { useTranslation } from "react-i18next";
+import BookLoader from "@shared/components/ui/BookLoader";
 interface BudgetTrackerProps {
     userId?: string;
     period?: "monthly" | "yearly" | "all";
@@ -43,12 +44,14 @@ export default function BudgetTracker({
 
     if (isLoading) {
         return (
-            <div className="bg-cream border border-beige rounded-lg shadow-sm p-6">
-                <div className="animate-pulse space-y-4">
-                    <div className="h-4 bg-beige rounded w-1/4"></div>
-                    <div className="h-32 bg-beige rounded"></div>
-                </div>
-            </div>
+            <BookLoader
+                size="sm"
+                className="py-12"
+                label={t(
+                    "accounting.loading_budgets",
+                    "Memuat anggaran buku...",
+                )}
+            />
         );
     }
 

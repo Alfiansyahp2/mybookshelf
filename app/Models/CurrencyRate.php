@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class CurrencyRate extends Model
 {
@@ -20,6 +21,7 @@ class CurrencyRate extends Model
      */
     protected $fillable = [
         'id',
+        'user_id',
         'from_currency',
         'to_currency',
         'rate',
@@ -27,6 +29,14 @@ class CurrencyRate extends Model
         'expires_at',
         'is_active',
     ];
+
+    /**
+     * @return BelongsTo<User, $this>
+     */
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     /**
      * The attributes that should be cast.
@@ -69,12 +79,69 @@ class CurrencyRate extends Model
     }
 
     /**
+     * Scope rates strictly owned by a specific user.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeOwnedBy(Builder $query, string $userId): Builder
+    {
+        return $query->where('user_id', $userId);
+    }
+
+    /**
+     * Scope system-wide global rates (managed via CLI/admin).
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeGlobal(Builder $query): Builder
+    {
+        return $query->whereNull('user_id');
+    }
+
+    /**
+     * Scope rates visible to a user: their personal overrides plus global defaults.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopeVisibleTo(Builder $query, ?string $userId): Builder
+    {
+        if ($userId === null) {
+            return $query->whereNull('user_id');
+        }
+
+        return $query->where(function (Builder $q) use ($userId): void {
+            $q->where('user_id', $userId)
+                ->orWhereNull('user_id');
+        });
+    }
+
+    /**
+     * Prioritize user-specific custom rates ahead of global fallback rates.
+     *
+     * @param  Builder<static>  $query
+     * @return Builder<static>
+     */
+    public function scopePrioritizeUser(Builder $query, ?string $userId): Builder
+    {
+        if ($userId === null) {
+            return $query;
+        }
+
+        return $query->orderByRaw('CASE WHEN user_id IS NOT NULL THEN 0 ELSE 1 END');
+    }
+
+    /**
      * Get the latest rate for a currency pair.
      */
-    public static function getLatestRate(string $fromCurrency, string $toCurrency = 'IDR'): ?self
+    public static function getLatestRate(string $fromCurrency, string $toCurrency = 'IDR', ?string $userId = null): ?self
     {
         return static::active()
             ->forPair($fromCurrency, $toCurrency)
+            ->visibleTo($userId)
+            ->prioritizeUser($userId)
             ->orderBy('effective_date', 'desc')
             ->first();
     }
@@ -82,13 +149,13 @@ class CurrencyRate extends Model
     /**
      * Convert amount from one currency to another.
      */
-    public static function convert(float $amount, string $fromCurrency, string $toCurrency = 'IDR'): float
+    public static function convert(float $amount, string $fromCurrency, string $toCurrency = 'IDR', ?string $userId = null): float
     {
         if ($fromCurrency === $toCurrency) {
             return $amount;
         }
 
-        $rate = static::getLatestRate($fromCurrency, $toCurrency);
+        $rate = static::getLatestRate($fromCurrency, $toCurrency, $userId);
 
         if (! $rate) {
             // If no rate found, return 0 or throw exception

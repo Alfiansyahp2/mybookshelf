@@ -13,6 +13,7 @@ import { useAccountingOverview } from "../hooks/useAccountingReports";
 import type { Expense, ExpenseByCategory } from "../types/accounting";
 import PurchaseHistoryChart from "./MonthlyExpensesChart";
 import { useTranslation } from "react-i18next";
+import BookLoader from "@shared/components/ui/BookLoader";
 interface AccountingDashboardProps {
     period?: "today" | "week" | "month" | "year" | "all";
     onCreateExpense?: () => void;
@@ -30,21 +31,12 @@ export default function AccountingDashboard({
 
     if (isLoading) {
         return (
-            <div className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    {[1, 2, 3, 4].map((i) => (
-                        <div
-                            key={i}
-                            className="bg-cream border border-beige rounded-lg shadow-sm p-6"
-                        >
-                            <div className="animate-pulse space-y-3">
-                                <div className="h-4 bg-beige animate-pulse rounded w-1/3"></div>
-                                <div className="h-8 bg-beige animate-pulse rounded"></div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
+            <BookLoader
+                label={t(
+                    "accounting.loading_dashboard",
+                    "Menyiapkan ringkasan keuangan...",
+                )}
+            />
         );
     }
 

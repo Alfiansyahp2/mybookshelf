@@ -45,7 +45,7 @@ abstract class BookMutationRequest extends ApiFormRequest
             'purchase_currency' => 'nullable|string|size:3',
             'is_gift' => 'nullable|boolean',
             'purchase_location' => 'nullable|string|max:255',
-            'shelf_id' => ['nullable', $this->ownedRule('shelves')],
+            'shelf_id' => $this->ownedUuidRule('shelves'),
         ];
 
         if ($isUpdate) {

@@ -5,6 +5,7 @@ namespace App\Services\Accounting;
 use App\Models\CurrencyRate;
 use Exception;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 
 class CurrencyRateService
@@ -24,7 +25,7 @@ class CurrencyRateService
     /**
      * Get current exchange rate between two currencies.
      */
-    public function getRate(string $fromCurrency, string $toCurrency = 'IDR'): ?CurrencyRate
+    public function getRate(string $fromCurrency, string $toCurrency = 'IDR', ?string $userId = null): ?CurrencyRate
     {
         // Normalize currency codes
         $fromCurrency = strtoupper($fromCurrency);
@@ -42,27 +43,39 @@ class CurrencyRateService
 
         return CurrencyRate::active()
             ->forPair($fromCurrency, $toCurrency)
+            ->visibleTo($userId)
+            ->prioritizeUser($userId)
             ->orderBy('effective_date', 'desc')
             ->first();
     }
 
     /**
-     * Set or update exchange rate.
+     * Set or update exchange rate within either a user's personal scope or global system scope (null).
      *
      * @param  array<string, mixed>  $options
      */
-    public function setRate(string $fromCurrency, string $toCurrency, float $rate, array $options = []): CurrencyRate
-    {
+    public function setRate(
+        string $fromCurrency,
+        string $toCurrency,
+        float $rate,
+        array $options = [],
+        ?string $userId = null
+    ): CurrencyRate {
         // Normalize currency codes
         $fromCurrency = strtoupper($fromCurrency);
         $toCurrency = strtoupper($toCurrency);
 
-        // Check if rate already exists
-        $existingRate = $this->getRate($fromCurrency, $toCurrency);
+        if ($fromCurrency !== $toCurrency && ! ($options['force'] ?? false)) {
+            $scopeQuery = CurrencyRate::active()
+                ->forPair($fromCurrency, $toCurrency)
+                ->orderBy('effective_date', 'desc');
 
-        if ($existingRate && ! ($options['force'] ?? false)) {
-            // Update existing rate if it's from today
-            if ($existingRate->effective_date->isToday()) {
+            $existingRate = $userId !== null
+                ? $scopeQuery->ownedBy($userId)->first()
+                : $scopeQuery->global()->first();
+
+            // Update only within the same ownership scope so custom updates never alter global/other-tenant rates
+            if ($existingRate && $existingRate->effective_date->isToday()) {
                 $existingRate->update([
                     'rate' => $rate,
                     'expires_at' => $options['expires_at'] ?? null,
@@ -76,6 +89,7 @@ class CurrencyRateService
         // Create new rate
         return CurrencyRate::create([
             'id' => Str::uuid()->toString(),
+            'user_id' => $userId,
             'from_currency' => $fromCurrency,
             'to_currency' => $toCurrency,
             'rate' => $rate,
@@ -90,8 +104,12 @@ class CurrencyRateService
      *
      * @return array<string, mixed>
      */
-    public function convertAmount(float $amount, string $fromCurrency, string $toCurrency = 'IDR'): array
-    {
+    public function convertAmount(
+        float $amount,
+        string $fromCurrency,
+        string $toCurrency = 'IDR',
+        ?string $userId = null
+    ): array {
         // Normalize currency codes
         $fromCurrency = strtoupper($fromCurrency);
         $toCurrency = strtoupper($toCurrency);
@@ -109,7 +127,7 @@ class CurrencyRateService
         }
 
         // Get exchange rate
-        $rate = $this->getRate($fromCurrency, $toCurrency);
+        $rate = $this->getRate($fromCurrency, $toCurrency, $userId);
 
         if (! $rate) {
             throw new Exception("No exchange rate found for {$fromCurrency} to {$toCurrency}");
@@ -129,27 +147,30 @@ class CurrencyRateService
     }
 
     /**
-     * Get all active rates.
+     * Get all active rates visible to the user (personal overrides prioritized over global rates).
      *
      * @return list<array<string, mixed>>
      */
-    public function getAllActiveRates(): array
+    public function getAllActiveRates(?string $userId = null): array
     {
         $rates = CurrencyRate::active()
+            ->visibleTo($userId)
             ->orderBy('from_currency')
+            ->prioritizeUser($userId)
             ->orderBy('effective_date', 'desc')
             ->get()
-            ->groupBy('from_currency');
+            ->groupBy(fn (CurrencyRate $rate): string => $rate->from_currency.':'.$rate->to_currency);
 
         $result = [];
-        foreach ($rates as $fromCurrency => $currencyRates) {
+        foreach ($rates as $currencyRates) {
             $latestRate = $currencyRates->first();
             $result[] = [
-                'from_currency' => $fromCurrency,
+                'from_currency' => $latestRate->from_currency,
                 'to_currency' => $latestRate->to_currency,
                 'rate' => $latestRate->rate,
                 'effective_date' => $latestRate->effective_date->format('Y-m-d H:i:s'),
                 'formatted' => $latestRate->formatted_rate,
+                'is_custom' => $latestRate->user_id !== null,
             ];
         }
 
@@ -157,7 +178,7 @@ class CurrencyRateService
     }
 
     /**
-     * Sync live currency rates from external provider or safe fallback rates.
+     * Sync live currency rates from external provider or safe fallback rates into global scope.
      *
      * @return list<array<string, mixed>>
      */
@@ -193,7 +214,7 @@ class CurrencyRateService
                 $rate = $this->setRate($currency, 'IDR', (float) $resolvedRate, [
                     'effective_date' => now(),
                     'expires_at' => now()->endOfDay(),
-                ]);
+                ], null);
 
                 $syncedRates[] = [
                     'currency' => $currency,
@@ -201,11 +222,16 @@ class CurrencyRateService
                     'status' => 'synced',
                 ];
             } catch (Exception $e) {
+                Log::warning('CurrencyRateService::syncLiveRates failed for currency', [
+                    'currency' => $currency,
+                    'message' => $e->getMessage(),
+                ]);
+
                 $syncedRates[] = [
                     'currency' => $currency,
                     'rate' => null,
                     'status' => 'failed',
-                    'error' => $e->getMessage(),
+                    'error' => 'Failed to sync currency rate',
                 ];
             }
         }
@@ -214,52 +240,67 @@ class CurrencyRateService
     }
 
     /**
-     * Get historical rates for a currency pair.
+     * Get historical rates for a currency pair visible to a user.
      *
      * @return list<array<string, mixed>>
      */
-    public function getHistoricalRates(string $fromCurrency, string $toCurrency = 'IDR', ?string $date = null): array
-    {
+    public function getHistoricalRates(
+        string $fromCurrency,
+        string $toCurrency = 'IDR',
+        ?string $date = null,
+        ?string $userId = null
+    ): array {
         // Normalize currency codes
         $fromCurrency = strtoupper($fromCurrency);
         $toCurrency = strtoupper($toCurrency);
 
-        $query = CurrencyRate::forPair($fromCurrency, $toCurrency);
+        $query = CurrencyRate::forPair($fromCurrency, $toCurrency)
+            ->visibleTo($userId);
 
         if ($date) {
             $query->whereDate('effective_date', '<=', $date);
         }
 
-        $rates = $query->orderBy('effective_date', 'desc')
+        $rates = $query->prioritizeUser($userId)
+            ->orderBy('effective_date', 'desc')
             ->limit(30)
             ->get();
 
-        return $rates->map(function ($rate) {
+        return $rates->map(function (CurrencyRate $rate): array {
             return [
                 'rate' => $rate->rate,
                 'effective_date' => $rate->effective_date->format('Y-m-d H:i:s'),
                 'is_active' => $rate->is_active,
+                'is_custom' => $rate->user_id !== null,
             ];
         })->toArray();
     }
 
     /**
-     * Deactivate old rates.
+     * Deactivate old rates within the owner's scope (never modifies global or other-tenant rows for a user call).
      */
-    public function deactivateOldRates(int $daysToKeep = 30): int
+    public function deactivateOldRates(int $daysToKeep = 30, ?string $userId = null): int
     {
         $cutoffDate = now()->subDays($daysToKeep);
 
-        return CurrencyRate::where('effective_date', '<', $cutoffDate)
+        $query = $userId !== null
+            ? CurrencyRate::ownedBy($userId)
+            : CurrencyRate::global();
+
+        return $query->where('effective_date', '<', $cutoffDate)
             ->where('is_active', true)
             ->update(['is_active' => false]);
     }
 
     /**
-     * Get rate for a specific date.
+     * Get rate for a specific date visible to a user.
      */
-    public function getRateForDate(string $fromCurrency, string $toCurrency, string $date): ?CurrencyRate
-    {
+    public function getRateForDate(
+        string $fromCurrency,
+        string $toCurrency,
+        string $date,
+        ?string $userId = null
+    ): ?CurrencyRate {
         // Normalize currency codes
         $fromCurrency = strtoupper($fromCurrency);
         $toCurrency = strtoupper($toCurrency);
@@ -275,22 +316,24 @@ class CurrencyRateService
         }
 
         return CurrencyRate::forPair($fromCurrency, $toCurrency)
+            ->visibleTo($userId)
             ->where('effective_date', '<=', $date)
             ->where(function ($q) use ($date) {
                 $q->where('expires_at', '>=', $date)
                     ->orWhereNull('expires_at');
             })
+            ->prioritizeUser($userId)
             ->orderBy('effective_date', 'desc')
             ->first();
     }
 
     /**
-     * Bulk create or update rates.
+     * Bulk create or update rates inside the caller's ownership scope.
      *
      * @param  list<array{from_currency: string, to_currency?: string, rate: float|int, options?: array<string, mixed>}>  $ratesData
      * @return list<array<string, mixed>>
      */
-    public function bulkUpsertRates(array $ratesData): array
+    public function bulkUpsertRates(array $ratesData, ?string $userId = null): array
     {
         $results = [];
 
@@ -300,7 +343,8 @@ class CurrencyRateService
                     $rateData['from_currency'],
                     $rateData['to_currency'] ?? 'IDR',
                     $rateData['rate'],
-                    $rateData['options'] ?? []
+                    $rateData['options'] ?? [],
+                    $userId
                 );
 
                 $results[] = [
@@ -310,11 +354,18 @@ class CurrencyRateService
                     'rate' => $rate->rate,
                 ];
             } catch (Exception $e) {
+                Log::warning('CurrencyRateService::bulkUpsertRates failed for entry', [
+                    'user_id' => $userId,
+                    'from_currency' => $rateData['from_currency'],
+                    'to_currency' => $rateData['to_currency'] ?? 'IDR',
+                    'message' => $e->getMessage(),
+                ]);
+
                 $results[] = [
                     'from_currency' => $rateData['from_currency'],
                     'to_currency' => $rateData['to_currency'] ?? 'IDR',
                     'status' => 'failed',
-                    'error' => $e->getMessage(),
+                    'error' => 'Failed to upsert currency rate',
                 ];
             }
         }
@@ -357,14 +408,14 @@ class CurrencyRateService
      * Convert an amount into base currency (IDR), preferring active DB rates
      * and falling back to safe defaults when a pair rate has not been seeded yet.
      */
-    public function convertToIdrWithFallback(float $amount, string $fromCurrency): float
+    public function convertToIdrWithFallback(float $amount, string $fromCurrency, ?string $userId = null): float
     {
         $code = strtoupper(trim($fromCurrency ?: 'IDR'));
         if ($code === 'IDR' || $amount == 0.0) {
             return $amount;
         }
 
-        $rate = $this->getRate($code, 'IDR');
+        $rate = $this->getRate($code, 'IDR', $userId);
         if ($rate && (float) $rate->rate > 0) {
             return $amount * (float) $rate->rate;
         }

@@ -1,21 +1,30 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { queryKeys } from "@shared/api/queryKeys";
+import { useAuthUser } from "@shared/hooks/useAuthSession";
 import { currencyApi } from "../api/accounting.api";
 
 // Get all currency rates
 export function useCurrencyRates() {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["currency-rates"],
+        queryKey: queryKeys.accounting.currencyRates(),
         queryFn: () => currencyApi.getRates(),
+        enabled: isAuthenticated,
         staleTime: 1000 * 60 * 60, // 1 hour
     });
 }
 
 // Get specific rate
 export function useCurrencyRate(fromCurrency: string, toCurrency?: string) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["currency-rates", fromCurrency, toCurrency || "IDR"],
+        queryKey: queryKeys.accounting.currencyRate(fromCurrency, toCurrency),
         queryFn: () => currencyApi.getRate(fromCurrency, toCurrency),
-        enabled: !!fromCurrency,
+        enabled: isAuthenticated && !!fromCurrency,
         staleTime: 1000 * 60 * 60, // 1 hour
     });
 }
@@ -33,7 +42,9 @@ export function useSetCurrencyRate() {
             expires_at?: string;
         }) => currencyApi.setRate(data),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["currency-rates"] });
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.accounting.currencyRates(),
+            });
         },
     });
 }
@@ -60,7 +71,9 @@ export function useSyncCurrencyRates() {
     return useMutation({
         mutationFn: () => currencyApi.syncRates(),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["currency-rates"] });
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.accounting.currencyRates(),
+            });
         },
     });
 }
@@ -71,17 +84,18 @@ export function useHistoricalCurrencyRates(
     toCurrency?: string,
     date?: string,
 ) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: [
-            "currency-rates",
-            "historical",
+        queryKey: queryKeys.accounting.currencyHistorical(
             fromCurrency,
-            toCurrency || "IDR",
+            toCurrency,
             date,
-        ],
+        ),
         queryFn: () =>
             currencyApi.getHistoricalRates(fromCurrency, toCurrency, date),
-        enabled: !!fromCurrency,
+        enabled: isAuthenticated && !!fromCurrency,
         staleTime: 1000 * 60 * 60 * 24, // 24 hours
     });
 }
@@ -99,16 +113,22 @@ export function useBulkUpsertCurrencyRates() {
             }>,
         ) => currencyApi.bulkUpsertRates(rates),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["currency-rates"] });
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.accounting.currencyRates(),
+            });
         },
     });
 }
 
 // Get supported currencies
 export function useSupportedCurrencies() {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["supported-currencies"],
+        queryKey: queryKeys.accounting.supportedCurrencies(),
         queryFn: () => currencyApi.getSupportedCurrencies(),
+        enabled: isAuthenticated,
         staleTime: 1000 * 60 * 60 * 24, // 24 hours
     });
 }
@@ -123,10 +143,13 @@ export function useValidateCurrency() {
 
 // Get currency info
 export function useCurrencyInfo(currencyCode: string) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["currency-info", currencyCode],
+        queryKey: queryKeys.accounting.currencyInfo(currencyCode),
         queryFn: () => currencyApi.getCurrencyInfo(currencyCode),
-        enabled: !!currencyCode,
+        enabled: isAuthenticated && !!currencyCode,
         staleTime: 1000 * 60 * 60 * 24, // 24 hours
     });
 }
@@ -139,7 +162,9 @@ export function useDeactivateOldCurrencyRates() {
         mutationFn: (daysToKeep?: number) =>
             currencyApi.deactivateOldRates(daysToKeep),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["currency-rates"] });
+            queryClient.invalidateQueries({
+                queryKey: queryKeys.accounting.currencyRates(),
+            });
         },
     });
 }

@@ -2,6 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { DollarSign, ChevronRight } from "lucide-react";
 import { useAccountingOverview } from "../hooks/useAccountingReports";
 import { useTranslation } from "react-i18next";
+import BookLoader from "@shared/components/ui/BookLoader";
 
 export default function DashboardAccountingSection() {
     const navigate = useNavigate();
@@ -12,18 +13,14 @@ export default function DashboardAccountingSection() {
 
     if (isLoading) {
         return (
-            <div
-                style={{
-                    background: "white",
-                    borderRadius: 16,
-                    border: "1px solid rgba(139,99,56,0.1)",
-                    boxShadow: "0 1px 4px rgba(0,0,0,0.05)",
-                }}
-            >
-                <div className="p-6 animate-pulse space-y-4">
-                    <div className="h-4 bg-beige animate-pulse rounded w-1/3"></div>
-                </div>
-            </div>
+            <BookLoader
+                size="sm"
+                className="py-10"
+                label={t(
+                    "accounting.loading_dashboard",
+                    "Menyiapkan ringkasan keuangan...",
+                )}
+            />
         );
     }
 

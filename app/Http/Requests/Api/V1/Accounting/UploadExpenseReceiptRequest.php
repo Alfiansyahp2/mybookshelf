@@ -13,8 +13,8 @@ class UploadExpenseReceiptRequest extends ApiFormRequest
     {
         return [
             'receipt' => 'required_without:data|file|mimes:jpeg,jpg,png,webp,pdf|max:10240',
-            'data' => 'required_without:receipt|string',
-            'mime_type' => 'nullable|string|max:100',
+            'data' => 'required_without:receipt|string|max:14680064',
+            'mime_type' => 'nullable|string|in:image/jpeg,image/jpg,image/png,image/webp,application/pdf',
             'filename' => 'nullable|string|max:255',
         ];
     }

@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { BarChart3 } from "lucide-react";
+import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import { useStatistics } from "../hooks/useStatistics";
 import StatisticsOverviewCards from "../components/statistics/StatisticsOverviewCards";
@@ -39,9 +40,9 @@ export default function StatisticsPage() {
         return (
             <div className="flex items-center justify-center py-20">
                 <SEO title={t("navigation.statistics", "Statistics")} />
-                <p className="text-walnut">
-                    {t("statistics.loading", "Loading reading statistics...")}
-                </p>
+                <BookLoader
+                    label={t("statistics.loading", "Loading reading statistics...")}
+                />
             </div>
         );
     }

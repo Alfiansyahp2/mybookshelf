@@ -18,6 +18,7 @@ import {
 } from "@shared/store/useNotificationStore";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { headerActionPillClass } from "./headerStyles";
 
 const ICONS: Record<NotificationType, LucideIcon> = {
     achievement: Trophy,
@@ -90,11 +91,7 @@ export default function NotificationCenter({ isScrolled = false }: { isScrolled?
             {/* Bell Button */}
             <motion.button
                 onClick={() => setIsOpen(!isOpen)}
-                className={`relative w-8 h-8 md:w-10 md:h-10 rounded-full flex items-center justify-center transition-all duration-300 focus:outline-none border shadow-xs ${
-                    isScrolled
-                        ? "bg-cream hover:bg-walnut/10 text-walnut border-walnut/10 hover:border-walnut/20"
-                        : "bg-walnut/10 hover:bg-walnut/20 text-walnut border-transparent hover:border-walnut/20"
-                }`}
+                className={`relative w-8 h-8 md:w-10 md:h-10 focus:outline-none ${headerActionPillClass(isScrolled)}`}
                 title={t("notification.title", "Notifikasi")}
                 whileHover={{ scale: 1.1 }}
                 whileTap={{ scale: 0.95 }}
@@ -110,7 +107,7 @@ export default function NotificationCenter({ isScrolled = false }: { isScrolled?
                         }`}
                     />
                     {unreadCount > 0 && (
-                        <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 md:h-4 md:w-4 items-center justify-center rounded-full bg-red-500 text-[8px] md:text-[9px] font-bold text-white shadow-xs ring-2 ring-white">
+                        <span className="absolute -top-0.5 -right-0.5 flex h-3.5 w-3.5 md:h-4 md:w-4 items-center justify-center rounded-full bg-red-500 text-[8px] md:text-[9px] font-bold text-white shadow-xs ring-2 ring-surface">
                             {unreadCount > 9 ? "9+" : unreadCount}
                         </span>
                     )}
@@ -125,19 +122,19 @@ export default function NotificationCenter({ isScrolled = false }: { isScrolled?
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}
                         transition={{ duration: 0.2 }}
-                        className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-24px)] rounded-2xl bg-cream border border-walnut/15 shadow-xl z-50 overflow-hidden flex flex-col"
+                        className="absolute right-0 mt-2 w-80 sm:w-96 max-w-[calc(100vw-24px)] rounded-2xl bg-surface/95 backdrop-blur-xl border border-walnut/15 dark:border-walnut/30 text-ink shadow-xl z-50 overflow-hidden flex flex-col"
                         style={{ maxHeight: "calc(100vh - 100px)" }}
                     >
                         {/* Header */}
-                        <div className="flex items-center justify-between p-4 border-b border-walnut/10 bg-white/50">
-                            <h3 className="font-serif font-bold text-darkBrown text-lg">
+                        <div className="flex items-center justify-between p-4 border-b border-walnut/10 dark:border-walnut/25 bg-surfaceAlt/80">
+                            <h3 className="font-serif font-bold text-ink text-lg">
                                 {t("notification.title", "Notifikasi")}
                             </h3>
                             <div className="flex gap-2">
                                 {unreadCount > 0 && (
                                     <button
                                         onClick={markAllAsRead}
-                                        className="p-1.5 rounded-md hover:bg-walnut/10 text-walnut transition-colors"
+                                        className="p-1.5 rounded-md hover:bg-walnut/10 dark:hover:bg-walnut/25 text-ink/80 transition-colors"
                                         title={t(
                                             "notification.mark_all_read",
                                             "Tandai semua dibaca",
@@ -149,7 +146,7 @@ export default function NotificationCenter({ isScrolled = false }: { isScrolled?
                                 {notifications.length > 0 && (
                                     <button
                                         onClick={clearAll}
-                                        className="p-1.5 rounded-md hover:bg-red-50 text-red-500 transition-colors"
+                                        className="p-1.5 rounded-md hover:bg-red-50 dark:hover:bg-red-950/30 text-red-500 transition-colors"
                                         title={t(
                                             "notification.clear_all",
                                             "Hapus semua",
@@ -167,7 +164,7 @@ export default function NotificationCenter({ isScrolled = false }: { isScrolled?
                             style={{ maxHeight: 400 }}
                         >
                             {notifications.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center py-10 text-walnut/50">
+                                <div className="flex flex-col items-center justify-center py-10 text-ink/55">
                                     <Bell
                                         size={32}
                                         className="mb-2 opacity-50"
@@ -197,8 +194,8 @@ export default function NotificationCenter({ isScrolled = false }: { isScrolled?
                                                 }}
                                                 className={`group relative flex gap-3 p-3 rounded-xl transition-all ${
                                                     notif.read
-                                                        ? "bg-transparent hover:bg-white/40"
-                                                        : "bg-white shadow-sm border border-walnut/5"
+                                                        ? "bg-transparent hover:bg-walnut/10 dark:hover:bg-walnut/20"
+                                                        : "bg-walnut/10 dark:bg-walnut/20 shadow-xs border border-walnut/10 dark:border-walnut/25"
                                                 }`}
                                                 onClick={() =>
                                                     !notif.read &&
@@ -225,18 +222,18 @@ export default function NotificationCenter({ isScrolled = false }: { isScrolled?
                                                 <div className="flex-1 min-w-0">
                                                     <div className="flex justify-between items-start mb-0.5">
                                                         <h4
-                                                            className={`text-sm font-bold truncate pr-4 ${notif.read ? "text-darkBrown/70" : "text-darkBrown"}`}
+                                                            className={`text-sm font-bold truncate pr-4 ${notif.read ? "text-ink/70" : "text-ink"}`}
                                                         >
                                                             {notif.title}
                                                         </h4>
-                                                        <span className="text-[10px] text-walnut/50 whitespace-nowrap flex-shrink-0">
+                                                        <span className="text-[10px] text-ink/55 whitespace-nowrap flex-shrink-0">
                                                             {formatDate(
                                                                 notif.date,
                                                             )}
                                                         </span>
                                                     </div>
                                                     <p
-                                                        className={`text-xs leading-relaxed ${notif.read ? "text-walnut/60" : "text-walnut/90"}`}
+                                                        className={`text-xs leading-relaxed ${notif.read ? "text-ink/60" : "text-ink/85"}`}
                                                     >
                                                         {notif.message}
                                                     </p>
@@ -252,7 +249,7 @@ export default function NotificationCenter({ isScrolled = false }: { isScrolled?
                                                                     notif.id,
                                                                 );
                                                             }}
-                                                            className="inline-flex items-center gap-1 mt-2 text-[11px] font-semibold text-walnut hover:text-darkBrown transition-colors"
+                                                            className="inline-flex items-center gap-1 mt-2 text-[11px] font-semibold text-walnut dark:text-gold hover:text-ink transition-colors"
                                                         >
                                                             {t(
                                                                 "notification.view_details",
@@ -278,7 +275,7 @@ export default function NotificationCenter({ isScrolled = false }: { isScrolled?
                                                             notif.id,
                                                         );
                                                     }}
-                                                    className="absolute bottom-2 right-2 p-1.5 rounded-md text-walnut/30 hover:bg-red-50 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
+                                                    className="absolute bottom-2 right-2 p-1.5 rounded-md text-ink/35 hover:bg-red-50 dark:hover:bg-red-950/30 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-all"
                                                 >
                                                     <X size={14} />
                                                 </button>

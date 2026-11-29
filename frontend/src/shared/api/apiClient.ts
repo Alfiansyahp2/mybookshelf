@@ -1,9 +1,32 @@
 import axios, { AxiosError } from "axios";
+import { queryClient } from "@shared/api/reactQuery";
 import { reportClientError, setLastRequestId } from "@shared/lib/telemetry";
 
 // API base URL - in production this should come from environment variables
 const API_BASE_URL =
     import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+
+const REQUEST_TIMEOUT_MS = 20_000;
+
+const PUBLIC_EXACT_ROUTES = new Set(["/", "/landing", "/login", "/register"]);
+const PUBLIC_PREFIX_ROUTES = ["/landing/book/", "/book/"];
+
+export function isPublicRoute(pathname: string): boolean {
+    if (PUBLIC_EXACT_ROUTES.has(pathname)) {
+        return true;
+    }
+
+    return PUBLIC_PREFIX_ROUTES.some((prefix) => pathname.startsWith(prefix));
+}
+
+type UnauthorizedHandler = () => void;
+let onUnauthorizedHandler: UnauthorizedHandler | null = null;
+
+export function setOnUnauthorizedHandler(
+    handler: UnauthorizedHandler | null,
+): void {
+    onUnauthorizedHandler = handler;
+}
 
 // Helper function to get CSRF token from cookies
 function getCsrfToken(): string | undefined {
@@ -17,6 +40,7 @@ class ApiClient {
     constructor() {
         this.client = axios.create({
             baseURL: API_BASE_URL,
+            timeout: REQUEST_TIMEOUT_MS,
             headers: {
                 "Content-Type": "application/json",
                 Accept: "application/json",
@@ -59,6 +83,13 @@ class ApiClient {
                 const status = error.response?.status;
                 if (status === 401) {
                     localStorage.removeItem("user");
+                    queryClient.clear();
+                    if (
+                        typeof window !== "undefined" &&
+                        !isPublicRoute(window.location.pathname)
+                    ) {
+                        onUnauthorizedHandler?.();
+                    }
                 }
                 if (status !== undefined && status >= 500) {
                     reportClientError(error, {

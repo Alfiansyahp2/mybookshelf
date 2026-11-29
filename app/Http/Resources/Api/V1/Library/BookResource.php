@@ -4,16 +4,18 @@ namespace App\Http\Resources\Api\V1\Library;
 
 use App\Contracts\Storage\MediaStorageInterface;
 use App\Http\Resources\Api\V1\Concerns\FormatsDates;
+use App\Models\Book;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin \App\Models\Book
+ * @mixin Book
  *
  * @property-read mixed $created_at
  * @property-read mixed $updated_at
  * @property-read array<string, mixed>|null $session_stats
- * @property-read \Illuminate\Database\Eloquent\Relations\Pivot|null $pivot
+ * @property-read Pivot|null $pivot
  */
 class BookResource extends JsonResource
 {

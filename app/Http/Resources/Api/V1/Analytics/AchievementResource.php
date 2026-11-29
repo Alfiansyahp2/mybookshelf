@@ -3,11 +3,14 @@
 namespace App\Http\Resources\Api\V1\Analytics;
 
 use App\Http\Resources\Api\V1\Concerns\FormatsDates;
+use App\Models\Achievement;
+use App\Models\User;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
 /**
- * @mixin \App\Models\Achievement
+ * @mixin Achievement
  */
 class AchievementResource extends JsonResource
 {
@@ -20,9 +23,9 @@ class AchievementResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        /** @var \App\Models\User|null $userAchievement */
+        /** @var User|null $userAchievement */
         $userAchievement = $this->users->first();
-        /** @var \Illuminate\Database\Eloquent\Relations\Pivot|null $pivot */
+        /** @var Pivot|null $pivot */
         $pivot = $userAchievement?->getRelationValue('pivot');
 
         return [

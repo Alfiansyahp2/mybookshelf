@@ -111,7 +111,8 @@ class BudgetService
             // Convert currency to base currency
             $baseCurrencyAmount = $this->convertToBaseCurrency(
                 $data['amount'],
-                $data['currency'] ?? 'IDR'
+                $data['currency'] ?? 'IDR',
+                $userId
             );
 
             $budget = Budget::create([
@@ -158,7 +159,7 @@ class BudgetService
                 $amount = (float) ($data['amount'] ?? $budget->amount);
                 $currency = (string) ($data['currency'] ?? $budget->currency);
 
-                $data['amount_base_currency'] = $this->convertToBaseCurrency($amount, $currency);
+                $data['amount_base_currency'] = $this->convertToBaseCurrency($amount, $currency, $userId);
             }
 
             $budget->update($data);
@@ -396,13 +397,13 @@ class BudgetService
     /**
      * Convert amount to base currency (IDR).
      */
-    protected function convertToBaseCurrency(float $amount, string $currency): float
+    protected function convertToBaseCurrency(float $amount, string $currency, ?string $userId = null): float
     {
         if ($currency === 'IDR') {
             return $amount;
         }
 
-        return $this->currencyRateService->convertAmount($amount, $currency)['converted_amount'];
+        return $this->currencyRateService->convertAmount($amount, $currency, 'IDR', $userId)['converted_amount'];
     }
 
     /**

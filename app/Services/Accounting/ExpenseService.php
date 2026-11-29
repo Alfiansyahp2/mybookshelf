@@ -88,7 +88,8 @@ class ExpenseService
             // Convert currency to base currency
             $baseCurrencyAmount = $this->convertToBaseCurrency(
                 $data['amount'],
-                $data['currency'] ?? 'IDR'
+                $data['currency'] ?? 'IDR',
+                $userId
             );
 
             $expenseId = Str::uuid()->toString();
@@ -112,7 +113,7 @@ class ExpenseService
                 'amount' => $data['amount'],
                 'currency' => $data['currency'] ?? 'IDR',
                 'amount_base_currency' => $baseCurrencyAmount,
-                'exchange_rate' => $data['exchange_rate'] ?? $this->getExchangeRate($data['currency'] ?? 'IDR'),
+                'exchange_rate' => $data['exchange_rate'] ?? $this->getExchangeRate($data['currency'] ?? 'IDR', $userId),
                 'category_id' => $data['category_id'] ?? null,
                 'payment_method' => $data['payment_method'] ?? 'cash',
                 'expense_date' => $data['expense_date'] ?? now(),
@@ -165,8 +166,8 @@ class ExpenseService
                 $amount = (float) ($data['amount'] ?? $expense->amount);
                 $currency = (string) ($data['currency'] ?? $expense->currency);
 
-                $data['amount_base_currency'] = $this->convertToBaseCurrency($amount, $currency);
-                $data['exchange_rate'] = $this->getExchangeRate($currency);
+                $data['amount_base_currency'] = $this->convertToBaseCurrency($amount, $currency, $userId);
+                $data['exchange_rate'] = $this->getExchangeRate($currency, $userId);
             }
 
             if (! empty($data['receipt_data'])) {
@@ -287,7 +288,7 @@ class ExpenseService
     }
 
     /**
-     * Persist decoded receipt bytes onto MediaStorageInterface and validate magic bytes.
+     * Persist decoded receipt bytes onto private MediaStorageInterface and validate magic bytes strictly.
      *
      * @param  array<string, mixed>  $receiptData
      * @return array{receipt_path: string, receipt_data: null, receipt_mime_type: string, receipt_filename: string}
@@ -298,18 +299,17 @@ class ExpenseService
         array $receiptData,
         ?UploadedFile $file = null
     ): array {
+        $maxBytes = 10 * 1024 * 1024;
+
         if ($file !== null) {
             $realPath = $file->getRealPath();
             $binary = $realPath ? file_get_contents($realPath) : false;
-            $filename = (string) ($receiptData['filename'] ?? $file->getClientOriginalName() ?: "receipt_{$expenseId}");
-            $hintMime = $file->getMimeType();
+            $rawFilename = (string) ($receiptData['filename'] ?? $file->getClientOriginalName() ?: "receipt_{$expenseId}");
         } else {
             $rawData = (string) ($receiptData['data'] ?? '');
-            $hintMime = $receiptData['mime_type'] ?? null;
-            $filename = (string) ($receiptData['filename'] ?? "receipt_{$expenseId}.jpg");
+            $rawFilename = (string) ($receiptData['filename'] ?? "receipt_{$expenseId}");
 
             if (preg_match('/^data:([^;]+);base64,(.*)$/s', $rawData, $matches)) {
-                $hintMime = $matches[1];
                 $binary = base64_decode($matches[2], true);
             } else {
                 $binary = base64_decode($rawData, true);
@@ -318,6 +318,10 @@ class ExpenseService
 
         if ($binary === false || $binary === '') {
             throw new \InvalidArgumentException('Invalid receipt content payload.');
+        }
+
+        if (strlen($binary) > $maxBytes) {
+            throw new \InvalidArgumentException('Receipt file exceeds maximum allowed size of 10 MB.');
         }
 
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
@@ -329,36 +333,55 @@ class ExpenseService
             'application/pdf' => 'pdf',
         ];
 
-        $resolvedMime = array_key_exists($detectedMime, $allowedMimes)
-            ? $detectedMime
-            : ($hintMime && array_key_exists($hintMime, $allowedMimes) ? $hintMime : null);
-
-        if ($resolvedMime === null || ($resolvedMime !== 'application/pdf' && @getimagesizefromstring($binary) === false)) {
+        // Never fall back to client-supplied MIME hints when magic bytes disagree.
+        if (! array_key_exists($detectedMime, $allowedMimes)) {
             throw new \InvalidArgumentException('Unsupported receipt file format. Allowed: JPG, PNG, WebP, or PDF.');
         }
 
-        $ext = $allowedMimes[$resolvedMime];
+        if ($detectedMime === 'application/pdf') {
+            if (! str_starts_with($binary, '%PDF-')) {
+                throw new \InvalidArgumentException('Invalid PDF receipt header.');
+            }
+        } elseif (@getimagesizefromstring($binary) === false) {
+            throw new \InvalidArgumentException('Unsupported receipt file format. Allowed: JPG, PNG, WebP, or PDF.');
+        }
+
+        $ext = $allowedMimes[$detectedMime];
+        $sanitizedFilename = $this->sanitizeReceiptFilename($rawFilename, $expenseId, $ext);
         $key = "receipts/{$userId}/{$expenseId}_".now()->timestamp.".{$ext}";
-        $storedKey = app(MediaStorageInterface::class)->put($key, $binary, $resolvedMime, 'private');
+        $storedKey = app(MediaStorageInterface::class)->put($key, $binary, $detectedMime, 'private');
 
         return [
             'receipt_path' => $storedKey,
             'receipt_data' => null,
-            'receipt_mime_type' => $resolvedMime,
-            'receipt_filename' => $filename,
+            'receipt_mime_type' => $detectedMime,
+            'receipt_filename' => $sanitizedFilename,
         ];
+    }
+
+    private function sanitizeReceiptFilename(string $rawFilename, string $expenseId, string $ext): string
+    {
+        $stripped = preg_replace('/[\x00-\x1F\x7F]+/', '', str_replace('\\', '/', $rawFilename)) ?? '';
+        $base = basename(trim($stripped));
+        $base = trim(str_replace('..', '', $base), '. ');
+
+        if ($base === '' || $base === '.' || $base === '..') {
+            return "receipt_{$expenseId}.{$ext}";
+        }
+
+        return mb_substr($base, 0, 190);
     }
 
     /**
      * Convert amount to base currency (IDR).
      */
-    public function convertToBaseCurrency(float $amount, string $currency): float
+    public function convertToBaseCurrency(float $amount, string $currency, ?string $userId = null): float
     {
         if ($currency === 'IDR') {
             return $amount;
         }
 
-        $rate = CurrencyRate::getLatestRate($currency, 'IDR');
+        $rate = CurrencyRate::getLatestRate($currency, 'IDR', $userId);
 
         if (! $rate) {
             // If no rate available, assume 1:1 (should be handled better)
@@ -371,13 +394,13 @@ class ExpenseService
     /**
      * Get exchange rate for a currency.
      */
-    public function getExchangeRate(string $currency): float
+    public function getExchangeRate(string $currency, ?string $userId = null): float
     {
         if ($currency === 'IDR') {
             return 1.0;
         }
 
-        $rate = CurrencyRate::getLatestRate($currency, 'IDR');
+        $rate = CurrencyRate::getLatestRate($currency, 'IDR', $userId);
 
         return $rate ? (float) $rate->rate : 1.0;
     }
@@ -639,8 +662,8 @@ class ExpenseService
 
         $currency = strtoupper($book->purchase_currency ?: 'IDR');
         $amount = (float) $book->purchase_price;
-        $exchangeRate = $this->getExchangeRate($currency);
-        $baseAmount = $this->convertToBaseCurrency($amount, $currency);
+        $exchangeRate = $this->getExchangeRate($currency, $book->user_id);
+        $baseAmount = $this->convertToBaseCurrency($amount, $currency, $book->user_id);
         $expenseDate = $book->purchase_date ?? $book->date_added ?? $book->created_at ?? now();
 
         $expense = Expense::firstOrNew([
