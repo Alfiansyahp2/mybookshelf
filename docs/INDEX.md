@@ -48,7 +48,9 @@ Seluruh dokumen di bawah ini ditulis secara spesifik berdasarkan basis kode aktu
 
 ## 4. Audit & Rencana Perbaikan (`improvement/`)
 
-* 🔍 **[Ringkasan Audit & Matriks Prioritas](improvement/INDEX.md)** — Ringkasan eksekutif seluruh temuan codebase beserta skala prioritas P0–P3.
+* 🧭 **[Audit Arsitektur Pasca-Phase 6 (`F-01`–`F-20`)](improvement/POST_PHASE_6_ARCHITECTURE_AUDIT.md)** — Rangkuman naratif menyeluruh kondisi terkini pasca-Phase 6 (*latar belakang, sebab, akibat, keputusan akhir*), hasil eksekusi *quality gate*, serta peta eksekusi `M1–M7`.
+* 🛡️ **[Audit Keamanan Komunikasi (`SEC-01`–`SEC-20`)](improvement/COMMUNICATION_SECURITY_AUDIT.md)** — Audit siklus permintaan Laravel Sanctum ↔ React SPA, CORS/CSRF/Cookie lintas-domain, validasi unggahan & *signed URLs*, paparan respons, *rate limiting*, amplifikasi, serta gelombang remediasi produksi.
+* 🔍 **[Ringkasan Audit & Matriks Prioritas](improvement/INDEX.md)** — Peta dokumen audit historis hingga terkini beserta matriks prioritas.
 * ⚙️ **[Rencana Perbaikan Backend](improvement/BACKEND_IMPROVEMENTS.md)** — Bug macro error HTTP, celah IDOR validasi FK, `BookObserver`, dan manajemen aset cover.
 * ⚛️ **[Rencana Perbaikan Frontend](improvement/FRONTEND_IMPROVEMENTS.md)** — Endpoint `useRooms`, halaman stub, 193 warning `oxlint`, 59 tipe `any`, 66 `console.*`, dan code-splitting bundle.
 * 🛡️ **[Perbaikan Infrastruktur, DB, & Testing](improvement/INFRA_DB_AND_QUALITY_IMPROVEMENTS.md)** — Sinkronisasi `.env.example` ke PostgreSQL, CORS/Sanctum env, automated tests, dan CI/CD hardening.

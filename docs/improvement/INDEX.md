@@ -7,7 +7,14 @@ Direktori ini berisi hasil audit teknis menyeluruh terhadap basis kode aktual **
 
 ## 1. Peta Dokumen Perencanaan & Audit
 
-### A. Perencanaan Arsitektur & Kesiapan Produksi (*Route-Wide Masterplan — Terbaru*)
+### A. Audit Terkini Pasca-Implementasi (*Post-Phase 6 — 29 November 2026*)
+
+| Dokumen | Cakupan | Fokus Utama |
+| :--- | :--- | :--- |
+| **[Audit Arsitektur & Struktur Pasca-Phase 6](POST_PHASE_6_ARCHITECTURE_AUDIT.md)** | `571` berkas ter-track (Laravel 12 API + React 19 SPA) & live *quality gates* | Evaluasi naratif (*latar belakang, sebab, akibat, keputusan akhir*) atas `20` temuan (`F-01`–`F-20`), kegagalan style gate `Pint`, celah `--no-dev` & otorisasi `currency_rates`, kontrak `BudgetTracker`, siklus `BookService`↔`ReadingSessionService`, batas lintas-fitur SPA, serta peta eksekusi `M1–M7`. |
+| **[Audit Keamanan Komunikasi Backend & Frontend](COMMUNICATION_SECURITY_AUDIT.md)** | `118` rute HTTP, siklus Sanctum/CORS/CSRF, API client, Storage/Signed URLs, Antrean & Observability | Evaluasi naratif (*latar belakang, sebab, akibat, keputusan akhir*) atas `20` temuan keamanan (`SEC-01`–`SEC-20`), risiko cookie lintas-site Vercel↔API, bypass `$hintMime` di struk, `CurrencyController`, `TrustProxies`, CSV injection, amplifikasi query/API, serta gelombang perbaikan `0–3`. |
+
+### B. Perencanaan Arsitektur & Kesiapan Produksi (*Route-Wide Masterplan — Fase 0 s.d. 6*)
 
 | Dokumen | Cakupan | Fokus Utama |
 | :--- | :--- | :--- |
@@ -15,7 +22,7 @@ Direktori ini berisi hasil audit teknis menyeluruh terhadap basis kode aktual **
 | **[Stage 2: Production Architecture Masterplan](PRODUCTION_ARCHITECTURE_MASTERPLAN.md)** | Evolusi Tahap 1 menuju *Production-Grade System* | Skalabilitas data & paginasi server-side, indeks PostgreSQL `pg_trgm`, abstraksi Object Storage S3/R2, Queue Worker (`ShouldQueue`), hardening Sanctum/CSRF/Policy/OpenAPI, ErrorBoundary & boundary linting Frontend, piramida test (Larastan, Vitest, Playwright), serta topologi deployment & release gate. |
 | **[Implementation Phases Roadmap](IMPLEMENTATION_PHASES_ROADMAP.md)** | Rencana eksekusi **Phase 0 – Phase 6** (PR-sized) | Pemecahan lengkap implementasi Stage 1 + Stage 2 menjadi 7 fase bertahap dengan prasyarat, daftar file konkret, strategi kompatibilitas *Expand-Contract*, dan *Exit Gate* di akhir setiap fase. |
 
-### B. Audit Teknis Baseline (*Riwayat Awal — Sebagian Sudah Teratasi*)
+### C. Audit Teknis Baseline (*Riwayat Awal — Sebagian Besar Sudah Teratasi di Phase 0–6*)
 
 | Dokumen | Cakupan Audit | Fokus Utama |
 | :--- | :--- | :--- |
