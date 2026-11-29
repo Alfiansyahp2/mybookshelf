@@ -140,16 +140,16 @@ Sebelum membedah masing-masing temuan, seluruh perangkat kualitas kode dan pengu
 
 ---
 
-## 4. Peta Eksekusi Perbaikan Terurut (*M1 – M7*)
+## 4. Peta Eksekusi Perbaikan Terurut (*Phase 7 – Phase 10 / M1 – M7*)
 
-Agar seluruh temuan dapat diselesaikan secara bertahap tanpa gangguan regresi, perbaikan dibagi ke dalam empat gelombang prioritas berikut:
+Rencana implementasi terperinci untuk setiap gelombang di bawah ini (lengkap dengan prasyarat, langkah kerja per file, kompatibilitas, dan *Exit Gate*) telah dipecah ke dalam empat fase bertahap di **[Roadmap Implementasi Pasca-Phase 6 (`Phase 7 – Phase 10`)](POST_PHASE_6_IMPLEMENTATION_ROADMAP.md)**:
 
-| Gelombang | ID Migrasi & Temuan | Fokus Pekerjaan & Keputusan Kunci | Risiko |
+| Gelombang & Fase | ID Migrasi & Temuan | Fokus Pekerjaan & Keputusan Kunci | Risiko |
 | :--- | :--- | :--- | :---: |
-| **1. Segera *(Blocker Rilis & CI)*** | **M1** (`F-01`), **M2** (`F-02`), `F-07` | Jalankan `./vendor/bin/pint` untuk meluluskan CI; pindah `IdeHelperServiceProvider` ke `AppServiceProvider` dengan guard `isLocal()`; tetapkan & terapkan `CurrencyPolicy` / pembatasan mutasi kurs global. | Rendah–Sedang |
-| **2. Sprint 1 *(Kontrak Data & Storage)*** | **M3** (`F-03`, `F-04`), **M4** (`F-05`, `F-13`, `F-14`), **M5** (`F-06`) | Satukan kontrak `BudgetService`/`BudgetResource` dan `BudgetTracker` sekaligus hapus N+1 accessor `SUM()`; ekstrak `ReadingProgressSynchronizer` untuk memutus siklus service; paksakan `MediaStorageInterface::publicUrl()` di Dashboard & sembunyikan `receipt_path`. | Sedang |
-| **3. Sprint 2 *(Batas Frontend & State)*** | **M6** (`F-08`, `F-09`, `F-10`, `F-16`), `F-11` | Eliminasi `14` impor lintas-fitur; satukan hook Akuntansi pada `queryKeys.accounting.*` + unwrap API + matikan `mutations.retry`; sambungkan `schema.d.ts` ke DTO TypeScript; pindahkan orkestrasi ekspor ke `AccountingReportService` & rapikan 53 `try/catch`. | Sedang |
-| **4. Sprint 3 *(Dekomposisi & Kebersihan)*** | **M7** (`F-12`, `F-15`, `F-17`–`F-20`) | Pecah TSX/Service >500 baris; putuskan nasib `/v1/reading-sessions` & UI verifikasi email; rapikan folder `shared/`, hapus orphan & stub IDE, satukan `STATUS_CFG` + `formatters.ts`, aktifkan `noUnusedLocals: true`, serta perbaiki `chunkById()` & UX minor. | Rendah |
+| **Phase 7 *(Blocker Rilis & CI)*** | **M1** (`F-01`), **M2** (`F-02`), `F-07` | Jalankan `./vendor/bin/pint` untuk meluluskan CI; pindah `IdeHelperServiceProvider` ke `AppServiceProvider` dengan guard `isLocal()`; tetapkan & terapkan `CurrencyPolicy` / pembatasan mutasi kurs global. | Rendah–Sedang |
+| **Phase 8 *(Kontrak Data & Storage)*** | **M3** (`F-03`, `F-04`), **M4** (`F-05`, `F-13`, `F-14`), **M5** (`F-06`) | Satukan kontrak `BudgetService`/`BudgetResource` dan `BudgetTracker` sekaligus hapus N+1 accessor `SUM()`; ekstrak `ReadingProgressSynchronizer` untuk memutus siklus service; paksakan `MediaStorageInterface::publicUrl()` di Dashboard & sembunyikan `receipt_path`. | Sedang |
+| **Phase 9 *(Batas Frontend & State)*** | **M6** (`F-08`, `F-09`, `F-10`, `F-16`), `F-11` | Eliminasi `14` impor lintas-fitur; satukan hook Akuntansi pada `queryKeys.accounting.*` + unwrap API + matikan `mutations.retry`; sambungkan `schema.d.ts` ke DTO TypeScript; pindahkan orkestrasi ekspor ke `AccountingReportService` & rapikan 53 `try/catch`. | Sedang |
+| **Phase 10 *(Dekomposisi & Kebersihan)*** | **M7** (`F-12`, `F-15`, `F-17`–`F-20`) | Pecah TSX/Service >500 baris; putuskan nasib `/v1/reading-sessions` & UI verifikasi email; rapikan folder `shared/`, hapus orphan & stub IDE, satukan `STATUS_CFG` + `formatters.ts`, aktifkan `noUnusedLocals: true`, serta perbaiki `chunkById()` & UX minor. | Rendah |
 
 ---
 

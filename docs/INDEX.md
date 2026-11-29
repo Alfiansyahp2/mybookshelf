@@ -49,7 +49,9 @@ Seluruh dokumen di bawah ini ditulis secara spesifik berdasarkan basis kode aktu
 ## 4. Audit & Rencana Perbaikan (`improvement/`)
 
 * 🧭 **[Audit Arsitektur Pasca-Phase 6 (`F-01`–`F-20`)](improvement/POST_PHASE_6_ARCHITECTURE_AUDIT.md)** — Rangkuman naratif menyeluruh kondisi terkini pasca-Phase 6 (*latar belakang, sebab, akibat, keputusan akhir*), hasil eksekusi *quality gate*, serta peta eksekusi `M1–M7`.
+* 🗺️ **[Roadmap Implementasi Pasca-Phase 6 (`Phase 7 – Phase 10`)](improvement/POST_PHASE_6_IMPLEMENTATION_ROADMAP.md)** — Rincian bertahap PR-sized untuk mengeksekusi temuan audit pasca-Phase 6 (`Phase 7` s.d. `Phase 10`) beserta *Exit Gate* masing-masing.
 * 🛡️ **[Audit Keamanan Komunikasi (`SEC-01`–`SEC-20`)](improvement/COMMUNICATION_SECURITY_AUDIT.md)** — Audit siklus permintaan Laravel Sanctum ↔ React SPA, CORS/CSRF/Cookie lintas-domain, validasi unggahan & *signed URLs*, paparan respons, *rate limiting*, amplifikasi, serta gelombang remediasi produksi.
+* 🔐 **[Roadmap Implementasi Keamanan Komunikasi (`Sec-Phase 0 – Sec-Phase 3`)](improvement/COMMUNICATION_SECURITY_IMPLEMENTATION_ROADMAP.md)** — Pemecahan bertahap PR-sized untuk mengeksekusi seluruh temuan `SEC-01`–`SEC-20` secara sinkron dengan *Phase 7 – Phase 10*.
 * 🔍 **[Ringkasan Audit & Matriks Prioritas](improvement/INDEX.md)** — Peta dokumen audit historis hingga terkini beserta matriks prioritas.
 * ⚙️ **[Rencana Perbaikan Backend](improvement/BACKEND_IMPROVEMENTS.md)** — Bug macro error HTTP, celah IDOR validasi FK, `BookObserver`, dan manajemen aset cover.
 * ⚛️ **[Rencana Perbaikan Frontend](improvement/FRONTEND_IMPROVEMENTS.md)** — Endpoint `useRooms`, halaman stub, 193 warning `oxlint`, 59 tipe `any`, 66 `console.*`, dan code-splitting bundle.
