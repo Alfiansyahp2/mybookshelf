@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Plus, List, LayoutGrid } from "lucide-react";
+import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import BookmarkHeart from "@shared/components/icons/BookmarkHeart";
 import type { Book } from "@shared/types";
@@ -75,9 +76,7 @@ export default function WishlistPage() {
         return (
             <div className="flex items-center justify-center py-16">
                 <SEO title={t("navigation.wishlist", "Wishlist")} />
-                <div className="text-walnut">
-                    {t("wishlist.loading", "Loading wishlist...")}
-                </div>
+                <BookLoader label={t("wishlist.loading", "Loading wishlist...")} />
             </div>
         );
     }

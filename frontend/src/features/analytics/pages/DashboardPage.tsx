@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { motion } from "framer-motion";
 import { useDashboardSummary } from "../hooks/useDashboardSummary";
 import { useDashboardStats } from "../hooks/useDashboardStats";
 import { useTranslation } from "react-i18next";
@@ -13,7 +12,7 @@ import DashboardAuthorsSection from "../components/dashboard/DashboardAuthorsSec
 import DashboardActivitySection from "../components/dashboard/DashboardActivitySection";
 import DashboardEmptyState from "../components/dashboard/DashboardEmptyState";
 import ReadingCalendarModal from "@shared/components/modals/ReadingCalendarModal";
-import { BRAND } from "../constants/dashboardTheme";
+import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 
 /* ══════════════════════════════════════════════
@@ -36,26 +35,8 @@ export default function Dashboard() {
     if (isLoading)
         return (
             <div className="flex items-center justify-center py-24">
-                <div className="flex flex-col items-center gap-3">
-                    <motion.div
-                        animate={{ rotate: 360 }}
-                        transition={{
-                            repeat: Infinity,
-                            duration: 1.2,
-                            ease: "linear",
-                        }}
-                        style={{
-                            width: 28,
-                            height: 28,
-                            border: "3px solid rgba(122,92,66,0.2)",
-                            borderTopColor: BRAND.walnut,
-                            borderRadius: "50%",
-                        }}
-                    />
-                    <p style={{ color: BRAND.walnut, fontSize: 13 }}>
-                        {t("dashboard.loading")}
-                    </p>
-                </div>
+                <SEO title={t("navigation.dashboard", "Dashboard")} />
+                <BookLoader label={t("dashboard.loading")} />
             </div>
         );
 

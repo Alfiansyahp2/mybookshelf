@@ -1,6 +1,7 @@
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { BookInlineLoader } from "@shared/components/ui/BookLoader";
 import type { LoginCredentials } from "../api/auth.api";
 
 interface LoginFormProps {
@@ -82,7 +83,7 @@ export default function LoginForm({
                     className="w-full py-3 bg-gradient-to-r from-[#0f172a] via-[#1e293b] to-[#0f172a] dark:from-indigo-600 dark:via-indigo-500 dark:to-indigo-600 text-white rounded-xl font-bold shadow-md hover:shadow-indigo-500/25 border border-indigo-400/30 active:scale-[0.99] transition-all disabled:opacity-70 flex items-center justify-center gap-2"
                 >
                     {isLoading ? (
-                        <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                        <BookInlineLoader tone="light" />
                     ) : (
                         t("login.sign_in_btn", "Sign In to Library")
                     )}

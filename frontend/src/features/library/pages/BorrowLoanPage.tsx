@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import { BookUp2, Plus, Search } from "lucide-react";
+import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import type { BooksFilterKey } from "@shared/api/queryKeys";
 import type { Book } from "@shared/types";
@@ -159,9 +160,7 @@ export default function BorrowLoanPage() {
         return (
             <div className="flex items-center justify-center py-20">
                 <SEO title={t("navigation.borrowloan", "Borrow & Loan")} />
-                <p className="text-walnut">
-                    {t("borrow.loading", "Loading loan tracker...")}
-                </p>
+                <BookLoader label={t("borrow.loading", "Loading loan tracker...")} />
             </div>
         );
     }
@@ -239,11 +238,10 @@ export default function BorrowLoanPage() {
                                 key={tab.key}
                                 type="button"
                                 onClick={() => setActiveTab(tab.key)}
-                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-                                    activeTab === tab.key
-                                        ? "bg-walnut text-white shadow-xs"
-                                        : "text-ink/75 hover:text-ink"
-                                }`}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeTab === tab.key
+                                    ? "bg-walnut text-white shadow-xs"
+                                    : "text-ink/75 hover:text-ink"
+                                    }`}
                             >
                                 {tab.label}
                             </button>
@@ -283,13 +281,13 @@ export default function BorrowLoanPage() {
                         <p className="text-sm text-walnut/75 dark:text-cream/65">
                             {activeTab === "borrowed"
                                 ? t(
-                                      "borrow.empty_borrowed",
-                                      "All of your books are currently on your shelves.",
-                                  )
+                                    "borrow.empty_borrowed",
+                                    "All of your books are currently on your shelves.",
+                                )
                                 : t(
-                                      "borrow.empty_generic",
-                                      "Try clearing the search filter or switching tabs.",
-                                  )}
+                                    "borrow.empty_generic",
+                                    "Try clearing the search filter or switching tabs.",
+                                )}
                         </p>
                     </div>
                 ) : (

@@ -127,3 +127,339 @@ html.dark .header-icon-btn:hover {
         grid-column: span var(--shelf-span, 12);
     }
 }
+
+/* ==========================================================================
+   MyBookshelf Signature Open-Book Flipping Loader (Gaya A — Transparan)
+   ========================================================================== */
+.mbs-book-scene {
+    --mbs-book-w: 68px;
+    --mbs-book-h: 48px;
+    --mbs-book-pad-x: 5px;
+    --mbs-book-pad-y: 4px;
+    --mbs-book-stroke: rgb(var(--color-gold-rgb) / 0.85);
+    --mbs-page-stroke: rgb(var(--app-ink-rgb) / 0.34);
+    --mbs-page-tint: rgb(var(--app-ink-rgb) / 0.035);
+    --mbs-leaf-tint: rgb(var(--color-gold-rgb) / 0.09);
+    --mbs-ink-line: rgb(var(--app-ink-rgb) / 0.24);
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 8px 10px 14px;
+    background: transparent;
+}
+
+.mbs-book-scene--sm {
+    --mbs-book-w: 48px;
+    --mbs-book-h: 34px;
+    --mbs-book-pad-x: 4px;
+    --mbs-book-pad-y: 3px;
+    padding: 5px 8px 11px;
+}
+
+.mbs-book-scene--md {
+    --mbs-book-w: 68px;
+    --mbs-book-h: 48px;
+}
+
+.mbs-book-scene--lg {
+    --mbs-book-w: 88px;
+    --mbs-book-h: 62px;
+    --mbs-book-pad-x: 6px;
+    --mbs-book-pad-y: 5px;
+    padding: 10px 14px 16px;
+}
+
+html.dark .mbs-book-scene {
+    --mbs-book-stroke: rgb(var(--color-gold-rgb) / 0.88);
+    --mbs-page-stroke: rgb(var(--app-ink-rgb) / 0.4);
+    --mbs-page-tint: rgb(var(--app-ink-rgb) / 0.045);
+    --mbs-leaf-tint: rgb(var(--color-gold-rgb) / 0.11);
+    --mbs-ink-line: rgb(var(--app-ink-rgb) / 0.26);
+}
+
+.mbs-book-halo {
+    position: absolute;
+    inset: -14px;
+    border-radius: 9999px;
+    background: radial-gradient(
+        circle,
+        rgb(var(--color-gold-rgb) / 0.16) 0%,
+        rgb(var(--color-gold-rgb) / 0.04) 48%,
+        transparent 72%
+    );
+    pointer-events: none;
+    animation: mbsHaloBreathe 2.8s ease-in-out infinite;
+}
+
+html.dark .mbs-book-halo {
+    background: radial-gradient(
+        circle,
+        rgb(var(--color-gold-rgb) / 0.22) 0%,
+        rgb(var(--color-gold-rgb) / 0.05) 50%,
+        transparent 74%
+    );
+}
+
+.mbs-book {
+    position: relative;
+    width: var(--mbs-book-w);
+    height: var(--mbs-book-h);
+    perspective: 900px;
+    transform-style: preserve-3d;
+}
+
+.mbs-book-cover {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    border-radius: 6px;
+    background: rgb(var(--color-walnut-rgb) / 0.07);
+    border: 1.5px solid var(--mbs-book-stroke);
+    box-shadow: 0 0 18px -6px rgb(var(--color-gold-rgb) / 0.2);
+    backdrop-filter: blur(2px);
+}
+
+html.dark .mbs-book-cover {
+    background: rgb(var(--color-gold-rgb) / 0.05);
+    box-shadow: 0 0 22px -6px rgb(var(--color-gold-rgb) / 0.26);
+}
+
+.mbs-book-cover::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -2px;
+    width: 14px;
+    height: 4px;
+    transform: translateX(-50%);
+    border-radius: 0 0 4px 4px;
+    background: transparent;
+    border: 1.5px solid var(--mbs-book-stroke);
+    border-top: none;
+}
+
+.mbs-book-ribbon {
+    position: absolute;
+    left: 50%;
+    bottom: -11px;
+    width: 7px;
+    height: 11px;
+    transform: translateX(-50%);
+    transform-origin: top center;
+    background: linear-gradient(
+        180deg,
+        rgb(var(--color-gold-rgb) / 0.72) 0%,
+        rgb(var(--color-gold-rgb) / 0.32) 100%
+    );
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 72%, 0 100%);
+    animation: mbsRibbonSway 2.4s ease-in-out infinite;
+    z-index: 0;
+}
+
+.mbs-book-scene--sm .mbs-book-ribbon {
+    bottom: -8px;
+    width: 5px;
+    height: 9px;
+}
+
+.mbs-book-pages {
+    position: absolute;
+    inset: var(--mbs-book-pad-y) var(--mbs-book-pad-x) calc(var(--mbs-book-pad-y) + 2px);
+    transform-style: preserve-3d;
+    border-radius: 3px;
+}
+
+.mbs-book-half {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 50%;
+    overflow: hidden;
+    background: var(--mbs-page-tint);
+}
+
+.mbs-book-half--left {
+    left: 0;
+    border-radius: 3px 0 0 3px;
+    border: 1px solid var(--mbs-page-stroke);
+    border-right: 1px solid rgb(var(--color-gold-rgb) / 0.35);
+}
+
+.mbs-book-half--right {
+    right: 0;
+    border-radius: 0 3px 3px 0;
+    border: 1px solid var(--mbs-page-stroke);
+    border-left: 1px solid rgb(var(--color-gold-rgb) / 0.35);
+}
+
+.mbs-book-half::before {
+    content: "";
+    position: absolute;
+    inset: 22% 18% 22%;
+    background: repeating-linear-gradient(
+        180deg,
+        var(--mbs-ink-line) 0 1.5px,
+        transparent 1.5px 6px
+    );
+    opacity: 0.75;
+}
+
+.mbs-book-leaf {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 50%;
+    border-radius: 1px 3px 3px 1px;
+    background: linear-gradient(
+        90deg,
+        var(--mbs-leaf-tint) 0%,
+        rgb(var(--app-ink-rgb) / 0.03) 75%,
+        transparent 100%
+    );
+    border: 1px solid rgb(var(--color-gold-rgb) / 0.65);
+    border-left: 1px solid rgb(var(--color-gold-rgb) / 0.4);
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    backface-visibility: visible;
+    animation: mbsPageFlip 1.95s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+    will-change: transform, opacity;
+}
+
+.mbs-book-leaf::before {
+    content: "";
+    position: absolute;
+    inset: 22% 18% 22%;
+    background: repeating-linear-gradient(
+        180deg,
+        var(--mbs-ink-line) 0 1.5px,
+        transparent 1.5px 6px
+    );
+}
+
+.mbs-book-leaf--1 {
+    animation-delay: 0s;
+}
+
+.mbs-book-leaf--2 {
+    animation-delay: -0.65s;
+}
+
+.mbs-book-leaf--3 {
+    animation-delay: -1.3s;
+}
+
+/* Miniature transparent outline book loader (buttons & upload overlays) */
+.mbs-inline-book {
+    --mbs-inline-stroke: rgb(var(--color-gold-rgb) / 0.9);
+    --mbs-inline-tint: rgb(var(--app-ink-rgb) / 0.14);
+    position: relative;
+    display: inline-block;
+    width: 22px;
+    height: 15px;
+    border-radius: 2.5px;
+    border: 1.5px solid var(--mbs-inline-stroke);
+    background: transparent;
+    perspective: 180px;
+    flex-shrink: 0;
+}
+
+.mbs-inline-book--light {
+    --mbs-inline-stroke: rgba(255, 255, 255, 0.92);
+    --mbs-inline-tint: rgba(255, 255, 255, 0.22);
+    background: transparent;
+}
+
+.mbs-inline-book__left,
+.mbs-inline-book__right {
+    position: absolute;
+    top: 1.5px;
+    bottom: 1.5px;
+    width: calc(50% - 2px);
+    background: transparent;
+    border: 1px solid var(--mbs-inline-tint);
+    border-radius: 1px;
+}
+
+.mbs-inline-book__left {
+    left: 1.5px;
+    border-right: none;
+}
+
+.mbs-inline-book__right {
+    right: 1.5px;
+    border-left: none;
+}
+
+.mbs-inline-book__leaf {
+    position: absolute;
+    top: 1.5px;
+    bottom: 1.5px;
+    left: 50%;
+    width: calc(50% - 2px);
+    border-radius: 0 1px 1px 0;
+    background: var(--mbs-inline-tint);
+    border: 1px solid var(--mbs-inline-stroke);
+    border-left: none;
+    transform-origin: left center;
+    animation: mbsPageFlip 1.05s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+}
+
+@keyframes mbsPageFlip {
+    0% {
+        transform: rotateY(0deg);
+        opacity: 1;
+    }
+    20% {
+        transform: rotateY(-18deg);
+        opacity: 1;
+    }
+    50% {
+        transform: rotateY(-90deg);
+        opacity: 0.95;
+    }
+    82% {
+        transform: rotateY(-165deg);
+        opacity: 1;
+    }
+    96% {
+        transform: rotateY(-180deg);
+        opacity: 0.85;
+    }
+    100% {
+        transform: rotateY(-180deg);
+        opacity: 0;
+    }
+}
+
+@keyframes mbsHaloBreathe {
+    0%,
+    100% {
+        transform: scale(0.96);
+        opacity: 0.72;
+    }
+    50% {
+        transform: scale(1.06);
+        opacity: 1;
+    }
+}
+
+@keyframes mbsRibbonSway {
+    0%,
+    100% {
+        transform: translateX(-50%) rotate(-3deg);
+    }
+    50% {
+        transform: translateX(-50%) rotate(3deg);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .mbs-book-leaf,
+    .mbs-book-halo,
+    .mbs-book-ribbon,
+    .mbs-inline-book__leaf {
+        animation: none;
+    }
+}
