@@ -34,10 +34,10 @@ export default function Dashboard() {
 
     if (isLoading)
         return (
-            <div className="flex items-center justify-center py-24">
+            <>
                 <SEO title={t("navigation.dashboard", "Dashboard")} />
-                <BookLoader label={t("dashboard.loading")} />
-            </div>
+                <BookLoader variant="page" label={t("dashboard.loading")} />
+            </>
         );
 
     return (

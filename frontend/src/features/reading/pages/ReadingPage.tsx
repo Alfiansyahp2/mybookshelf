@@ -229,12 +229,13 @@ export default function ReadingPage() {
 
     if (isLoading) {
         return (
-            <div className="min-h-full px-4 pt-[70px] pb-16 flex items-center justify-center">
+            <>
                 <SEO title={t("navigation.reading", "Reading")} />
                 <BookLoader
+                    variant="page"
                     label={t("reading.loading", "Loading reading progress...")}
                 />
-            </div>
+            </>
         );
     }
 

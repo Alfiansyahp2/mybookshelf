@@ -93,10 +93,13 @@ export default function NotesPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center py-20">
+            <>
                 <SEO title={t("navigation.notes", "Notes")} />
-                <BookLoader label={t("notes.loading", "Loading reading notes...")} />
-            </div>
+                <BookLoader
+                    variant="page"
+                    label={t("notes.loading", "Loading reading notes...")}
+                />
+            </>
         );
     }
 

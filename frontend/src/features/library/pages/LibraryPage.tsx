@@ -64,10 +64,13 @@ export default function LibraryPage() {
 
     if (isLoading || shelvesLoading) {
         return (
-            <div className="flex items-center justify-center py-20">
+            <>
                 <SEO title={t("navigation.library", "Library")} />
-                <BookLoader label={t("library.loading")} />
-            </div>
+                <BookLoader
+                    variant="page"
+                    label={t("library.loading")}
+                />
+            </>
         );
     }
 

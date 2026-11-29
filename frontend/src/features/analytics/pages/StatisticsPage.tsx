@@ -38,12 +38,13 @@ export default function StatisticsPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center py-20">
+            <>
                 <SEO title={t("navigation.statistics", "Statistics")} />
                 <BookLoader
+                    variant="page"
                     label={t("statistics.loading", "Loading reading statistics...")}
                 />
-            </div>
+            </>
         );
     }
 

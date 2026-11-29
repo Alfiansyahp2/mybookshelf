@@ -178,12 +178,13 @@ export default function CollectionsPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center py-20">
+            <>
                 <SEO title={t("navigation.collections", "Collections")} />
                 <BookLoader
+                    variant="page"
                     label={t("collections.loading", "Loading collections...")}
                 />
-            </div>
+            </>
         );
     }
 

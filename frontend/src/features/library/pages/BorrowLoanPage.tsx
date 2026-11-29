@@ -158,10 +158,13 @@ export default function BorrowLoanPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center py-20">
+            <>
                 <SEO title={t("navigation.borrowloan", "Borrow & Loan")} />
-                <BookLoader label={t("borrow.loading", "Loading loan tracker...")} />
-            </div>
+                <BookLoader
+                    variant="page"
+                    label={t("borrow.loading", "Loading loan tracker...")}
+                />
+            </>
         );
     }
 

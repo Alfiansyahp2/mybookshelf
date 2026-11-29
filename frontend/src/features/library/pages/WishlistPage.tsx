@@ -74,10 +74,13 @@ export default function WishlistPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center py-16">
+            <>
                 <SEO title={t("navigation.wishlist", "Wishlist")} />
-                <BookLoader label={t("wishlist.loading", "Loading wishlist...")} />
-            </div>
+                <BookLoader
+                    variant="page"
+                    label={t("wishlist.loading", "Loading wishlist...")}
+                />
+            </>
         );
     }
 

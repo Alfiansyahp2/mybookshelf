@@ -29,6 +29,9 @@ describe("BookLoader", () => {
 
         expect(container.querySelector(".mbs-book-scene--sm")).toBeTruthy();
         expect(container.querySelectorAll(".mbs-book-leaf")).toHaveLength(3);
+
+        const status = screen.getByRole("status", { name: "Memuat rak..." });
+        expect(status).toHaveClass("min-h-screen", "w-full", "items-center", "justify-center");
     });
 });
 

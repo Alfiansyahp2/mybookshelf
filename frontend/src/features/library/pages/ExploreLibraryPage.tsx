@@ -68,12 +68,13 @@ export default function ExploreLibraryPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center min-h-[60vh] px-4">
+            <>
                 <SEO title={t("navigation.explorelibrary", "Explore Library")} />
                 <BookLoader
+                    variant="page"
                     label={t("explore.loading_shelves", "Memuat rak...")}
                 />
-            </div>
+            </>
         );
     }
 
