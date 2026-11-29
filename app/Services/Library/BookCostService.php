@@ -3,6 +3,7 @@
 namespace App\Services\Library;
 
 use App\Models\Book;
+use App\Models\Expense;
 use App\Services\Accounting\CurrencyRateService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
@@ -31,7 +32,7 @@ class BookCostService
     /**
      * Retrieve completed expenses associated with a book.
      *
-     * @return Collection<int, \App\Models\Expense>
+     * @return Collection<int, Expense>
      */
     public function getBookExpenses(Book $book): Collection
     {
@@ -120,7 +121,8 @@ class BookCostService
 
             $amountInIdr = $this->currencyRateService->convertToIdrWithFallback(
                 (float) $book->purchase_price,
-                (string) ($book->purchase_currency ?? 'IDR')
+                (string) ($book->purchase_currency ?? 'IDR'),
+                $userId
             );
 
             $purchaseHistory[$monthKey]['total_amount'] += $amountInIdr;

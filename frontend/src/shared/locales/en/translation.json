@@ -1,5 +1,10 @@
 {
   "locale": "en-US",
+  "common": {
+    "loading": "Loading...",
+    "loading_page": "Opening chapter...",
+    "loading_sanctuary": "Preparing your reading sanctuary..."
+  },
   "nav": {
     "library": "My Library",
     "reading": "Reading",
@@ -324,6 +329,11 @@
     "budgets": "Budgets",
     "categories": "Categories",
     "add_expense": "Add Expense",
+    "loading_dashboard": "Preparing financial overview...",
+    "loading_budgets": "Loading book budgets...",
+    "loading_categories": "Loading categories...",
+    "loading_expenses": "Loading expenses...",
+    "loading_chart": "Preparing purchase chart...",
     "dashboard": {
       "overview": "Accounting Overview",
       "track_expenses": "Track your book-related expenses",

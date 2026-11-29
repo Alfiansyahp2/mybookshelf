@@ -113,6 +113,7 @@ class Phase5ProductionHardeningTest extends TestCase
 
         $uploadRes->assertStatus(200)
             ->assertJsonPath('data.has_receipt', true);
+        $this->assertArrayNotHasKey('receipt_path', $uploadRes->json('data'));
 
         $freshExpense = $expense->fresh();
         $this->assertNotNull($freshExpense->receipt_path);
@@ -180,9 +181,10 @@ class Phase5ProductionHardeningTest extends TestCase
         $statusRes = $this->getJson("/api/v1/accounting/reports/exports/{$exportId}");
         $statusRes->assertStatus(200)
             ->assertJsonPath('data.status', 'completed')
-            ->assertJsonStructure(['data' => ['download_url', 'storage_key', 'filename']]);
+            ->assertJsonStructure(['data' => ['download_url', 'filename']]);
+        $this->assertArrayNotHasKey('storage_key', $statusRes->json('data'));
 
-        Storage::disk('s3')->assertExists((string) $statusRes->json('data.storage_key'));
+        Storage::disk('s3')->assertExists("exports/{$user->id}/".$statusRes->json('data.filename'));
     }
 
     public function test_currency_sync_command_budget_alert_job_and_schedule_work(): void

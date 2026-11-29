@@ -62,6 +62,8 @@ class ExpenseController extends Controller
             $expense = $this->expenseService->createExpense($request->validated(), $request->user()->id);
 
             return response()->success(new ExpenseResource($expense), 'Expense created successfully', 201);
+        } catch (\InvalidArgumentException $e) {
+            return response()->error($e->getMessage(), ['receipt_data' => [$e->getMessage()]], 422);
         } catch (\Exception $e) {
             return $this->serverErrorResponse($e, 'ExpenseController::store failed');
         }
@@ -91,6 +93,8 @@ class ExpenseController extends Controller
             $updated = $this->expenseService->updateExpense($expense->id, $request->validated(), $request->user()->id);
 
             return response()->success(new ExpenseResource($updated), 'Expense updated successfully');
+        } catch (\InvalidArgumentException $e) {
+            return response()->error($e->getMessage(), ['receipt_data' => [$e->getMessage()]], 422);
         } catch (\Exception $e) {
             return $this->serverErrorResponse($e, 'ExpenseController::update failed');
         }
@@ -182,7 +186,8 @@ class ExpenseController extends Controller
             $conversion = $this->currencyRateService->convertAmount(
                 (float) $expense->amount,
                 $expense->currency,
-                $request->validated('target_currency')
+                $request->validated('target_currency'),
+                Auth::id()
             );
 
             return response()->success($conversion, 'Currency converted successfully');

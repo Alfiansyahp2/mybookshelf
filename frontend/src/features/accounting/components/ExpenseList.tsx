@@ -22,6 +22,7 @@ import type {
     ExpenseStatus,
 } from "../types/accounting";
 import { useTranslation } from "react-i18next";
+import BookLoader from "@shared/components/ui/BookLoader";
 import Modal from "@shared/components/ui/Modal";
 
 // Helper functions - defined outside components to be reused
@@ -267,14 +268,14 @@ export default function ExpenseList({
             {/* Expense List */}
             <div className="divide-y divide-walnut/10">
                 {isLoading ? (
-                    <div className="p-6 space-y-4">
-                        {[1, 2, 3].map((i) => (
-                            <div
-                                key={i}
-                                className="animate-pulse bg-walnut/10 rounded-xl h-20"
-                            ></div>
-                        ))}
-                    </div>
+                    <BookLoader
+                        size="sm"
+                        className="py-12"
+                        label={t(
+                            "accounting.loading_expenses",
+                            "Memuat daftar pengeluaran...",
+                        )}
+                    />
                 ) : expenses.length === 0 ? (
                     <div className="p-12 text-center">
                         <Receipt className="w-12 h-12 mx-auto text-gray-400 mb-4" />

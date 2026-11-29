@@ -17,6 +17,7 @@ import {
 } from "../hooks/useExpenseCategories";
 import type { ExpenseCategory } from "../types/accounting";
 import { useTranslation } from "react-i18next";
+import BookLoader from "@shared/components/ui/BookLoader";
 interface CategoryManagerProps {
     isOpen: boolean;
     onClose: () => void;
@@ -173,14 +174,14 @@ export default function CategoryManager({
                         style={{ maxHeight: "calc(90vh - 200px)" }}
                     >
                         {isLoading ? (
-                            <div className="space-y-4">
-                                {[1, 2, 3].map((i) => (
-                                    <div
-                                        key={i}
-                                        className="animate-pulse bg-gray-200 dark:bg-gray-700 rounded-lg h-24"
-                                    ></div>
-                                ))}
-                            </div>
+                            <BookLoader
+                                size="sm"
+                                className="py-10"
+                                label={t(
+                                    "accounting.loading_categories",
+                                    "Memuat kategori...",
+                                )}
+                            />
                         ) : categories.length === 0 ? (
                             <div className="text-center py-12">
                                 <FolderOpen className="w-12 h-12 mx-auto text-walnut/40 mb-4" />

@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Api\V1\System;
 use App\Contracts\Storage\MediaStorageInterface;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Symfony\Component\HttpFoundation\Response;
 
 class SignedMediaController extends Controller
@@ -25,8 +24,6 @@ class SignedMediaController extends Controller
             return response()->error('Media asset not found', null, 404);
         }
 
-        $disk = Storage::disk($this->mediaStorage->diskName());
-
-        return $disk->response($key);
+        return $this->mediaStorage->streamResponse($key, $request->boolean('download'));
     }
 }

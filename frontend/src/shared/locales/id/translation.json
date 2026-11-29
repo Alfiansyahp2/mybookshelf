@@ -1,5 +1,10 @@
 {
   "locale": "id-ID",
+  "common": {
+    "loading": "Memuat...",
+    "loading_page": "Menyiapkan halaman...",
+    "loading_sanctuary": "Membuka ruang bacamu..."
+  },
   "nav": {
     "library": "Koleksi",
     "reading": "Membaca",
@@ -324,6 +329,11 @@
     "budgets": "Anggaran",
     "categories": "Kategori",
     "add_expense": "Tambah Pengeluaran",
+    "loading_dashboard": "Menyiapkan ringkasan keuangan...",
+    "loading_budgets": "Memuat anggaran buku...",
+    "loading_categories": "Memuat kategori...",
+    "loading_expenses": "Memuat daftar pengeluaran...",
+    "loading_chart": "Menyiapkan grafik pembelian...",
     "dashboard": {
       "overview": "Ringkasan Akuntansi",
       "track_expenses": "Lacak pengeluaran terkait buku Anda",

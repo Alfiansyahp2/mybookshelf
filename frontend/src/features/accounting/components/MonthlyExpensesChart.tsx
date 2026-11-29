@@ -14,6 +14,7 @@ import {
     type PurchaseHistoryData,
 } from "../hooks/usePurchaseHistory";
 import { useTranslation } from "react-i18next";
+import BookLoader from "@shared/components/ui/BookLoader";
 
 type PurchaseData = PurchaseHistoryData & {
     shortMonth?: string;
@@ -143,12 +144,14 @@ export default function PurchaseHistoryChart({
 
     if (isLoading) {
         return (
-            <div className="bg-cream border border-beige rounded-lg shadow-sm p-6">
-                <div className="animate-pulse space-y-4">
-                    <div className="h-6 bg-beige rounded w-1/3"></div>
-                    <div className="h-64 bg-beige rounded"></div>
-                </div>
-            </div>
+            <BookLoader
+                size="sm"
+                className="py-16"
+                label={t(
+                    "accounting.loading_chart",
+                    "Menyiapkan grafik pembelian...",
+                )}
+            />
         );
     }
 

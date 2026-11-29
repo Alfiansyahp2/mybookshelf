@@ -2,9 +2,13 @@
 
 namespace App\Contracts\Storage;
 
+use Symfony\Component\HttpFoundation\Response;
+
 interface MediaStorageInterface
 {
     public function diskName(): string;
+
+    public function privateDiskName(): string;
 
     public function put(
         string $key,
@@ -24,4 +28,6 @@ interface MediaStorageInterface
     public function publicUrl(?string $keyOrUrl): ?string;
 
     public function temporarySignedUrl(string $key, int $minutes = 5): string;
+
+    public function streamResponse(string $key, bool $download = false): Response;
 }
