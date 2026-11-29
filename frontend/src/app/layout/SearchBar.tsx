@@ -4,6 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
 import { useBooks, useBookstore } from "@features/library";
+import { headerActionPillClass } from "./headerStyles";
 
 export default function SearchBar({ isScrolled = false }: { isScrolled?: boolean }) {
     const { t } = useTranslation();
@@ -81,14 +82,10 @@ export default function SearchBar({ isScrolled = false }: { isScrolled?: boolean
                         hover: { scale: 1.05 },
                         tap: { scale: 0.95 }
                     }}
-                    className={`absolute inset-0 flex items-center rounded-full transition-all duration-300 ${
-                        !isExpanded 
-                            ? isScrolled 
-                                ? "bg-cream hover:bg-walnut/10 border border-walnut/10 hover:border-walnut/20 cursor-pointer shadow-sm" 
-                                : "bg-walnut/10 hover:bg-walnut/20 border border-transparent hover:border-walnut/20 cursor-pointer shadow-sm"
-                            : isScrolled
-                                ? "bg-white border border-walnut/10 shadow-inner"
-                                : "bg-white border border-walnut/20 shadow-inner"
+                    className={`absolute inset-0 flex items-center ${
+                        !isExpanded
+                            ? `${headerActionPillClass(isScrolled)} cursor-pointer`
+                            : "rounded-full bg-surface border border-walnut/20 dark:border-walnut/35 shadow-inner transition-all duration-300"
                     }`}
                     onClick={() => {
                         if (!isExpanded) {
@@ -108,7 +105,7 @@ export default function SearchBar({ isScrolled = false }: { isScrolled?: boolean
                             }}
                         >
                             <Search className={`transition-colors duration-300 ${
-                                isExpanded ? "w-3.5 h-3.5 text-walnut/50" : "w-4 h-4 md:w-5 md:h-5 text-walnut"
+                                isExpanded ? "w-3.5 h-3.5 text-ink/55" : "w-4 h-4 md:w-5 md:h-5 text-current"
                             }`} />
                         </motion.div>
                     </div>
@@ -119,7 +116,7 @@ export default function SearchBar({ isScrolled = false }: { isScrolled?: boolean
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                         onFocus={() => setIsSearchFocused(true)}
-                        className={`w-full h-full pl-10 pr-8 bg-transparent text-sm text-darkBrown focus:outline-none rounded-full transition-opacity duration-300 ${
+                        className={`w-full h-full pl-10 pr-8 bg-transparent text-sm text-ink focus:outline-none rounded-full transition-opacity duration-300 ${
                             isExpanded ? "opacity-100" : "opacity-0 pointer-events-none"
                         }`}
                         placeholder=""
@@ -136,7 +133,7 @@ export default function SearchBar({ isScrolled = false }: { isScrolled?: boolean
                                     setSearchQuery("");
                                     searchInputRef.current?.focus();
                                 }}
-                                className="absolute right-3 text-walnut/40 hover:text-walnut/70 transition-colors leading-none"
+                                className="absolute right-3 text-ink/45 hover:text-ink transition-colors leading-none"
                             >
                                 ✕
                             </motion.button>
@@ -151,18 +148,18 @@ export default function SearchBar({ isScrolled = false }: { isScrolled?: boolean
                             animate={{ opacity: 1, y: 0, scale: 1 }}
                             exit={{ opacity: 0, y: -6, scale: 0.97 }}
                             transition={{ duration: 0.15 }}
-                            className="absolute top-full mt-2 right-0 w-[85vw] sm:w-80 bg-white rounded-2xl shadow-2xl border border-walnut/10 overflow-hidden z-[80]"
+                            className="absolute top-full mt-2 right-0 w-[85vw] sm:w-80 bg-surface/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-walnut/15 dark:border-walnut/30 text-ink overflow-hidden z-[80]"
                         >
                             {searchBooks.length === 0 ? (
-                                <div className="p-5 text-center text-sm text-walnut/50">
+                                <div className="p-5 text-center text-sm text-ink/60">
                                     <Search className="w-6 h-6 mx-auto mb-2 opacity-30" />
                                     {t("search.no_results")}{" "}
                                     <strong>"{searchQuery}"</strong>
                                 </div>
                             ) : (
                                 <>
-                                    <div className="px-3 py-2 border-b border-walnut/8">
-                                        <span className="text-[10px] font-semibold uppercase tracking-widest text-walnut/40">
+                                    <div className="px-3 py-2 border-b border-walnut/10 dark:border-walnut/25">
+                                        <span className="text-[10px] font-semibold uppercase tracking-widest text-ink/50">
                                             {searchBooks.length}{" "}
                                             {t("search.results_found")}
                                         </span>
@@ -234,7 +231,7 @@ export default function SearchBar({ isScrolled = false }: { isScrolled?: boolean
                                                             );
                                                         }, 200);
                                                     }}
-                                                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-walnut/5 transition-colors text-left border-b border-walnut/5 last:border-0"
+                                                    className="w-full flex items-center gap-3 px-3 py-2.5 hover:bg-walnut/10 dark:hover:bg-walnut/20 transition-colors text-left border-b border-walnut/10 dark:border-walnut/20 last:border-0"
                                                 >
                                                     <div
                                                         className="flex-shrink-0 w-8 h-11 rounded-sm shadow-sm"
@@ -243,14 +240,14 @@ export default function SearchBar({ isScrolled = false }: { isScrolled?: boolean
                                                         }}
                                                     />
                                                     <div className="flex-1 min-w-0">
-                                                        <p className="text-sm font-semibold text-darkBrown truncate leading-tight">
+                                                        <p className="text-sm font-semibold text-ink truncate leading-tight">
                                                             {book.title}
                                                         </p>
-                                                        <p className="text-xs text-walnut/60 italic truncate">
+                                                        <p className="text-xs text-ink/65 italic truncate">
                                                             {book.author}
                                                         </p>
                                                         {book.genre && (
-                                                            <p className="text-[10px] text-walnut/40 truncate mt-0.5">
+                                                            <p className="text-[10px] text-ink/50 truncate mt-0.5">
                                                                 {book.genre}
                                                             </p>
                                                         )}
@@ -268,7 +265,7 @@ export default function SearchBar({ isScrolled = false }: { isScrolled?: boolean
                                             );
                                         })}
                                     </div>
-                                    <div className="border-t border-walnut/8 p-2">
+                                    <div className="border-t border-walnut/10 dark:border-walnut/25 p-2">
                                         <button
                                             onClick={() => {
                                                 navigate(
@@ -278,7 +275,7 @@ export default function SearchBar({ isScrolled = false }: { isScrolled?: boolean
                                                 setSearchQuery("");
                                                 setIsExpanded(false);
                                             }}
-                                            className="w-full text-center text-xs text-walnut/60 hover:text-walnut py-1 transition-colors"
+                                            className="w-full text-center text-xs text-ink/65 hover:text-ink py-1 transition-colors"
                                         >
                                             {t("search.view_all")}
                                         </button>
