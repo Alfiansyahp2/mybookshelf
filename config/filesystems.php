@@ -17,6 +17,8 @@ return [
 
     'media_disk' => env('FILESYSTEM_MEDIA_DISK', 'public'),
 
+    'private_media_disk' => env('FILESYSTEM_PRIVATE_MEDIA_DISK'),
+
     'media_cdn_url' => env('MEDIA_CDN_URL'),
 
     /*

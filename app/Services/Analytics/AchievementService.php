@@ -6,6 +6,7 @@ use App\Models\Achievement;
 use App\Models\Shelf;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Facades\DB;
 
 class AchievementService
@@ -72,7 +73,7 @@ class AchievementService
 
         foreach ($achievements as $achievement) {
             $pivotUser = $achievement->users->first();
-            /** @var \Illuminate\Database\Eloquent\Relations\Pivot|null $pivot */
+            /** @var Pivot|null $pivot */
             $pivot = $pivotUser?->getRelationValue('pivot');
             $alreadyUnlocked = (bool) ($pivot?->getAttribute('unlocked') ?? false);
             $current = $this->resolveMetricForAchievement($achievement, $metrics);
@@ -114,7 +115,7 @@ class AchievementService
         $achievement = Achievement::findOrFail($achievementId);
 
         $existingPivot = $user->achievements()->where('achievements.id', $achievementId)->first();
-        /** @var \Illuminate\Database\Eloquent\Relations\Pivot|null $pivot */
+        /** @var Pivot|null $pivot */
         $pivot = $existingPivot?->getRelationValue('pivot');
         if ($pivot !== null && $pivot->getAttribute('unlocked')) {
             return ['status' => 'already_unlocked'];

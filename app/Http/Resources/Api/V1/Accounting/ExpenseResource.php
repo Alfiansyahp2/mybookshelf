@@ -41,7 +41,6 @@ class ExpenseResource extends JsonResource
             'vendor' => $this->vendor,
             'location' => $this->location,
             'has_receipt' => $this->hasReceipt(),
-            'receipt_path' => $this->receipt_path,
             'receipt_mime_type' => $this->receipt_mime_type,
             'receipt_filename' => $this->receipt_filename,
             'has_reminder' => (bool) $this->has_reminder,

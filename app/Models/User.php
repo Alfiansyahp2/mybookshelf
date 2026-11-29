@@ -77,4 +77,12 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(Collection::class);
     }
+
+    /**
+     * @return HasMany<CurrencyRate, $this>
+     */
+    public function currencyRates(): HasMany
+    {
+        return $this->hasMany(CurrencyRate::class);
+    }
 }

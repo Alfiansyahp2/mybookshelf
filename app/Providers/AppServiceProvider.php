@@ -12,6 +12,7 @@ use App\Listeners\InvalidateAnalyticsCache;
 use App\Models\Book;
 use App\Observers\BookObserver;
 use App\Services\Storage\DiskMediaStorage;
+use Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
@@ -27,6 +28,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         $this->app->singleton(MediaStorageInterface::class, DiskMediaStorage::class);
+
+        if ($this->app->isLocal() && class_exists(IdeHelperServiceProvider::class)) {
+            $this->app->register(IdeHelperServiceProvider::class);
+        }
     }
 
     /**

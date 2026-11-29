@@ -53,7 +53,6 @@ class ExportAccountingReportJob implements ShouldQueue
                 'report_type' => $this->params['report_type'] ?? 'overview',
                 'format' => $this->params['format'] ?? 'csv',
                 'filename' => $artifact['filename'],
-                'storage_key' => $storageKey,
                 'download_url' => $downloadUrl,
                 'completed_at' => now()->toIso8601String(),
             ], now()->addHours(2));
