@@ -5,6 +5,7 @@ namespace App\Services\Accounting;
 use App\Http\Resources\Api\V1\Accounting\BudgetResource;
 use App\Http\Resources\Api\V1\Accounting\ExpenseResource;
 use App\Models\Expense;
+use Illuminate\Support\Str;
 
 class AccountingReportService
 {
@@ -257,7 +258,13 @@ class AccountingReportService
      * @param  array<string, mixed>  $filters
      * @return array{filename: string, mime_type: string, content: string}
      */
-    public function buildExportArtifact(string $userId, array $filters): array
+    /**
+     * Build an exportable report artifact (CSV or JSON) with formula-safe CSV cells and collision-free filenames.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array{filename: string, mime_type: string, content: string}
+     */
+    public function buildExportArtifact(string $userId, array $filters, ?string $exportId = null): array
     {
         $reportType = (string) ($filters['report_type'] ?? 'overview');
         $format = strtolower((string) ($filters['format'] ?? 'csv'));
@@ -272,10 +279,13 @@ class AccountingReportService
         };
 
         $timestamp = now()->format('Ymd_His');
+        $uniqueSuffix = $exportId !== null && $exportId !== ''
+            ? (preg_replace('/[^A-Za-z0-9_-]/', '', $exportId) ?: Str::random(8))
+            : Str::random(8);
 
         if ($format === 'json') {
             return [
-                'filename' => "accounting_{$reportType}_{$timestamp}.json",
+                'filename' => "accounting_{$reportType}_{$timestamp}_{$uniqueSuffix}.json",
                 'mime_type' => 'application/json',
                 'content' => (string) json_encode([
                     'report_type' => $reportType,
@@ -289,7 +299,7 @@ class AccountingReportService
         $handle = fopen('php://temp', 'r+');
         fwrite($handle, "\xEF\xBB\xBF");
         foreach ($rows as $row) {
-            fputcsv($handle, $row);
+            fputcsv($handle, array_map($this->sanitizeCsvCell(...), $row));
         }
         rewind($handle);
         $csv = (string) stream_get_contents($handle);
@@ -298,10 +308,39 @@ class AccountingReportService
         $ext = $format === 'excel' ? 'csv' : 'csv';
 
         return [
-            'filename' => "accounting_{$reportType}_{$timestamp}.{$ext}",
+            'filename' => "accounting_{$reportType}_{$timestamp}_{$uniqueSuffix}.{$ext}",
             'mime_type' => 'text/csv; charset=UTF-8',
             'content' => $csv,
         ];
+    }
+
+    /**
+     * Neutralize spreadsheet formula prefixes (=, +, -, @, tab, CR) on untrusted string cells (CWE-1236).
+     */
+    private function sanitizeCsvCell(string|int|float|bool|null $value): string|int|float|null
+    {
+        if ($value === null || is_int($value) || is_float($value)) {
+            return $value;
+        }
+
+        if (is_bool($value)) {
+            return $value ? 'true' : 'false';
+        }
+
+        if ($value === '') {
+            return '';
+        }
+
+        $trimmedLeft = ltrim($value, " \t\r\n");
+        $firstChar = $value[0];
+        $trimmedFirst = $trimmedLeft !== '' ? $trimmedLeft[0] : '';
+
+        if (in_array($firstChar, ['=', '+', '-', '@', "\t", "\r"], true)
+            || in_array($trimmedFirst, ['=', '+', '-', '@'], true)) {
+            return "'".$value;
+        }
+
+        return $value;
     }
 
     /**

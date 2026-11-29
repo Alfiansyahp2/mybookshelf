@@ -12,7 +12,7 @@ class AddBookToCollectionRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'book_id' => ['required', $this->ownedRule('books')],
+            'book_id' => $this->ownedUuidRule('books', true),
             'order' => 'nullable|integer|min:0',
         ];
     }

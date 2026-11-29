@@ -12,7 +12,7 @@ class StoreReadingSessionRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'book_id' => ['required', $this->ownedRule('books')],
+            'book_id' => $this->ownedUuidRule('books', true),
             'start_time' => 'required|date',
             'start_page' => 'required|integer|min:0',
             'mood' => 'nullable|in:great,good,okay,difficult',

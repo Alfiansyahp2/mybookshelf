@@ -1,25 +1,65 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+    useQuery,
+    useMutation,
+    useQueryClient,
+    type QueryClient,
+} from "@tanstack/react-query";
+import { queryKeys } from "@shared/api/queryKeys";
+import { useAuthUser } from "@shared/hooks/useAuthSession";
 import { budgetsApi } from "../api/accounting.api";
 import type {
     BudgetFormData,
     BudgetFilters,
 } from "../types/accounting";
 
+function invalidateBudgetRelatedQueries(
+    queryClient: QueryClient,
+    budgetId?: string,
+) {
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.budgets(),
+    });
+    if (budgetId) {
+        queryClient.invalidateQueries({
+            queryKey: queryKeys.accounting.budget(budgetId),
+        });
+        queryClient.invalidateQueries({
+            queryKey: queryKeys.accounting.budgetProgress(budgetId),
+        });
+    }
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.budgetSummary(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.overview(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.reports(),
+    });
+}
+
 // Get all budgets
 export function useBudgets(filters?: BudgetFilters) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["budgets", filters],
+        queryKey: queryKeys.accounting.budgets(filters),
         queryFn: () => budgetsApi.getBudgets(filters),
+        enabled: isAuthenticated,
         staleTime: 1000 * 60, // 1 minute
     });
 }
 
 // Get single budget
 export function useBudget(id: string) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["budgets", id],
+        queryKey: queryKeys.accounting.budget(id),
         queryFn: () => budgetsApi.getBudget(id),
-        enabled: !!id,
+        enabled: isAuthenticated && !!id,
     });
 }
 
@@ -30,11 +70,7 @@ export function useCreateBudget() {
     return useMutation({
         mutationFn: (data: BudgetFormData) => budgetsApi.createBudget(data),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["budgets"] });
-            queryClient.invalidateQueries({ queryKey: ["budgets-summary"] });
-            queryClient.invalidateQueries({
-                queryKey: ["accounting-overview"],
-            });
+            invalidateBudgetRelatedQueries(queryClient);
         },
     });
 }
@@ -52,14 +88,7 @@ export function useUpdateBudget() {
             data: Partial<BudgetFormData>;
         }) => budgetsApi.updateBudget(id, data),
         onSuccess: (_, variables) => {
-            queryClient.invalidateQueries({ queryKey: ["budgets"] });
-            queryClient.invalidateQueries({
-                queryKey: ["budgets", variables.id],
-            });
-            queryClient.invalidateQueries({ queryKey: ["budgets-summary"] });
-            queryClient.invalidateQueries({
-                queryKey: ["accounting-overview"],
-            });
+            invalidateBudgetRelatedQueries(queryClient, variables.id);
         },
     });
 }
@@ -70,22 +99,21 @@ export function useDeleteBudget() {
 
     return useMutation({
         mutationFn: (id: string) => budgetsApi.deleteBudget(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["budgets"] });
-            queryClient.invalidateQueries({ queryKey: ["budgets-summary"] });
-            queryClient.invalidateQueries({
-                queryKey: ["accounting-overview"],
-            });
+        onSuccess: (_, id) => {
+            invalidateBudgetRelatedQueries(queryClient, id);
         },
     });
 }
 
 // Get budget progress
 export function useBudgetProgress(id: string) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["budgets", id, "progress"],
+        queryKey: queryKeys.accounting.budgetProgress(id),
         queryFn: () => budgetsApi.getBudgetProgress(id),
-        enabled: !!id,
+        enabled: isAuthenticated && !!id,
         refetchInterval: 1000 * 60 * 5, // Refetch every 5 minutes
     });
 }
@@ -95,10 +123,13 @@ export function useBudgetExpenses(
     id: string,
     params?: { start_date?: string; end_date?: string; per_page?: number },
 ) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["budgets", id, "expenses", params],
+        queryKey: queryKeys.accounting.budgetExpenses(id, params),
         queryFn: () => budgetsApi.getBudgetExpenses(id, params),
-        enabled: !!id,
+        enabled: isAuthenticated && !!id,
     });
 }
 
@@ -109,13 +140,7 @@ export function useResetBudgetPeriod() {
     return useMutation({
         mutationFn: (id: string) => budgetsApi.resetBudgetPeriod(id),
         onSuccess: (_, id) => {
-            queryClient.invalidateQueries({ queryKey: ["budgets"] });
-            queryClient.invalidateQueries({
-                queryKey: ["budgets", id],
-            });
-            queryClient.invalidateQueries({
-                queryKey: ["budgets", id, "progress"],
-            });
+            invalidateBudgetRelatedQueries(queryClient, id);
         },
     });
 }
@@ -129,9 +154,13 @@ export function useCheckBudgetAlerts() {
 
 // Get budget summary
 export function useBudgetSummary() {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["budgets-summary"],
+        queryKey: queryKeys.accounting.budgetSummary(),
         queryFn: () => budgetsApi.getSummary(),
+        enabled: isAuthenticated,
         staleTime: 1000 * 60, // 1 minute
     });
 }
@@ -142,18 +171,25 @@ export function useTopSpendingCategories(params?: {
     end_date?: string;
     limit?: number;
 }) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["top-spending-categories", params],
+        queryKey: queryKeys.accounting.topSpendingCategories(params),
         queryFn: () => budgetsApi.getTopSpendingCategories(params),
+        enabled: isAuthenticated,
         staleTime: 1000 * 60, // 1 minute
     });
 }
 
 // Get performance trends
 export function useBudgetPerformanceTrends(id: string) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["budgets", id, "performance"],
+        queryKey: queryKeys.accounting.budgetPerformance(id),
         queryFn: () => budgetsApi.getPerformanceTrends(id),
-        enabled: !!id,
+        enabled: isAuthenticated && !!id,
     });
 }

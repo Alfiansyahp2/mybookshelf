@@ -12,7 +12,7 @@ class DeleteShelfRequest extends ApiFormRequest
     public function rules(): array
     {
         return [
-            'relocate_to' => ['nullable', $this->ownedRule('shelves')],
+            'relocate_to' => $this->ownedUuidRule('shelves'),
         ];
     }
 }

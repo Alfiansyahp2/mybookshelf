@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Api\V1\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\Accounting\IndexBudgetExpensesRequest;
+use App\Http\Requests\Api\V1\Accounting\IndexBudgetRequest;
 use App\Http\Requests\Api\V1\Accounting\StoreBudgetRequest;
 use App\Http\Requests\Api\V1\Accounting\TopSpendingCategoriesRequest;
 use App\Http\Requests\Api\V1\Accounting\UpdateBudgetRequest;
@@ -11,7 +13,6 @@ use App\Http\Resources\Api\V1\Accounting\ExpenseResource;
 use App\Models\Budget;
 use App\Services\Accounting\BudgetService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -24,16 +25,18 @@ class BudgetController extends Controller
     /**
      * Display a paginated listing of budgets.
      */
-    public function index(Request $request): JsonResponse
+    public function index(IndexBudgetRequest $request): JsonResponse
     {
         try {
+            $validated = $request->validated();
+
             $filters = [
-                'is_active' => $request->input('is_active'),
-                'period' => $request->input('period'),
-                'category_id' => $request->input('category_id'),
-                'sort_by' => $request->input('sort_by', 'created_at'),
-                'sort_order' => $request->input('sort_order', 'desc'),
-                'per_page' => $request->input('per_page', 15),
+                'is_active' => $validated['is_active'] ?? null,
+                'period' => $validated['period'] ?? null,
+                'category_id' => $validated['category_id'] ?? null,
+                'sort_by' => $validated['sort_by'] ?? 'created_at',
+                'sort_order' => $validated['sort_order'] ?? 'desc',
+                'per_page' => $validated['per_page'] ?? 15,
             ];
 
             $budgets = $this->budgetService->getAllBudgets(Auth::id(), $filters);
@@ -124,17 +127,19 @@ class BudgetController extends Controller
     /**
      * Get paginated expenses associated with a budget.
      */
-    public function getExpenses(Request $request, Budget $budget): JsonResponse
+    public function getExpenses(IndexBudgetExpensesRequest $request, Budget $budget): JsonResponse
     {
         Gate::authorize('view', $budget);
 
         try {
+            $validated = $request->validated();
+
             $filters = [
-                'start_date' => $request->input('start_date'),
-                'end_date' => $request->input('end_date'),
-                'sort_by' => $request->input('sort_by', 'expense_date'),
-                'sort_order' => $request->input('sort_order', 'desc'),
-                'per_page' => $request->input('per_page', 15),
+                'start_date' => $validated['start_date'] ?? null,
+                'end_date' => $validated['end_date'] ?? null,
+                'sort_by' => $validated['sort_by'] ?? 'expense_date',
+                'sort_order' => $validated['sort_order'] ?? 'desc',
+                'per_page' => $validated['per_page'] ?? 15,
             ];
 
             $expenses = $this->budgetService->getExpensesForBudget($budget->id, Auth::id(), $filters);
