@@ -14,8 +14,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { useThemeStore } from "@shared/store/useThemeStore";
 import {
-    DARK_PALETTES,
-    LIGHT_PALETTES,
+    APP_PALETTES,
     getDarkPalette,
     getLightPalette,
 } from "@shared/constants/appPalettes";
@@ -40,15 +39,23 @@ export default function AppPreferences({
     const { t } = useTranslation();
     const {
         isDarkMode,
+        palette,
         lightPalette,
         darkPalette,
         setDarkMode,
-        setLightPalette,
-        setDarkPalette,
+        setPalette,
     } = useThemeStore();
 
     const activeLight = getLightPalette(lightPalette);
     const activeDark = getDarkPalette(darkPalette);
+
+    const handleModeSelect = (nextDark: boolean) => {
+        setDarkMode(nextDark);
+        setSettings({
+            ...settings,
+            theme: nextDark ? "dark" : "light",
+        });
+    };
 
     const preferenceToggles = [
         {
@@ -125,9 +132,9 @@ export default function AppPreferences({
             animate={{ opacity: 1, x: 0 }}
             className="space-y-4"
         >
-            {/* App Color Palettes (Scoped to Authenticated App Only) */}
+            {/* App Color Palettes (Unified Light + Dark Paired Presets) */}
             <div className="bg-surface/95 rounded-2xl p-6 border border-walnut/15 dark:border-walnut/30 shadow-sm backdrop-blur-sm">
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
                     <div>
                         <h2 className="text-xl font-serif font-semibold text-ink flex items-center gap-2">
                             <SwatchBook className="w-5 h-5 text-walnut dark:text-gold" />
@@ -139,55 +146,78 @@ export default function AppPreferences({
                         <p className="text-xs sm:text-sm text-walnut/80 dark:text-cream/65 mt-1">
                             {t(
                                 "settings.palettes.subtitle",
-                                "Berlaku khusus di dalam aplikasi (tidak mengubah Landing Page).",
+                                "Berlaku khusus di dalam aplikasi (tidak mengubah Landing Page). Setiap palet otomatis memadukan nuansa Light & Dark mode.",
                             )}
                         </p>
                     </div>
+
+                    <div
+                        role="group"
+                        aria-label={t("settings.theme.title", "Tema")}
+                        className="inline-flex items-center p-1 rounded-xl border border-walnut/15 dark:border-walnut/30 bg-surfaceAlt/80 shrink-0 self-start sm:self-center"
+                    >
+                        <button
+                            type="button"
+                            onClick={() => handleModeSelect(false)}
+                            aria-pressed={!isDarkMode}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                                !isDarkMode
+                                    ? "bg-walnut text-white shadow-xs"
+                                    : "text-walnut/80 dark:text-cream/65 hover:text-ink"
+                            }`}
+                        >
+                            <Sun className="w-3.5 h-3.5" />
+                            <span>{t("settings.light_mode", "Light Mode")}</span>
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => handleModeSelect(true)}
+                            aria-pressed={isDarkMode}
+                            className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                                isDarkMode
+                                    ? "bg-gold text-darkBrown shadow-xs"
+                                    : "text-walnut/80 dark:text-cream/65 hover:text-ink"
+                            }`}
+                        >
+                            <Moon className="w-3.5 h-3.5" />
+                            <span>{t("settings.dark_mode", "Dark Mode")}</span>
+                        </button>
+                    </div>
                 </div>
 
-                {/* Light Mode Palettes */}
-                <div className="mb-6">
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                            <Sun className="w-4 h-4 text-gold" />
-                            <span>
-                                {t(
-                                    "settings.palettes.light_heading",
-                                    "Palet Light Mode",
-                                )}
-                            </span>
-                        </div>
-                        {!isDarkMode && (
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-walnut/15 text-walnut">
-                                {t("settings.palettes.active_mode", "Mode Aktif")}
-                            </span>
-                        )}
-                    </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    {APP_PALETTES.map((entry) => {
+                        const lightVariant = getLightPalette(entry.lightId);
+                        const darkVariant = getDarkPalette(entry.darkId);
+                        const isSelected = palette === entry.id;
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {LIGHT_PALETTES.map((palette) => {
-                            const isSelected = lightPalette === palette.id;
-                            return (
-                                <button
-                                    key={palette.id}
-                                    type="button"
-                                    onClick={() => {
-                                        setLightPalette(palette.id);
-                                        setDarkMode(false);
-                                    }}
-                                    className={`text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
-                                        isSelected
-                                            ? "border-walnut bg-beige/40 dark:bg-walnut/20 ring-2 ring-walnut/25 shadow-xs"
-                                            : "border-walnut/15 dark:border-walnut/25 bg-surfaceAlt/80 hover:border-walnut/40"
-                                    }`}
-                                >
-                                    <div className="min-w-0">
-                                        <div className="flex items-center gap-1.5 mb-2">
-                                            {palette.swatches.map(
+                        return (
+                            <button
+                                key={entry.id}
+                                type="button"
+                                aria-pressed={isSelected}
+                                onClick={() => setPalette(entry.id)}
+                                className={`text-left p-4 rounded-xl border transition-all flex items-center justify-between gap-3 ${
+                                    isSelected
+                                        ? "border-walnut dark:border-gold bg-beige/40 dark:bg-walnut/20 ring-2 ring-walnut/25 dark:ring-gold/25 shadow-xs"
+                                        : "border-walnut/15 dark:border-walnut/25 bg-surfaceAlt/80 hover:border-walnut/40"
+                                }`}
+                            >
+                                <div className="min-w-0 flex-1">
+                                    <div className="flex flex-wrap items-center gap-2 mb-2.5">
+                                        <span
+                                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-full border transition-all ${
+                                                !isDarkMode
+                                                    ? "border-walnut/35 bg-white/70 ring-1 ring-walnut/20"
+                                                    : "border-walnut/15 bg-black/5 opacity-75"
+                                            }`}
+                                        >
+                                            <Sun className="w-3 h-3 text-amber-600 shrink-0" />
+                                            {lightVariant.swatches.map(
                                                 (color, idx) => (
                                                     <span
                                                         key={idx}
-                                                        className="w-5 h-5 rounded-full border border-black/10 shadow-2xs shrink-0"
+                                                        className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
                                                         style={{
                                                             backgroundColor:
                                                                 color,
@@ -195,78 +225,21 @@ export default function AppPreferences({
                                                     />
                                                 ),
                                             )}
-                                        </div>
-                                        <p className="text-sm font-semibold text-ink truncate">
-                                            {t(
-                                                palette.nameKey,
-                                                palette.defaultName,
-                                            )}
-                                        </p>
-                                        <p className="text-[11px] text-walnut/75 dark:text-cream/60 truncate">
-                                            {t(
-                                                palette.descKey,
-                                                palette.defaultDesc,
-                                            )}
-                                        </p>
-                                    </div>
-                                    <div
-                                        className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
-                                            isSelected
-                                                ? "bg-walnut border-walnut text-white"
-                                                : "border-walnut/25 text-transparent"
-                                        }`}
-                                    >
-                                        <Check className="w-3.5 h-3.5" />
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </div>
-                </div>
+                                        </span>
 
-                {/* Dark Mode Palettes */}
-                <div>
-                    <div className="flex items-center justify-between gap-2 mb-3">
-                        <div className="flex items-center gap-2 text-sm font-semibold text-ink">
-                            <Moon className="w-4 h-4 text-walnut dark:text-gold" />
-                            <span>
-                                {t(
-                                    "settings.palettes.dark_heading",
-                                    "Palet Dark Mode",
-                                )}
-                            </span>
-                        </div>
-                        {isDarkMode && (
-                            <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-gold/20 text-gold">
-                                {t("settings.palettes.active_mode", "Mode Aktif")}
-                            </span>
-                        )}
-                    </div>
-
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                        {DARK_PALETTES.map((palette) => {
-                            const isSelected = darkPalette === palette.id;
-                            return (
-                                <button
-                                    key={palette.id}
-                                    type="button"
-                                    onClick={() => {
-                                        setDarkPalette(palette.id);
-                                        setDarkMode(true);
-                                    }}
-                                    className={`text-left p-3.5 rounded-xl border transition-all flex items-center justify-between gap-3 ${
-                                        isSelected
-                                            ? "border-walnut dark:border-gold bg-beige/40 dark:bg-walnut/20 ring-2 ring-walnut/25 dark:ring-gold/25 shadow-xs"
-                                            : "border-walnut/15 dark:border-walnut/25 bg-surfaceAlt/80 hover:border-walnut/40"
-                                    }`}
-                                >
-                                    <div className="min-w-0">
-                                        <div className="flex items-center gap-1.5 mb-2">
-                                            {palette.swatches.map(
+                                        <span
+                                            className={`inline-flex items-center gap-1 px-2 py-1 rounded-full border transition-all ${
+                                                isDarkMode
+                                                    ? "border-gold/50 bg-black/30 ring-1 ring-gold/25"
+                                                    : "border-walnut/15 bg-black/10 opacity-80"
+                                            }`}
+                                        >
+                                            <Moon className="w-3 h-3 text-gold shrink-0" />
+                                            {darkVariant.swatches.map(
                                                 (color, idx) => (
                                                     <span
                                                         key={idx}
-                                                        className="w-5 h-5 rounded-full border border-white/15 shadow-2xs shrink-0"
+                                                        className="w-3.5 h-3.5 rounded-full border border-white/15 shrink-0"
                                                         style={{
                                                             backgroundColor:
                                                                 color,
@@ -274,33 +247,29 @@ export default function AppPreferences({
                                                     />
                                                 ),
                                             )}
-                                        </div>
-                                        <p className="text-sm font-semibold text-ink truncate">
-                                            {t(
-                                                palette.nameKey,
-                                                palette.defaultName,
-                                            )}
-                                        </p>
-                                        <p className="text-[11px] text-walnut/75 dark:text-cream/60 truncate">
-                                            {t(
-                                                palette.descKey,
-                                                palette.defaultDesc,
-                                            )}
-                                        </p>
+                                        </span>
                                     </div>
-                                    <div
-                                        className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
-                                            isSelected
-                                                ? "bg-walnut dark:bg-gold border-walnut dark:border-gold text-white dark:text-darkBrown"
-                                                : "border-walnut/25 text-transparent"
-                                        }`}
-                                    >
-                                        <Check className="w-3.5 h-3.5" />
-                                    </div>
-                                </button>
-                            );
-                        })}
-                    </div>
+
+                                    <p className="text-sm font-semibold text-ink truncate">
+                                        {t(entry.nameKey, entry.defaultName)}
+                                    </p>
+                                    <p className="text-xs text-walnut/75 dark:text-cream/60 line-clamp-2 mt-0.5">
+                                        {t(entry.descKey, entry.defaultDesc)}
+                                    </p>
+                                </div>
+
+                                <div
+                                    className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 border transition-colors ${
+                                        isSelected
+                                            ? "bg-walnut dark:bg-gold border-walnut dark:border-gold text-white dark:text-darkBrown"
+                                            : "border-walnut/25 text-transparent"
+                                    }`}
+                                >
+                                    <Check className="w-3.5 h-3.5" />
+                                </div>
+                            </button>
+                        );
+                    })}
                 </div>
             </div>
 
