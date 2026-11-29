@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1\Accounting;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Accounting\ConvertExpenseCurrencyRequest;
 use App\Http\Requests\Api\V1\Accounting\DateRangeRequest;
+use App\Http\Requests\Api\V1\Accounting\IndexExpenseRequest;
 use App\Http\Requests\Api\V1\Accounting\StoreExpenseRequest;
 use App\Http\Requests\Api\V1\Accounting\UpdateExpenseRequest;
 use App\Http\Requests\Api\V1\Accounting\UploadExpenseReceiptRequest;
@@ -13,7 +14,6 @@ use App\Models\Expense;
 use App\Services\Accounting\CurrencyRateService;
 use App\Services\Accounting\ExpenseService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -27,20 +27,22 @@ class ExpenseController extends Controller
     /**
      * Display a paginated listing of expenses.
      */
-    public function index(Request $request): JsonResponse
+    public function index(IndexExpenseRequest $request): JsonResponse
     {
         try {
+            $validated = $request->validated();
+
             $filters = [
-                'category_id' => $request->input('category_id'),
-                'payment_method' => $request->input('payment_method'),
-                'status' => $request->input('status'),
-                'book_id' => $request->input('book_id'),
-                'start_date' => $request->input('start_date'),
-                'end_date' => $request->input('end_date'),
-                'is_recurring' => $request->input('is_recurring'),
-                'sort_by' => $request->input('sort_by', 'expense_date'),
-                'sort_order' => $request->input('sort_order', 'desc'),
-                'per_page' => $request->input('per_page', 15),
+                'category_id' => $validated['category_id'] ?? null,
+                'payment_method' => $validated['payment_method'] ?? null,
+                'status' => $validated['status'] ?? null,
+                'book_id' => $validated['book_id'] ?? null,
+                'start_date' => $validated['start_date'] ?? null,
+                'end_date' => $validated['end_date'] ?? null,
+                'is_recurring' => $validated['is_recurring'] ?? null,
+                'sort_by' => $validated['sort_by'] ?? 'expense_date',
+                'sort_order' => $validated['sort_order'] ?? 'desc',
+                'per_page' => $validated['per_page'] ?? 15,
             ];
 
             $expenses = $this->expenseService->getAllExpenses($filters, Auth::id());

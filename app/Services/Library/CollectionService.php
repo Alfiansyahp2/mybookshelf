@@ -78,7 +78,7 @@ class CollectionService
             'added_at' => now(),
         ]);
 
-        $collection->updateProgress();
+        $this->refreshProgress($collection);
 
         return $collection->load('books');
     }
@@ -93,9 +93,40 @@ class CollectionService
         $this->assertContainsBook($collection, $book);
 
         $collection->books()->detach($book->id);
-        $collection->updateProgress();
+        $this->refreshProgress($collection);
 
         return $collection->load('books');
+    }
+
+    /**
+     * Refresh progress percentage for a single collection based on finished books.
+     */
+    public function refreshProgress(Collection $collection): void
+    {
+        $totalBooks = $collection->books()->count();
+        if ($totalBooks === 0) {
+            $collection->update(['progress' => 0]);
+
+            return;
+        }
+
+        $finishedBooks = $collection->books()
+            ->where('status', 'finished')
+            ->count();
+
+        $collection->update([
+            'progress' => round(($finishedBooks / $totalBooks) * 100, 2),
+        ]);
+    }
+
+    /**
+     * Refresh progress across all collections containing the given book.
+     */
+    public function refreshProgressForBook(Book $book): void
+    {
+        $book->collections()->get()->each(function (Collection $collection): void {
+            $this->refreshProgress($collection);
+        });
     }
 
     /**

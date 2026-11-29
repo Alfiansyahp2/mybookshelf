@@ -35,7 +35,7 @@ class ExportAccountingReportJob implements ShouldQueue
         MediaStorageInterface $mediaStorage
     ): void {
         try {
-            $artifact = $reportService->buildExportArtifact($this->userId, $this->params);
+            $artifact = $reportService->buildExportArtifact($this->userId, $this->params, $this->exportId);
 
             $storageKey = "exports/{$this->userId}/{$artifact['filename']}";
             $mediaStorage->put(
@@ -70,6 +70,8 @@ class ExportAccountingReportJob implements ShouldQueue
                 'format' => $this->params['format'] ?? 'csv',
                 'failed_at' => now()->toIso8601String(),
             ], now()->addHours(2));
+
+            throw $e;
         }
     }
 }

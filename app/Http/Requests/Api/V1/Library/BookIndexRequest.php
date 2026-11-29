@@ -16,7 +16,7 @@ class BookIndexRequest extends ApiFormRequest
             'status' => 'nullable|string|max:50',
             'statuses' => 'nullable|string|max:255',
             'exclude_statuses' => 'nullable|string|max:255',
-            'shelf_id' => 'nullable|string|max:64',
+            'shelf_id' => 'nullable|uuid',
             'favorite' => 'nullable',
             'is_returned' => 'nullable',
             'overdue' => 'nullable',

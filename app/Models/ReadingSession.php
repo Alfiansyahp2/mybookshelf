@@ -26,6 +26,9 @@ class ReadingSession extends Model
         'end_time',
         'start_page',
         'end_page',
+        'is_paused',
+        'paused_seconds',
+        'last_paused_at',
         'duration',
         'mood',
         'location',
@@ -37,6 +40,9 @@ class ReadingSession extends Model
         'end_time' => 'datetime',
         'start_page' => 'integer',
         'end_page' => 'integer',
+        'is_paused' => 'boolean',
+        'paused_seconds' => 'integer',
+        'last_paused_at' => 'datetime',
         'duration' => 'integer',
     ];
 

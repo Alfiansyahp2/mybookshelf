@@ -2,17 +2,19 @@
 
 namespace App\Services\Reading;
 
-use App\Events\BookFinished;
 use App\Events\ReadingSessionCompleted;
 use App\Models\Book;
 use App\Models\ReadingSession;
-use App\Services\Library\BookService;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Str;
 
 class ReadingSessionService
 {
+    public function __construct(
+        private ReadingProgressSynchronizer $progressSynchronizer
+    ) {}
+
     /**
      * List all reading sessions for a user, optionally filtered by book_id.
      *
@@ -203,17 +205,7 @@ class ReadingSessionService
      */
     public function calculateProgressFromSessions(Book $book, string $userId): float
     {
-        if ($book->pages <= 0) {
-            return 0;
-        }
-
-        // Get the highest end page from all completed sessions
-        $highestPage = ReadingSession::where('user_id', $userId)
-            ->where('book_id', $book->id)
-            ->whereNotNull('end_page')
-            ->max('end_page') ?? 0;
-
-        return round(($highestPage / $book->pages) * 100, 2);
+        return $this->progressSynchronizer->calculateProgressFromSessions($book, $userId);
     }
 
     /**
@@ -221,57 +213,15 @@ class ReadingSessionService
      */
     public function getCurrentPage(Book $book, string $userId): int
     {
-        $latestSession = ReadingSession::where('user_id', $userId)
-            ->where('book_id', $book->id)
-            ->whereNotNull('end_page')
-            ->orderBy('end_time', 'desc')
-            ->first();
-
-        return $latestSession ? $latestSession->end_page : 0;
+        return $this->progressSynchronizer->getLatestEndPage($book, $userId);
     }
 
     /**
      * Sync book progress with reading sessions.
      */
-    public function syncBookProgress(Book $book, string $userId): void
+    public function syncBookProgress(Book $book, string $userId): Book
     {
-        $currentPage = $this->getCurrentPage($book, $userId);
-        $progress = $this->calculateProgressFromSessions($book, $userId);
-
-        // Update book progress fields
-        $book->update([
-            'current_page' => $currentPage,
-            'progress' => $progress,
-        ]);
-
-        // Auto-finish book if progress reaches 100%
-        if ($progress >= 100 && $book->status !== 'finished') {
-            $readDates = $book->read_dates ?? [];
-            $today = now()->toDateString();
-            if (! in_array($today, $readDates)) {
-                $readDates[] = $today;
-                usort($readDates, function ($a, $b) {
-                    return strtotime($b) - strtotime($a);
-                });
-            }
-
-            $book->update([
-                'status' => 'finished',
-                'finished_date' => now(),
-                'read_dates' => $readDates,
-            ]);
-
-            // Create timeline event for finishing
-            if (class_exists(BookService::class)) {
-                $bookService = app(BookService::class);
-                $bookService->createTimelineEvent($book, 'finished', [
-                    'page' => $currentPage,
-                    'progress' => $progress,
-                ]);
-            }
-
-            BookFinished::dispatch($book);
-        }
+        return $this->progressSynchronizer->syncFromSessions($book, $userId);
     }
 
     /**

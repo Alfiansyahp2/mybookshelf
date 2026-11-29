@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Accounting;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\Accounting\IndexExpenseCategoryRequest;
 use App\Http\Requests\Api\V1\Accounting\StoreExpenseCategoryRequest;
 use App\Http\Requests\Api\V1\Accounting\UpdateExpenseCategoryRequest;
 use App\Http\Resources\Api\V1\Accounting\ExpenseCategoryResource;
@@ -10,7 +11,6 @@ use App\Http\Resources\Api\V1\Accounting\ExpenseResource;
 use App\Models\ExpenseCategory;
 use App\Services\Accounting\ExpenseCategoryService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -23,13 +23,15 @@ class ExpenseCategoryController extends Controller
     /**
      * Display a listing of expense categories.
      */
-    public function index(Request $request): JsonResponse
+    public function index(IndexExpenseCategoryRequest $request): JsonResponse
     {
         try {
+            $validated = $request->validated();
+
             $categories = $this->expenseCategoryService->listForUser(Auth::id(), [
-                'is_default' => $request->has('is_default') ? $request->input('is_default') : null,
-                'sort_by' => $request->input('sort_by', 'name'),
-                'sort_order' => $request->input('sort_order', 'asc'),
+                'is_default' => $validated['is_default'] ?? null,
+                'sort_by' => $validated['sort_by'] ?? 'name',
+                'sort_order' => $validated['sort_order'] ?? 'asc',
             ]);
 
             return response()->success(
@@ -72,8 +74,12 @@ class ExpenseCategoryController extends Controller
         Gate::authorize('view', $category);
 
         try {
+            $category
+                ->loadSum('expenses as total_expenses', 'amount_base_currency')
+                ->load(['expenses', 'budgets']);
+
             return response()->success(
-                new ExpenseCategoryResource($category->load(['expenses', 'budgets'])),
+                new ExpenseCategoryResource($category),
                 'Expense category retrieved successfully'
             );
         } catch (\Exception $e) {

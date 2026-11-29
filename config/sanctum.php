@@ -18,16 +18,41 @@ return [
     |
     */
 
-    'stateful' => explode(',', (string) env(
-        'SANCTUM_STATEFUL_DOMAINS',
-        env('APP_ENV', 'local') === 'production'
-            ? ''
-            : sprintf(
-                '%s%s',
-                'localhost,localhost:3000,localhost:5173,localhost:5177,127.0.0.1,127.0.0.1:8000,127.0.0.1:5173,127.0.0.1:5177,::1',
-                Sanctum::currentApplicationUrlWithPort()
-            )
-    )),
+    'stateful' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('SANCTUM_STATEFUL_DOMAINS', ''))
+    ))) ?: (function (): array {
+        $domains = env('APP_ENV', 'local') === 'production'
+            ? []
+            : [
+                'localhost',
+                'localhost:3000',
+                'localhost:5173',
+                'localhost:5177',
+                '127.0.0.1',
+                '127.0.0.1:8000',
+                '127.0.0.1:5173',
+                '127.0.0.1:5177',
+                '::1',
+            ];
+
+        $frontendUrl = env('FRONTEND_URL');
+        if (is_string($frontendUrl) && trim($frontendUrl) !== '') {
+            $parsed = parse_url(trim($frontendUrl));
+            if (is_array($parsed) && ! empty($parsed['host'])) {
+                $domains[] = isset($parsed['port'])
+                    ? "{$parsed['host']}:{$parsed['port']}"
+                    : $parsed['host'];
+            }
+        }
+
+        $appHost = trim(Sanctum::currentApplicationUrlWithPort(), ',');
+        if ($appHost !== '') {
+            $domains[] = $appHost;
+        }
+
+        return array_values(array_unique(array_filter($domains)));
+    })(),
 
     /*
     |--------------------------------------------------------------------------

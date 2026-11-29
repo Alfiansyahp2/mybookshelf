@@ -3,6 +3,7 @@
 namespace App\Http\Requests\Api\V1\Auth;
 
 use App\Http\Requests\Api\V1\ApiFormRequest;
+use Illuminate\Validation\Rules\Password;
 
 class RegisterRequest extends ApiFormRequest
 {
@@ -14,7 +15,7 @@ class RegisterRequest extends ApiFormRequest
         return [
             'name' => 'required|string|max:255',
             'email' => 'required|string|email|max:255|unique:users',
-            'password' => 'required|string|min:8|confirmed',
+            'password' => ['required', 'string', 'confirmed', Password::defaults()],
         ];
     }
 }

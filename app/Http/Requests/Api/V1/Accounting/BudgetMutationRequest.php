@@ -19,7 +19,7 @@ abstract class BudgetMutationRequest extends ApiFormRequest
             'period' => 'nullable|in:daily,weekly,monthly,yearly',
             'start_date' => 'nullable|date',
             'end_date' => 'nullable|date|after:start_date',
-            'category_id' => ['nullable', 'uuid', $this->ownedRule('expense_categories')],
+            'category_id' => $this->ownedUuidRule('expense_categories'),
             'alert_threshold' => 'nullable|numeric|min:1|max:100',
             'is_active' => 'nullable|boolean',
         ];

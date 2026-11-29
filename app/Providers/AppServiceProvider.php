@@ -3,12 +3,14 @@
 namespace App\Providers;
 
 use App\Contracts\Storage\MediaStorageInterface;
+use App\Events\AchievementEvaluationRequested;
 use App\Events\BookFinished;
 use App\Events\BookSaved;
 use App\Events\ExpenseUpdated;
 use App\Events\ReadingSessionCompleted;
 use App\Listeners\EvaluateUserAchievements;
 use App\Listeners\InvalidateAnalyticsCache;
+use App\Listeners\UpdateCollectionProgressOnBookFinished;
 use App\Models\Book;
 use App\Observers\BookObserver;
 use App\Services\Storage\DiskMediaStorage;
@@ -19,6 +21,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Response;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -39,13 +42,19 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Password::defaults(function (): Password {
+            return Password::min(8)->letters()->numbers();
+        });
+
         $this->configureRateLimiting();
 
         Book::observe(BookObserver::class);
 
         Event::listen(BookSaved::class, [InvalidateAnalyticsCache::class, 'handleBookSaved']);
+        Event::listen(AchievementEvaluationRequested::class, [EvaluateUserAchievements::class, 'handleEvaluationRequested']);
         Event::listen(BookFinished::class, [InvalidateAnalyticsCache::class, 'handleBookFinished']);
         Event::listen(BookFinished::class, [EvaluateUserAchievements::class, 'handleBookFinished']);
+        Event::listen(BookFinished::class, UpdateCollectionProgressOnBookFinished::class);
         Event::listen(ReadingSessionCompleted::class, [InvalidateAnalyticsCache::class, 'handleSessionCompleted']);
         Event::listen(ReadingSessionCompleted::class, [EvaluateUserAchievements::class, 'handleSessionCompleted']);
         Event::listen(ExpenseUpdated::class, [InvalidateAnalyticsCache::class, 'handleExpenseUpdated']);

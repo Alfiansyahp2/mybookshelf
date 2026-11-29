@@ -2,10 +2,10 @@
 
 namespace App\Services\Library;
 
+use App\Events\AchievementEvaluationRequested;
 use App\Events\BookSaved;
 use App\Models\Book;
 use App\Models\Shelf;
-use App\Services\Analytics\AchievementService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\DB;
 
@@ -37,7 +37,7 @@ class ShelfService
         $shelf = Shelf::create($data)->load('books');
 
         BookSaved::dispatch($userId);
-        app(AchievementService::class)->evaluateForUser($userId);
+        AchievementEvaluationRequested::dispatch($userId);
 
         return $shelf;
     }

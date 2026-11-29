@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Services\Accounting\BudgetService;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -145,9 +146,18 @@ class AccountingTimelineEvent extends Model
      *
      * @param  array<string, mixed>  $metadata
      */
-    public static function budgetExceeded(string $budgetId, string $userId, array $metadata = []): self
-    {
-        $budget = Budget::find($budgetId);
+    public static function budgetExceeded(
+        string $budgetId,
+        string $userId,
+        array $metadata = [],
+        ?Budget $budget = null
+    ): self {
+        if ($budget === null) {
+            $budget = Budget::find($budgetId);
+            if ($budget !== null) {
+                app(BudgetService::class)->hydrateSpentTotals([$budget]);
+            }
+        }
 
         return static::create([
             'id' => Str::uuid()->toString(),
@@ -169,9 +179,18 @@ class AccountingTimelineEvent extends Model
      *
      * @param  array<string, mixed>  $metadata
      */
-    public static function budgetAlert(string $budgetId, string $userId, array $metadata = []): self
-    {
-        $budget = Budget::find($budgetId);
+    public static function budgetAlert(
+        string $budgetId,
+        string $userId,
+        array $metadata = [],
+        ?Budget $budget = null
+    ): self {
+        if ($budget === null) {
+            $budget = Budget::find($budgetId);
+            if ($budget !== null) {
+                app(BudgetService::class)->hydrateSpentTotals([$budget]);
+            }
+        }
 
         return static::create([
             'id' => Str::uuid()->toString(),

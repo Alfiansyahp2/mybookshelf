@@ -169,6 +169,17 @@ export interface TopSpendingCategory {
     expense_count: number;
 }
 
+export interface BudgetSummary {
+    total_budget: number;
+    total_spent: number;
+    total_remaining: number;
+    overall_usage_percentage: number;
+    active_budgets_count: number;
+    exceeded_count: number;
+    warning_count: number;
+    healthy_count: number;
+}
+
 export interface BudgetProgress {
     budget_id: string;
     budget_name: string;

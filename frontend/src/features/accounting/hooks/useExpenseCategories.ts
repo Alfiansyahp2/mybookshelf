@@ -1,21 +1,58 @@
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import {
+    useQuery,
+    useMutation,
+    useQueryClient,
+    type QueryClient,
+} from "@tanstack/react-query";
+import { queryKeys } from "@shared/api/queryKeys";
+import { useAuthUser } from "@shared/hooks/useAuthSession";
 import { expenseCategoriesApi } from "../api/accounting.api";
+
+function invalidateCategoryRelatedQueries(
+    queryClient: QueryClient,
+    categoryId?: string,
+) {
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.categories(),
+    });
+    if (categoryId) {
+        queryClient.invalidateQueries({
+            queryKey: queryKeys.accounting.category(categoryId),
+        });
+    }
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.expenses(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.reports(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.overview(),
+    });
+}
 
 // Get all categories
 export function useExpenseCategories() {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["expense-categories"],
+        queryKey: queryKeys.accounting.categories(),
         queryFn: () => expenseCategoriesApi.getCategories(),
+        enabled: isAuthenticated,
         staleTime: 1000 * 60, // 1 minute
     });
 }
 
 // Get single category
 export function useExpenseCategory(id: string) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["expense-categories", id],
+        queryKey: queryKeys.accounting.category(id),
         queryFn: () => expenseCategoriesApi.getCategory(id),
-        enabled: !!id,
+        enabled: isAuthenticated && !!id,
     });
 }
 
@@ -32,7 +69,7 @@ export function useCreateExpenseCategory() {
             monthly_budget?: number;
         }) => expenseCategoriesApi.createCategory(data),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
+            invalidateCategoryRelatedQueries(queryClient);
         },
     });
 }
@@ -56,10 +93,7 @@ export function useUpdateExpenseCategory() {
             }>;
         }) => expenseCategoriesApi.updateCategory(id, data),
         onSuccess: (_, variables) => {
-            queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
-            queryClient.invalidateQueries({
-                queryKey: ["expense-categories", variables.id],
-            });
+            invalidateCategoryRelatedQueries(queryClient, variables.id);
         },
     });
 }
@@ -70,17 +104,21 @@ export function useDeleteExpenseCategory() {
 
     return useMutation({
         mutationFn: (id: string) => expenseCategoriesApi.deleteCategory(id),
-        onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
+        onSuccess: (_, id) => {
+            invalidateCategoryRelatedQueries(queryClient, id);
         },
     });
 }
 
 // Get default categories
 export function useDefaultExpenseCategories() {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["expense-categories", "default"],
+        queryKey: queryKeys.accounting.categoryDefaults(),
         queryFn: () => expenseCategoriesApi.getDefaultCategories(),
+        enabled: isAuthenticated,
         staleTime: 1000 * 60 * 60, // 1 hour
     });
 }
@@ -92,16 +130,19 @@ export function useInitializeExpenseCategories() {
     return useMutation({
         mutationFn: () => expenseCategoriesApi.initializeDefaults(),
         onSuccess: () => {
-            queryClient.invalidateQueries({ queryKey: ["expense-categories"] });
+            invalidateCategoryRelatedQueries(queryClient);
         },
     });
 }
 
 // Get category statistics
 export function useExpenseCategoryStatistics(id: string) {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+
     return useQuery({
-        queryKey: ["expense-categories", id, "statistics"],
+        queryKey: queryKeys.accounting.categoryStatistics(id),
         queryFn: () => expenseCategoriesApi.getCategoryStatistics(id),
-        enabled: !!id,
+        enabled: isAuthenticated && !!id,
     });
 }
