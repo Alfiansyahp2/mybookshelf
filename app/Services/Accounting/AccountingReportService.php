@@ -4,6 +4,7 @@ namespace App\Services\Accounting;
 
 use App\Http\Resources\Api\V1\Accounting\BudgetResource;
 use App\Http\Resources\Api\V1\Accounting\ExpenseResource;
+use App\Models\Budget;
 use App\Models\Expense;
 use Illuminate\Support\Str;
 
@@ -159,8 +160,8 @@ class AccountingReportService
             'period' => $filters['period'] ?? null,
         ]);
 
-        return collect($budgets->items())->map(function ($budget) use ($userId): array {
-            $progress = $this->budgetService->getBudgetProgress($budget->id, $userId);
+        return collect($budgets->items())->map(function (Budget $budget): array {
+            $progress = $this->budgetService->formatBudgetProgress($budget);
 
             return array_merge($progress, [
                 'budget_details' => (new BudgetResource($budget))->resolve(),

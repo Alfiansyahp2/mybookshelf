@@ -105,7 +105,7 @@ export function useDeleteBudget() {
     });
 }
 
-// Get budget progress
+// Get budget progress (metrics are already included on Budget items; kept for dedicated detail inspection)
 export function useBudgetProgress(id: string) {
     const { data: authData } = useAuthUser();
     const isAuthenticated = !!authData?.user;
@@ -114,7 +114,7 @@ export function useBudgetProgress(id: string) {
         queryKey: queryKeys.accounting.budgetProgress(id),
         queryFn: () => budgetsApi.getBudgetProgress(id),
         enabled: isAuthenticated && !!id,
-        refetchInterval: 1000 * 60 * 5, // Refetch every 5 minutes
+        staleTime: 1000 * 60,
     });
 }
 

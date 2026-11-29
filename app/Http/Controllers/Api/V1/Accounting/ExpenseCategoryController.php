@@ -74,8 +74,12 @@ class ExpenseCategoryController extends Controller
         Gate::authorize('view', $category);
 
         try {
+            $category
+                ->loadSum('expenses as total_expenses', 'amount_base_currency')
+                ->load(['expenses', 'budgets']);
+
             return response()->success(
-                new ExpenseCategoryResource($category->load(['expenses', 'budgets'])),
+                new ExpenseCategoryResource($category),
                 'Expense category retrieved successfully'
             );
         } catch (\Exception $e) {

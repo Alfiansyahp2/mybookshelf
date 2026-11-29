@@ -70,8 +70,11 @@ class BudgetController extends Controller
     {
         Gate::authorize('view', $budget);
 
+        $budget->load('category');
+        $this->budgetService->hydrateSpentTotals([$budget]);
+
         return response()->success(
-            new BudgetResource($budget->load('category')),
+            new BudgetResource($budget),
             'Budget retrieved successfully'
         );
     }

@@ -2,6 +2,7 @@
 
 namespace App\Services\Analytics;
 
+use App\Contracts\Storage\MediaStorageInterface;
 use App\DataTransferObjects\Analytics\DashboardSummaryData;
 use App\Models\User;
 use Illuminate\Database\Query\Builder;
@@ -11,6 +12,11 @@ use Illuminate\Support\Facades\DB;
 class DashboardAnalyticsService
 {
     public const CACHE_TTL_MINUTES = 15;
+
+    public function __construct(
+        private MediaStorageInterface $mediaStorage,
+        private StatisticsService $statisticsService
+    ) {}
 
     public static function cacheKey(string $userId): string
     {
@@ -148,7 +154,7 @@ class DashboardAnalyticsService
             'id' => $row->id,
             'name' => $row->title ?: 'Unknown Book',
             'author' => $row->author ?: 'Unknown Author',
-            'coverImage' => $row->cover_image,
+            'coverImage' => $this->mediaStorage->publicUrl($row->cover_image),
             'personalRating' => $row->personal_rating !== null ? (float) $row->personal_rating : null,
             'genre' => $row->genre,
             'value' => (int) $row->read_count,
@@ -186,7 +192,7 @@ class DashboardAnalyticsService
             })->orderByRaw('COALESCE(finished_date, date_added) DESC')
         );
 
-        $dailyActivity = app(StatisticsService::class)->getDailyActivityRows($userId);
+        $dailyActivity = $this->statisticsService->getDailyActivityRows($userId);
 
         $overview = [
             'total' => (int) ($agg->total ?? 0),
@@ -347,7 +353,7 @@ class DashboardAnalyticsService
             'genre' => $row->genre ?? '',
             'pages' => (int) ($row->pages ?? 0),
             'status' => $row->status,
-            'coverImage' => $row->cover_image,
+            'coverImage' => $this->mediaStorage->publicUrl($row->cover_image),
             'spineColors' => [
                 $row->spine_color_light ?: '#8B7355',
                 $row->spine_color_medium ?: '#6B5344',

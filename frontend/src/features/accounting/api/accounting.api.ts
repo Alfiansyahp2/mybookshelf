@@ -4,6 +4,10 @@ import type {
     BudgetFormData,
     ExpenseFilters,
     BudgetFilters,
+    Budget,
+    BudgetProgress,
+    BudgetSummary,
+    PaginatedResponse,
 } from "../types/accounting";
 
 // Expenses API
@@ -133,55 +137,114 @@ export const expenseCategoriesApi = {
 // Budgets API
 export const budgetsApi = {
     // Get all budgets
-    getBudgets: (filters?: BudgetFilters) =>
-        apiClient.get("/v1/accounting/budgets", filters),
+    getBudgets: async (
+        filters?: BudgetFilters,
+    ): Promise<PaginatedResponse<Budget>> => {
+        const sanitizedFilters = filters
+            ? {
+                  ...filters,
+                  period:
+                      filters.period === "all" ? undefined : filters.period,
+              }
+            : undefined;
+        const response = await apiClient.get(
+            "/v1/accounting/budgets",
+            sanitizedFilters,
+        );
+        return (response?.data ?? response) as PaginatedResponse<Budget>;
+    },
 
     // Get single budget
-    getBudget: (id: string) => apiClient.get(`/v1/accounting/budgets/${id}`),
+    getBudget: async (id: string): Promise<Budget> => {
+        const response = await apiClient.get(`/v1/accounting/budgets/${id}`);
+        return (response?.data ?? response) as Budget;
+    },
 
     // Create new budget
-    createBudget: (data: BudgetFormData) =>
-        apiClient.post("/v1/accounting/budgets", data),
+    createBudget: async (data: BudgetFormData): Promise<Budget> => {
+        const response = await apiClient.post("/v1/accounting/budgets", data);
+        return (response?.data ?? response) as Budget;
+    },
 
     // Update budget
-    updateBudget: (id: string, data: Partial<BudgetFormData>) =>
-        apiClient.patch(`/v1/accounting/budgets/${id}`, data),
+    updateBudget: async (
+        id: string,
+        data: Partial<BudgetFormData>,
+    ): Promise<Budget> => {
+        const response = await apiClient.patch(
+            `/v1/accounting/budgets/${id}`,
+            data,
+        );
+        return (response?.data ?? response) as Budget;
+    },
 
     // Delete budget
-    deleteBudget: (id: string) =>
-        apiClient.delete(`/v1/accounting/budgets/${id}`),
+    deleteBudget: async (id: string): Promise<void> => {
+        await apiClient.delete(`/v1/accounting/budgets/${id}`);
+    },
 
     // Get budget progress
-    getBudgetProgress: (id: string) =>
-        apiClient.get(`/v1/accounting/budgets/${id}/progress`),
+    getBudgetProgress: async (id: string): Promise<BudgetProgress> => {
+        const response = await apiClient.get(
+            `/v1/accounting/budgets/${id}/progress`,
+        );
+        return (response?.data ?? response) as BudgetProgress;
+    },
 
     // Get budget expenses
-    getBudgetExpenses: (
+    getBudgetExpenses: async (
         id: string,
         params?: { start_date?: string; end_date?: string; per_page?: number },
-    ) => apiClient.get(`/v1/accounting/budgets/${id}/expenses`, params),
+    ) => {
+        const response = await apiClient.get(
+            `/v1/accounting/budgets/${id}/expenses`,
+            params,
+        );
+        return response?.data ?? response;
+    },
 
     // Reset budget period
-    resetBudgetPeriod: (id: string) =>
-        apiClient.post(`/v1/accounting/budgets/${id}/reset-period`),
+    resetBudgetPeriod: async (id: string): Promise<Budget> => {
+        const response = await apiClient.post(
+            `/v1/accounting/budgets/${id}/reset-period`,
+        );
+        return (response?.data ?? response) as Budget;
+    },
 
     // Check budget alerts
-    checkAlerts: () => apiClient.get("/v1/accounting/budgets/check-alerts"),
+    checkAlerts: async () => {
+        const response = await apiClient.get(
+            "/v1/accounting/budgets/check-alerts",
+        );
+        return response?.data ?? response;
+    },
 
     // Get budget summary
-    getSummary: () => apiClient.get("/v1/accounting/budgets/summary"),
+    getSummary: async (): Promise<BudgetSummary> => {
+        const response = await apiClient.get("/v1/accounting/budgets/summary");
+        return (response?.data ?? response) as BudgetSummary;
+    },
 
     // Get top spending categories
-    getTopSpendingCategories: (params?: {
+    getTopSpendingCategories: async (params?: {
         start_date?: string;
         end_date?: string;
         limit?: number;
-    }) =>
-        apiClient.get("/v1/accounting/budgets/top-spending-categories", params),
+    }) => {
+        const response = await apiClient.get(
+            "/v1/accounting/budgets/top-spending-categories",
+            params,
+        );
+        return response?.data ?? response;
+    },
 
     // Get performance trends
-    getPerformanceTrends: (id: string) =>
-        apiClient.get(`/v1/accounting/budgets/${id}/performance-trends`),
+    getPerformanceTrends: async (id: string) => {
+        const response = await apiClient.get(
+            `/v1/accounting/budgets/${id}/performance-trends`,
+        );
+        return response?.data ?? response;
+    },
 };
 
 // Currency API

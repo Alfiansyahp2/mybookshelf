@@ -135,6 +135,8 @@ class CurrencyRate extends Model
 
     /**
      * Get the latest rate for a currency pair.
+     *
+     * @deprecated Use CurrencyRateService::getRate() or CurrencyRateService::resolveIdrRateWithFallback() instead.
      */
     public static function getLatestRate(string $fromCurrency, string $toCurrency = 'IDR', ?string $userId = null): ?self
     {
@@ -148,6 +150,8 @@ class CurrencyRate extends Model
 
     /**
      * Convert amount from one currency to another.
+     *
+     * @deprecated Use CurrencyRateService::convertAmount() or CurrencyRateService::convertToIdrWithFallback() instead.
      */
     public static function convert(float $amount, string $fromCurrency, string $toCurrency = 'IDR', ?string $userId = null): float
     {

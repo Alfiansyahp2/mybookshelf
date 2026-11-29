@@ -405,6 +405,25 @@ class CurrencyRateService
     }
 
     /**
+     * Resolve the multiplier rate into base currency (IDR), preferring active DB rates
+     * and falling back to safe defaults when a pair rate has not been seeded yet.
+     */
+    public function resolveIdrRateWithFallback(string $fromCurrency, ?string $userId = null): float
+    {
+        $code = strtoupper(trim($fromCurrency ?: 'IDR'));
+        if ($code === 'IDR') {
+            return 1.0;
+        }
+
+        $rate = $this->getRate($code, 'IDR', $userId);
+        if ($rate && (float) $rate->rate > 0) {
+            return (float) $rate->rate;
+        }
+
+        return self::FALLBACK_RATES_TO_IDR[$code] ?? 1.0;
+    }
+
+    /**
      * Convert an amount into base currency (IDR), preferring active DB rates
      * and falling back to safe defaults when a pair rate has not been seeded yet.
      */
@@ -415,14 +434,7 @@ class CurrencyRateService
             return $amount;
         }
 
-        $rate = $this->getRate($code, 'IDR', $userId);
-        if ($rate && (float) $rate->rate > 0) {
-            return $amount * (float) $rate->rate;
-        }
-
-        $fallbackRate = self::FALLBACK_RATES_TO_IDR[$code] ?? 1.0;
-
-        return $amount * $fallbackRate;
+        return $amount * $this->resolveIdrRateWithFallback($code, $userId);
     }
 
     /**
