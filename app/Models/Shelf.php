@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Shelf extends Model
 {
+    /** @use HasFactory<Factory<static>> */
     use HasFactory, HasUuids;
 
     protected $primaryKey = 'id';
@@ -20,7 +21,6 @@ class Shelf extends Model
 
     protected $fillable = [
         'user_id',
-        'room_id',
         'name',
         'capacity',
         'order',
@@ -35,11 +35,9 @@ class Shelf extends Model
         'decorations' => 'array',
     ];
 
-    public function room(): BelongsTo
-    {
-        return $this->belongsTo(Room::class);
-    }
-
+    /**
+     * @return HasMany<Book, $this>
+     */
     public function books(): HasMany
     {
         return $this->hasMany(Book::class)->orderBy('position');
@@ -47,6 +45,8 @@ class Shelf extends Model
 
     /**
      * Get shelf occupancy statistics.
+     *
+     * @return array{shelf_id: string, total: int, occupied: int, available: int, percentage: float|int}
      */
     public function getOccupancyAttribute(): array
     {

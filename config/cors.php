@@ -21,19 +21,24 @@ return [
 
     'allowed_origins' => array_values(array_filter(array_map(
         'trim',
-        explode(',', env('CORS_ALLOWED_ORIGINS', implode(',', array_filter([
-            env('FRONTEND_URL'),
-            'http://localhost:5173',
-            'http://localhost:3000',
-            'http://localhost:5177',
-        ]))))
+        explode(',', (string) env(
+            'CORS_ALLOWED_ORIGINS',
+            env('APP_ENV', 'local') === 'production'
+                ? (string) env('FRONTEND_URL', '')
+                : implode(',', array_filter([
+                    env('FRONTEND_URL'),
+                    'http://localhost:5173',
+                    'http://localhost:3000',
+                    'http://localhost:5177',
+                ]))
+        ))
     ))),
 
     'allowed_origins_patterns' => [],
 
     'allowed_headers' => ['*'],
 
-    'exposed_headers' => [],
+    'exposed_headers' => ['X-Request-Id'],
 
     'max_age' => 0,
 
