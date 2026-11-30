@@ -30,13 +30,9 @@ class CurrencyController extends Controller
     {
         Gate::authorize('viewAny', CurrencyRate::class);
 
-        try {
-            $rates = $this->currencyRateService->getAllActiveRates(Auth::id());
+        $rates = $this->currencyRateService->getAllActiveRates(Auth::id());
 
-            return response()->success($rates, 'Currency rates retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'CurrencyController::getRates failed');
-        }
+        return response()->success($rates, 'Currency rates retrieved successfully');
     }
 
     /**
@@ -46,23 +42,19 @@ class CurrencyController extends Controller
     {
         Gate::authorize('viewAny', CurrencyRate::class);
 
-        try {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
-            $rate = $this->currencyRateService->getRate(
-                $validated['from_currency'],
-                $validated['to_currency'] ?? 'IDR',
-                $request->user()->id
-            );
+        $rate = $this->currencyRateService->getRate(
+            $validated['from_currency'],
+            $validated['to_currency'] ?? 'IDR',
+            $request->user()->id
+        );
 
-            if (! $rate) {
-                return $this->notFoundResponse('Currency rate not found');
-            }
-
-            return response()->success(new CurrencyRateResource($rate), 'Currency rate retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'CurrencyController::getRate failed');
+        if (! $rate) {
+            return $this->notFoundResponse('Currency rate not found');
         }
+
+        return response()->success(new CurrencyRateResource($rate), 'Currency rate retrieved successfully');
     }
 
     /**
@@ -72,25 +64,21 @@ class CurrencyController extends Controller
     {
         Gate::authorize('create', CurrencyRate::class);
 
-        try {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
-            $rate = $this->currencyRateService->setRate(
-                $validated['from_currency'],
-                $validated['to_currency'] ?? 'IDR',
-                $validated['rate'],
-                [
-                    'effective_date' => $validated['effective_date'] ?? now(),
-                    'expires_at' => $validated['expires_at'] ?? null,
-                    'force' => $validated['force'] ?? false,
-                ],
-                $request->user()->id
-            );
+        $rate = $this->currencyRateService->setRate(
+            $validated['from_currency'],
+            $validated['to_currency'] ?? 'IDR',
+            $validated['rate'],
+            [
+                'effective_date' => $validated['effective_date'] ?? now(),
+                'expires_at' => $validated['expires_at'] ?? null,
+                'force' => $validated['force'] ?? false,
+            ],
+            $request->user()->id
+        );
 
-            return response()->success(new CurrencyRateResource($rate), 'Currency rate set successfully', 201);
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'CurrencyController::setRate failed');
-        }
+        return response()->success(new CurrencyRateResource($rate), 'Currency rate set successfully', 201);
     }
 
     /**
@@ -100,20 +88,16 @@ class CurrencyController extends Controller
     {
         Gate::authorize('viewAny', CurrencyRate::class);
 
-        try {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
-            $conversion = $this->currencyRateService->convertAmount(
-                $validated['amount'],
-                $validated['from_currency'],
-                $validated['to_currency'] ?? 'IDR',
-                $request->user()->id
-            );
+        $conversion = $this->currencyRateService->convertAmount(
+            $validated['amount'],
+            $validated['from_currency'],
+            $validated['to_currency'] ?? 'IDR',
+            $request->user()->id
+        );
 
-            return response()->success($conversion, 'Currency converted successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'CurrencyController::convert failed');
-        }
+        return response()->success($conversion, 'Currency converted successfully');
     }
 
     /**
@@ -123,13 +107,9 @@ class CurrencyController extends Controller
     {
         Gate::authorize('sync', CurrencyRate::class);
 
-        try {
-            $syncedRates = $this->currencyRateService->syncLiveRates();
+        $syncedRates = $this->currencyRateService->syncLiveRates();
 
-            return response()->success($syncedRates, 'Currency rates synced successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'CurrencyController::syncRates failed');
-        }
+        return response()->success($syncedRates, 'Currency rates synced successfully');
     }
 
     /**
@@ -139,20 +119,16 @@ class CurrencyController extends Controller
     {
         Gate::authorize('viewAny', CurrencyRate::class);
 
-        try {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
-            $rates = $this->currencyRateService->getHistoricalRates(
-                $validated['from_currency'],
-                $validated['to_currency'] ?? 'IDR',
-                $validated['date'] ?? null,
-                $request->user()->id
-            );
+        $rates = $this->currencyRateService->getHistoricalRates(
+            $validated['from_currency'],
+            $validated['to_currency'] ?? 'IDR',
+            $validated['date'] ?? null,
+            $request->user()->id
+        );
 
-            return response()->success($rates, 'Historical rates retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'CurrencyController::getHistoricalRates failed');
-        }
+        return response()->success($rates, 'Historical rates retrieved successfully');
     }
 
     /**
@@ -162,16 +138,12 @@ class CurrencyController extends Controller
     {
         Gate::authorize('create', CurrencyRate::class);
 
-        try {
-            $results = $this->currencyRateService->bulkUpsertRates(
-                $request->validated('rates'),
-                $request->user()->id
-            );
+        $results = $this->currencyRateService->bulkUpsertRates(
+            $request->validated('rates'),
+            $request->user()->id
+        );
 
-            return response()->success($results, 'Currency rates bulk upserted successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'CurrencyController::bulkUpsertRates failed');
-        }
+        return response()->success($results, 'Currency rates bulk upserted successfully');
     }
 
     /**
@@ -179,13 +151,9 @@ class CurrencyController extends Controller
      */
     public function getSupportedCurrencies(): JsonResponse
     {
-        try {
-            $currencies = $this->currencyRateService->getSupportedCurrencies();
+        $currencies = $this->currencyRateService->getSupportedCurrencies();
 
-            return response()->success($currencies, 'Supported currencies retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'CurrencyController::getSupportedCurrencies failed');
-        }
+        return response()->success($currencies, 'Supported currencies retrieved successfully');
     }
 
     /**
@@ -193,17 +161,13 @@ class CurrencyController extends Controller
      */
     public function getCurrencyInfo(CurrencyCodeRequest $request): JsonResponse
     {
-        try {
-            $currencyInfo = $this->currencyRateService->getCurrencyInfo($request->validated('currency_code'));
+        $currencyInfo = $this->currencyRateService->getCurrencyInfo($request->validated('currency_code'));
 
-            if (! $currencyInfo) {
-                return $this->notFoundResponse('Currency not found');
-            }
-
-            return response()->success($currencyInfo, 'Currency information retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'CurrencyController::getCurrencyInfo failed');
+        if (! $currencyInfo) {
+            return $this->notFoundResponse('Currency not found');
         }
+
+        return response()->success($currencyInfo, 'Currency information retrieved successfully');
     }
 
     /**
@@ -211,17 +175,13 @@ class CurrencyController extends Controller
      */
     public function validateCurrency(CurrencyCodeRequest $request): JsonResponse
     {
-        try {
-            $code = $request->validated('currency_code');
-            $isValid = $this->currencyRateService->isValidCurrency($code);
+        $code = $request->validated('currency_code');
+        $isValid = $this->currencyRateService->isValidCurrency($code);
 
-            return response()->success([
-                'currency_code' => $code,
-                'is_valid' => $isValid,
-            ], 'Currency validation completed successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'CurrencyController::validateCurrency failed');
-        }
+        return response()->success([
+            'currency_code' => $code,
+            'is_valid' => $isValid,
+        ], 'Currency validation completed successfully');
     }
 
     /**
@@ -231,17 +191,13 @@ class CurrencyController extends Controller
     {
         Gate::authorize('create', CurrencyRate::class);
 
-        try {
-            $deactivatedCount = $this->currencyRateService->deactivateOldRates(
-                $request->validated('days_to_keep') ?? 30,
-                $request->user()->id
-            );
+        $deactivatedCount = $this->currencyRateService->deactivateOldRates(
+            $request->validated('days_to_keep') ?? 30,
+            $request->user()->id
+        );
 
-            return response()->success([
-                'deactivated_count' => $deactivatedCount,
-            ], 'Old currency rates deactivated successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'CurrencyController::deactivateOldRates failed');
-        }
+        return response()->success([
+            'deactivated_count' => $deactivatedCount,
+        ], 'Old currency rates deactivated successfully');
     }
 }

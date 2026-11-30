@@ -23,13 +23,9 @@ class BookCostController extends Controller
     {
         Gate::authorize('view', $book);
 
-        try {
-            $expenses = $this->bookCostService->getBookExpenses($book);
+        $expenses = $this->bookCostService->getBookExpenses($book);
 
-            return response()->success(ExpenseResource::collection($expenses), 'Book expenses retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BookCostController::expenses failed');
-        }
+        return response()->success(ExpenseResource::collection($expenses), 'Book expenses retrieved successfully');
     }
 
     /**
@@ -39,14 +35,10 @@ class BookCostController extends Controller
     {
         Gate::authorize('view', $book);
 
-        try {
-            $breakdown = $this->bookCostService->getCostBreakdown($book);
-            $breakdown['expenses'] = ExpenseResource::collection($breakdown['expenses'])->resolve(request());
+        $breakdown = $this->bookCostService->getCostBreakdown($book);
+        $breakdown['expenses'] = ExpenseResource::collection($breakdown['expenses'])->resolve(request());
 
-            return response()->success($breakdown, 'Book cost breakdown retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BookCostController::costBreakdown failed');
-        }
+        return response()->success($breakdown, 'Book cost breakdown retrieved successfully');
     }
 
     /**
@@ -54,15 +46,11 @@ class BookCostController extends Controller
      */
     public function purchaseHistory(Request $request): JsonResponse
     {
-        try {
-            $months = max(1, (int) $request->query('months', 12));
-            $history = $this->bookCostService->getPurchaseHistory($request->user()->id, $months);
+        $months = max(1, (int) $request->query('months', 12));
+        $history = $this->bookCostService->getPurchaseHistory($request->user()->id, $months);
 
-            $message = empty($history) ? 'No purchase data available' : 'Purchase history retrieved successfully';
+        $message = empty($history) ? 'No purchase data available' : 'Purchase history retrieved successfully';
 
-            return response()->success($history, $message);
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BookCostController::purchaseHistory failed');
-        }
+        return response()->success($history, $message);
     }
 }

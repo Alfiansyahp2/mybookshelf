@@ -2,9 +2,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, BookOpen } from "lucide-react";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useCreateBook } from "../../hooks/useBooks";
-import BookBasicInfoInput from "../book-form/BookBasicInfoInput";
-import type { BookBasicInfoFormData } from "../book-form/types";
+import { useCreateBook } from "@shared/hooks/useBooks";
+import BookBasicInfoInput from "@shared/components/book-form/BookBasicInfoInput";
+import type { BookBasicInfoFormData } from "@shared/components/book-form/types";
 import { useTranslation } from "react-i18next";
 
 interface AddWishlistBookModalProps {

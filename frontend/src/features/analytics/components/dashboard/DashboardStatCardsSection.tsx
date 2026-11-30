@@ -10,7 +10,7 @@ import {
 import { useNavigate } from "react-router-dom";
 import { Card } from "./DashboardWidgets";
 import { fadeUp } from "../../constants/dashboardTheme";
-import { useAccountingOverview } from "@features/accounting";
+import { useAccountingOverview } from "@shared/hooks/useAccountingOverview";
 import type { DashboardStats } from "../../hooks/useDashboardStats";
 import { useTranslation } from "react-i18next";
 
@@ -27,7 +27,7 @@ export default function DashboardStatCardsSection({
         period: "month",
     });
     const totalExpenses =
-        accountingOverview?.data?.summary?.formatted_total || "Rp 0";
+        accountingOverview?.summary?.formatted_total || "Rp 0";
 
     const kpis = [
         {

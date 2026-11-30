@@ -121,11 +121,11 @@ class Budget extends Model
      */
     public function scopeCurrent(Builder $query): Builder
     {
-        $now = now();
+        $today = now()->toDateString();
 
-        return $query->where('start_date', '<=', $now)
-            ->where(function ($q) use ($now) {
-                $q->where('end_date', '>=', $now)
+        return $query->where('start_date', '<=', $today)
+            ->where(function ($q) use ($today) {
+                $q->where('end_date', '>=', $today)
                     ->orWhereNull('end_date');
             });
     }

@@ -47,26 +47,10 @@ export const fadeUp = (delay: number) => ({
     transition: { duration: 0.45, delay, ease: EASE_OUT_EXPO },
 });
 
-export interface DashboardBookSummary {
-    id: string;
-    title: string;
-    author: string;
-    pages: number;
-    currentPage: number;
-    color: string;
-    status: "reading" | "unread";
-}
-
-export interface DashboardTopReadBook {
-    id: string;
-    name: string;
-    author: string;
-    coverImage?: string;
-    personalRating?: number;
-    genre: string;
-    value: number;
-    color: string;
-}
+export type {
+    DashboardBookSummary,
+    DashboardTopReadBook,
+} from "@shared/types/dashboard";
 
 export interface DashboardGenreCount {
     name: string;

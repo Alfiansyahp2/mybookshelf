@@ -1,5 +1,12 @@
 import { apiClient } from "@shared/api/apiClient";
+import {
+    fetchAccountingOverview,
+    type AccountingOverviewParams,
+} from "@shared/hooks/useAccountingOverview";
+import type { OperationQuery, SchemaOf } from "@shared/types/api";
 import type {
+    Expense,
+    ExpenseCategory,
     ExpenseFormData,
     BudgetFormData,
     ExpenseFilters,
@@ -7,37 +14,126 @@ import type {
     Budget,
     BudgetProgress,
     BudgetSummary,
+    CurrencyRate,
+    CurrencyConversion,
+    MonthlyComparison,
+    YearToDateSummary,
     PaginatedResponse,
+    StoreExpenseCategoryPayload,
+    UpdateExpenseCategoryPayload,
+    StoreBudgetPayload,
+    UpdateBudgetPayload,
+    UpdateExpensePayload,
+    ExportReportPayload,
+    SetCurrencyRatePayload,
+    BulkUpsertCurrencyRatesPayload,
 } from "../types/accounting";
+
+export interface ReceiptPayload {
+    temporary_url?: string;
+    url?: string;
+    expires_in_seconds?: number;
+    data?: string;
+    mime_type?: string | null;
+    filename?: string | null;
+}
+
+export interface ExportJobStatusPayload {
+    export_id: string;
+    status: "queued" | "processing" | "completed" | "failed" | string;
+    report_type?: string;
+    format?: string;
+    download_url?: string;
+    expires_in_seconds?: number;
+    error?: string;
+}
+
+function unwrapData<T>(response: unknown): T {
+    if (
+        response &&
+        typeof response === "object" &&
+        "data" in response &&
+        "success" in response
+    ) {
+        return (response as { data: T }).data;
+    }
+    return response as T;
+}
 
 // Expenses API
 export const expensesApi = {
-    // Get all expenses with filters
-    getExpenses: (filters?: ExpenseFilters) =>
-        apiClient.get("/v1/accounting/expenses", filters),
+    getExpenses: async (
+        filters?: ExpenseFilters,
+    ): Promise<PaginatedResponse<Expense>> => {
+        const params: OperationQuery<"expenses.index"> | undefined = filters
+            ? {
+                  category_id: filters.category_id,
+                  payment_method: filters.payment_method,
+                  status: filters.status,
+                  book_id: filters.book_id,
+                  start_date: filters.start_date,
+                  end_date: filters.end_date,
+                  is_recurring:
+                      filters.is_recurring !== undefined
+                          ? String(filters.is_recurring)
+                          : undefined,
+                  sort_by: filters.sort_by,
+                  sort_order: filters.sort_order,
+                  per_page:
+                      filters.per_page !== undefined
+                          ? String(filters.per_page)
+                          : undefined,
+              }
+            : undefined;
+        const queryPayload = filters?.page !== undefined
+            ? { ...params, page: filters.page }
+            : params;
+        const response = await apiClient.get(
+            "/v1/accounting/expenses",
+            queryPayload,
+        );
+        return unwrapData<PaginatedResponse<Expense>>(response);
+    },
 
-    // Get single expense
-    getExpense: (id: string) => apiClient.get(`/v1/accounting/expenses/${id}`),
+    getExpense: async (id: string): Promise<Expense> => {
+        const response = await apiClient.get(`/v1/accounting/expenses/${id}`);
+        return unwrapData<Expense>(response);
+    },
 
-    // Create new expense
-    createExpense: (data: ExpenseFormData) =>
-        apiClient.post("/v1/accounting/expenses", data),
+    createExpense: async (data: ExpenseFormData): Promise<Expense> => {
+        const payload: SchemaOf<"StoreExpenseRequest"> = data;
+        const response = await apiClient.post(
+            "/v1/accounting/expenses",
+            payload,
+        );
+        return unwrapData<Expense>(response);
+    },
 
-    // Update expense
-    updateExpense: (id: string, data: Partial<ExpenseFormData>) =>
-        apiClient.patch(`/v1/accounting/expenses/${id}`, data),
+    updateExpense: async (
+        id: string,
+        data: Partial<ExpenseFormData>,
+    ): Promise<Expense> => {
+        const payload: UpdateExpensePayload = data;
+        const response = await apiClient.patch(
+            `/v1/accounting/expenses/${id}`,
+            payload,
+        );
+        return unwrapData<Expense>(response);
+    },
 
-    // Delete expense
-    deleteExpense: (id: string) =>
-        apiClient.delete(`/v1/accounting/expenses/${id}`),
+    deleteExpense: async (id: string): Promise<void> => {
+        await apiClient.delete(`/v1/accounting/expenses/${id}`);
+    },
 
-    // Upload receipt (supports File multipart upload or base64 payload)
     uploadReceipt: async (
         id: string,
         receiptInput:
             | File
-            | { data: string; mime_type?: string; filename?: string },
-    ) => {
+            | Pick<
+                  SchemaOf<"UploadExpenseReceiptRequest">,
+                  "data" | "mime_type" | "filename"
+              >,
+    ): Promise<Expense> => {
         if (receiptInput instanceof File) {
             const formData = new FormData();
             formData.append("receipt", receiptInput);
@@ -46,97 +142,142 @@ export const expensesApi = {
                 formData,
                 { headers: { "Content-Type": undefined } },
             );
-            return response.data;
+            return unwrapData<Expense>(response.data);
         }
-        return apiClient.post(
+        const payload: SchemaOf<"UploadExpenseReceiptRequest"> = receiptInput;
+        const response = await apiClient.post(
             `/v1/accounting/expenses/${id}/receipt`,
-            receiptInput,
+            payload,
         );
+        return unwrapData<Expense>(response);
     },
 
-    // Get receipt
-    getReceipt: (id: string) =>
-        apiClient.get(`/v1/accounting/expenses/${id}/receipt`),
+    getReceipt: async (id: string): Promise<ReceiptPayload> => {
+        const response = await apiClient.get(
+            `/v1/accounting/expenses/${id}/receipt`,
+        );
+        return unwrapData<ReceiptPayload>(response);
+    },
 
-    // Duplicate expense
-    duplicateExpense: (id: string) =>
-        apiClient.post(`/v1/accounting/expenses/${id}/duplicate`),
+    duplicateExpense: async (id: string): Promise<Expense> => {
+        const response = await apiClient.post(
+            `/v1/accounting/expenses/${id}/duplicate`,
+        );
+        return unwrapData<Expense>(response);
+    },
 
-    // Convert currency
-    convertCurrency: (id: string, targetCurrency: string) =>
-        apiClient.post(`/v1/accounting/expenses/${id}/convert-currency`, {
+    convertCurrency: async (
+        id: string,
+        targetCurrency: string,
+    ): Promise<CurrencyConversion> => {
+        const payload: SchemaOf<"ConvertExpenseCurrencyRequest"> = {
             target_currency: targetCurrency,
-        }),
+        };
+        const response = await apiClient.post(
+            `/v1/accounting/expenses/${id}/convert-currency`,
+            payload,
+        );
+        return unwrapData<CurrencyConversion>(response);
+    },
 
-    // Mark as paid
-    markAsPaid: (id: string) =>
-        apiClient.post(`/v1/accounting/expenses/${id}/mark-paid`),
+    markAsPaid: async (id: string): Promise<Expense> => {
+        const response = await apiClient.post(
+            `/v1/accounting/expenses/${id}/mark-paid`,
+        );
+        return unwrapData<Expense>(response);
+    },
 
-    // Send reminder
-    sendReminder: (id: string) =>
-        apiClient.post(`/v1/accounting/expenses/${id}/send-reminder`),
+    sendReminder: async (id: string): Promise<Expense> => {
+        const response = await apiClient.post(
+            `/v1/accounting/expenses/${id}/send-reminder`,
+        );
+        return unwrapData<Expense>(response);
+    },
 
-    // Get expenses by category
-    getExpensesByCategory: (params?: {
-        start_date?: string;
-        end_date?: string;
-    }) => apiClient.get("/v1/accounting/expenses/by-category", params),
+    getExpensesByCategory: async (
+        params?: OperationQuery<"expense.getByCategory">,
+    ) => {
+        const response = await apiClient.get(
+            "/v1/accounting/expenses/by-category",
+            params,
+        );
+        return unwrapData<unknown>(response);
+    },
 
-    // Get total expenses
-    getTotalExpenses: (params?: { start_date?: string; end_date?: string }) =>
-        apiClient.get("/v1/accounting/expenses/total", params),
+    getTotalExpenses: async (
+        params?: OperationQuery<"expense.getTotalExpenses">,
+    ) => {
+        const response = await apiClient.get(
+            "/v1/accounting/expenses/total",
+            params,
+        );
+        return unwrapData<{
+            total_expenses: number;
+            formatted: string;
+            period: { start_date: string | null; end_date: string | null };
+        }>(response);
+    },
 };
 
 // Expense Categories API
 export const expenseCategoriesApi = {
-    // Get all categories
-    getCategories: () => apiClient.get("/v1/accounting/categories"),
+    getCategories: async (): Promise<ExpenseCategory[]> => {
+        const response = await apiClient.get("/v1/accounting/categories");
+        const unwrapped = unwrapData<ExpenseCategory[]>(response);
+        return Array.isArray(unwrapped) ? unwrapped : [];
+    },
 
-    // Get single category
-    getCategory: (id: string) =>
-        apiClient.get(`/v1/accounting/categories/${id}`),
+    getCategory: async (id: string): Promise<ExpenseCategory> => {
+        const response = await apiClient.get(`/v1/accounting/categories/${id}`);
+        return unwrapData<ExpenseCategory>(response);
+    },
 
-    // Create new category
-    createCategory: (data: {
-        name: string;
-        description?: string;
-        color?: string;
-        icon?: string;
-        monthly_budget?: number;
-    }) => apiClient.post("/v1/accounting/categories", data),
+    createCategory: async (
+        data: StoreExpenseCategoryPayload,
+    ): Promise<ExpenseCategory> => {
+        const response = await apiClient.post("/v1/accounting/categories", data);
+        return unwrapData<ExpenseCategory>(response);
+    },
 
-    // Update category
-    updateCategory: (
+    updateCategory: async (
         id: string,
-        data: Partial<{
-            name: string;
-            description: string;
-            color: string;
-            icon: string;
-            monthly_budget: number;
-        }>,
-    ) => apiClient.patch(`/v1/accounting/categories/${id}`, data),
+        data: UpdateExpenseCategoryPayload,
+    ): Promise<ExpenseCategory> => {
+        const response = await apiClient.patch(
+            `/v1/accounting/categories/${id}`,
+            data,
+        );
+        return unwrapData<ExpenseCategory>(response);
+    },
 
-    // Delete category
-    deleteCategory: (id: string) =>
-        apiClient.delete(`/v1/accounting/categories/${id}`),
+    deleteCategory: async (id: string): Promise<void> => {
+        await apiClient.delete(`/v1/accounting/categories/${id}`);
+    },
 
-    // Get default categories
-    getDefaultCategories: () =>
-        apiClient.get("/v1/accounting/categories/default"),
+    getDefaultCategories: async () => {
+        const response = await apiClient.get(
+            "/v1/accounting/categories/default",
+        );
+        return unwrapData<unknown>(response);
+    },
 
-    // Initialize default categories for user
-    initializeDefaults: () =>
-        apiClient.post("/v1/accounting/categories/initialize-defaults"),
+    initializeDefaults: async (): Promise<ExpenseCategory[]> => {
+        const response = await apiClient.post(
+            "/v1/accounting/categories/initialize-defaults",
+        );
+        return unwrapData<ExpenseCategory[]>(response);
+    },
 
-    // Get category statistics
-    getCategoryStatistics: (id: string) =>
-        apiClient.get(`/v1/accounting/categories/${id}/statistics`),
+    getCategoryStatistics: async (id: string) => {
+        const response = await apiClient.get(
+            `/v1/accounting/categories/${id}/statistics`,
+        );
+        return unwrapData<unknown>(response);
+    },
 };
 
 // Budgets API
 export const budgetsApi = {
-    // Get all budgets
     getBudgets: async (
         filters?: BudgetFilters,
     ): Promise<PaginatedResponse<Budget>> => {
@@ -151,237 +292,324 @@ export const budgetsApi = {
             "/v1/accounting/budgets",
             sanitizedFilters,
         );
-        return (response?.data ?? response) as PaginatedResponse<Budget>;
+        return unwrapData<PaginatedResponse<Budget>>(response);
     },
 
-    // Get single budget
     getBudget: async (id: string): Promise<Budget> => {
         const response = await apiClient.get(`/v1/accounting/budgets/${id}`);
-        return (response?.data ?? response) as Budget;
+        return unwrapData<Budget>(response);
     },
 
-    // Create new budget
     createBudget: async (data: BudgetFormData): Promise<Budget> => {
-        const response = await apiClient.post("/v1/accounting/budgets", data);
-        return (response?.data ?? response) as Budget;
+        const payload: StoreBudgetPayload = data;
+        const response = await apiClient.post(
+            "/v1/accounting/budgets",
+            payload,
+        );
+        return unwrapData<Budget>(response);
     },
 
-    // Update budget
     updateBudget: async (
         id: string,
         data: Partial<BudgetFormData>,
     ): Promise<Budget> => {
+        const payload: UpdateBudgetPayload = data;
         const response = await apiClient.patch(
             `/v1/accounting/budgets/${id}`,
-            data,
+            payload,
         );
-        return (response?.data ?? response) as Budget;
+        return unwrapData<Budget>(response);
     },
 
-    // Delete budget
     deleteBudget: async (id: string): Promise<void> => {
         await apiClient.delete(`/v1/accounting/budgets/${id}`);
     },
 
-    // Get budget progress
     getBudgetProgress: async (id: string): Promise<BudgetProgress> => {
         const response = await apiClient.get(
             `/v1/accounting/budgets/${id}/progress`,
         );
-        return (response?.data ?? response) as BudgetProgress;
+        return unwrapData<BudgetProgress>(response);
     },
 
-    // Get budget expenses
     getBudgetExpenses: async (
         id: string,
-        params?: { start_date?: string; end_date?: string; per_page?: number },
+        params?: {
+            start_date?: string;
+            end_date?: string;
+            sort_by?: string;
+            sort_order?: string;
+            per_page?: number | string;
+        },
     ) => {
+        const queryParams: OperationQuery<"budget.getExpenses"> | undefined =
+            params
+                ? {
+                      start_date: params.start_date,
+                      end_date: params.end_date,
+                      sort_by: params.sort_by,
+                      sort_order: params.sort_order,
+                      per_page:
+                          params.per_page !== undefined
+                              ? String(params.per_page)
+                              : undefined,
+                  }
+                : undefined;
         const response = await apiClient.get(
             `/v1/accounting/budgets/${id}/expenses`,
-            params,
+            queryParams,
         );
-        return response?.data ?? response;
+        return unwrapData<PaginatedResponse<Expense>>(response);
     },
 
-    // Reset budget period
     resetBudgetPeriod: async (id: string): Promise<Budget> => {
         const response = await apiClient.post(
             `/v1/accounting/budgets/${id}/reset-period`,
         );
-        return (response?.data ?? response) as Budget;
+        return unwrapData<Budget>(response);
     },
 
-    // Check budget alerts
     checkAlerts: async () => {
         const response = await apiClient.get(
             "/v1/accounting/budgets/check-alerts",
         );
-        return response?.data ?? response;
+        return unwrapData<unknown>(response);
     },
 
-    // Get budget summary
     getSummary: async (): Promise<BudgetSummary> => {
         const response = await apiClient.get("/v1/accounting/budgets/summary");
-        return (response?.data ?? response) as BudgetSummary;
+        return unwrapData<BudgetSummary>(response);
     },
 
-    // Get top spending categories
-    getTopSpendingCategories: async (params?: {
-        start_date?: string;
-        end_date?: string;
-        limit?: number;
-    }) => {
+    getTopSpendingCategories: async (
+        params?: OperationQuery<"budget.getTopSpendingCategories">,
+    ) => {
         const response = await apiClient.get(
             "/v1/accounting/budgets/top-spending-categories",
             params,
         );
-        return response?.data ?? response;
+        return unwrapData<unknown>(response);
     },
 
-    // Get performance trends
     getPerformanceTrends: async (id: string) => {
         const response = await apiClient.get(
             `/v1/accounting/budgets/${id}/performance-trends`,
         );
-        return response?.data ?? response;
+        return unwrapData<unknown>(response);
     },
 };
 
 // Currency API
 export const currencyApi = {
-    // Get all currency rates
-    getRates: () => apiClient.get("/v1/accounting/currency/rates"),
+    getRates: async (): Promise<CurrencyRate[]> => {
+        const response = await apiClient.get("/v1/accounting/currency/rates");
+        return unwrapData<CurrencyRate[]>(response);
+    },
 
-    // Get specific rate
-    getRate: (fromCurrency: string, toCurrency?: string) =>
-        apiClient.get("/v1/accounting/currency/rates/current", {
+    getRate: async (
+        fromCurrency: string,
+        toCurrency?: string,
+    ): Promise<CurrencyRate> => {
+        const params: OperationQuery<"currency.getRate"> = {
             from_currency: fromCurrency,
             to_currency: toCurrency || "IDR",
-        }),
+        };
+        const response = await apiClient.get(
+            "/v1/accounting/currency/rates/current",
+            params,
+        );
+        return unwrapData<CurrencyRate>(response);
+    },
 
-    // Set currency rate
-    setRate: (data: {
-        from_currency: string;
-        to_currency?: string;
-        rate: number;
-        effective_date?: string;
-        expires_at?: string;
-    }) => apiClient.post("/v1/accounting/currency/rates", data),
+    setRate: async (data: SetCurrencyRatePayload): Promise<CurrencyRate> => {
+        const response = await apiClient.post(
+            "/v1/accounting/currency/rates",
+            data,
+        );
+        return unwrapData<CurrencyRate>(response);
+    },
 
-    // Convert amount between currencies
-    convert: (amount: number, fromCurrency: string, toCurrency?: string) =>
-        apiClient.post("/v1/accounting/currency/convert", {
+    convert: async (
+        amount: number,
+        fromCurrency: string,
+        toCurrency?: string,
+    ): Promise<CurrencyConversion> => {
+        const payload: SchemaOf<"ConvertCurrencyRequest"> = {
             amount,
             from_currency: fromCurrency,
             to_currency: toCurrency || "IDR",
-        }),
+        };
+        const response = await apiClient.post(
+            "/v1/accounting/currency/convert",
+            payload,
+        );
+        return unwrapData<CurrencyConversion>(response);
+    },
 
-    // Sync live rates
-    syncRates: () => apiClient.post("/v1/accounting/currency/rates/sync"),
+    syncRates: async () => {
+        const response = await apiClient.post(
+            "/v1/accounting/currency/rates/sync",
+        );
+        return unwrapData<unknown>(response);
+    },
 
-    // Get historical rates
-    getHistoricalRates: (
+    getHistoricalRates: async (
         fromCurrency: string,
         toCurrency?: string,
         date?: string,
-    ) =>
-        apiClient.get("/v1/accounting/currency/rates/historical", {
+    ): Promise<CurrencyRate[]> => {
+        const params: OperationQuery<"currency.getHistoricalRates"> = {
             from_currency: fromCurrency,
             to_currency: toCurrency || "IDR",
             date,
-        }),
+        };
+        const response = await apiClient.get(
+            "/v1/accounting/currency/rates/historical",
+            params,
+        );
+        return unwrapData<CurrencyRate[]>(response);
+    },
 
-    // Bulk upsert rates
-    bulkUpsertRates: (
-        rates: Array<{
-            from_currency: string;
-            to_currency?: string;
-            rate: number;
-        }>,
-    ) => apiClient.post("/v1/accounting/currency/rates/bulk-upsert", { rates }),
+    bulkUpsertRates: async (
+        rates: BulkUpsertCurrencyRatesPayload["rates"],
+    ) => {
+        const payload: BulkUpsertCurrencyRatesPayload = { rates };
+        const response = await apiClient.post(
+            "/v1/accounting/currency/rates/bulk-upsert",
+            payload,
+        );
+        return unwrapData<unknown>(response);
+    },
 
-    // Get supported currencies
-    getSupportedCurrencies: () =>
-        apiClient.get("/v1/accounting/currency/supported"),
+    getSupportedCurrencies: async () => {
+        const response = await apiClient.get(
+            "/v1/accounting/currency/supported",
+        );
+        return unwrapData<unknown>(response);
+    },
 
-    // Validate currency code
-    validateCurrency: (currencyCode: string) =>
-        apiClient.get("/v1/accounting/currency/validate", {
+    validateCurrency: async (currencyCode: string) => {
+        const params: OperationQuery<"currency.validateCurrency"> = {
             currency_code: currencyCode,
-        }),
+        };
+        const response = await apiClient.get(
+            "/v1/accounting/currency/validate",
+            params,
+        );
+        return unwrapData<{ currency_code: string; is_valid: boolean }>(
+            response,
+        );
+    },
 
-    // Get currency info
-    getCurrencyInfo: (currencyCode: string) =>
-        apiClient.get("/v1/accounting/currency/info", {
+    getCurrencyInfo: async (currencyCode: string) => {
+        const params: OperationQuery<"currency.getCurrencyInfo"> = {
             currency_code: currencyCode,
-        }),
+        };
+        const response = await apiClient.get(
+            "/v1/accounting/currency/info",
+            params,
+        );
+        return unwrapData<unknown>(response);
+    },
 
-    // Deactivate old rates
-    deactivateOldRates: (daysToKeep?: number) =>
-        apiClient.post("/v1/accounting/currency/rates/deactivate-old", {
+    deactivateOldRates: async (daysToKeep?: number) => {
+        const payload: SchemaOf<"DeactivateOldCurrencyRatesRequest"> = {
             days_to_keep: daysToKeep || 30,
-        }),
+        };
+        const response = await apiClient.post(
+            "/v1/accounting/currency/rates/deactivate-old",
+            payload,
+        );
+        return unwrapData<{ deactivated_count: number }>(response);
+    },
 };
 
 // Reports API
 export const reportsApi = {
-    // Get accounting overview
-    getOverview: (params?: {
-        start_date?: string;
-        end_date?: string;
-        period?: "today" | "week" | "month" | "year" | "all";
-    }) => apiClient.get("/v1/accounting/reports/overview", params),
+    getOverview: (params?: AccountingOverviewParams) =>
+        fetchAccountingOverview(params),
 
-    // Get expenses by category
-    getExpensesByCategory: (params?: {
-        start_date?: string;
-        end_date?: string;
-        category_id?: string;
-    }) => apiClient.get("/v1/accounting/reports/expenses-by-category", params),
+    getExpensesByCategory: async (
+        params?: OperationQuery<"accountingReport.expensesByCategory">,
+    ) => {
+        const response = await apiClient.get(
+            "/v1/accounting/reports/expenses-by-category",
+            params,
+        );
+        return unwrapData<unknown>(response);
+    },
 
-    // Get expenses by period
-    getExpensesByPeriod: (params: {
-        start_date: string;
-        end_date: string;
-        group_by?: "day" | "week" | "month" | "year";
-        category_id?: string;
-    }) => apiClient.get("/v1/accounting/reports/expenses-by-period", params),
+    getExpensesByPeriod: async (
+        params: OperationQuery<"accountingReport.expensesByPeriod">,
+    ) => {
+        const response = await apiClient.get(
+            "/v1/accounting/reports/expenses-by-period",
+            params,
+        );
+        return unwrapData<unknown>(response);
+    },
 
-    // Get budget tracking
-    getBudgetTracking: (params?: { is_active?: boolean; period?: string }) =>
-        apiClient.get("/v1/accounting/reports/budget-tracking", params),
+    getBudgetTracking: async (
+        params?: OperationQuery<"accountingReport.budgetTracking">,
+    ) => {
+        const response = await apiClient.get(
+            "/v1/accounting/reports/budget-tracking",
+            params,
+        );
+        return unwrapData<unknown>(response);
+    },
 
-    // Get payment methods analysis
-    getPaymentMethodsAnalysis: (params?: {
-        start_date?: string;
-        end_date?: string;
-    }) => apiClient.get("/v1/accounting/reports/payment-methods", params),
+    getPaymentMethodsAnalysis: async (
+        params?: OperationQuery<"accountingReport.paymentMethodsAnalysis">,
+    ) => {
+        const response = await apiClient.get(
+            "/v1/accounting/reports/payment-methods",
+            params,
+        );
+        return unwrapData<unknown>(response);
+    },
 
-    // Get monthly comparison
-    getMonthlyComparison: (months?: number) =>
-        apiClient.get("/v1/accounting/reports/monthly-comparison", {
+    getMonthlyComparison: async (
+        months?: number,
+    ): Promise<MonthlyComparison[]> => {
+        const params: OperationQuery<"accountingReport.monthlyComparison"> = {
             months: months || 6,
-        }),
+        };
+        const response = await apiClient.get(
+            "/v1/accounting/reports/monthly-comparison",
+            params,
+        );
+        return unwrapData<MonthlyComparison[]>(response);
+    },
 
-    // Get year-to-date summary
-    getYearToDateSummary: () =>
-        apiClient.get("/v1/accounting/reports/year-to-date"),
+    getYearToDateSummary: async (): Promise<YearToDateSummary> => {
+        const response = await apiClient.get(
+            "/v1/accounting/reports/year-to-date",
+        );
+        return unwrapData<YearToDateSummary>(response);
+    },
 
-    // Export report (202 Accepted async queue job)
-    exportReport: (params: {
-        report_type: string;
-        format: string;
-        start_date?: string;
-        end_date?: string;
-    }) => apiClient.post("/v1/accounting/reports/export", params),
+    exportReport: async (
+        params: ExportReportPayload,
+    ): Promise<ExportJobStatusPayload> => {
+        const response = await apiClient.post(
+            "/v1/accounting/reports/export",
+            params,
+        );
+        return unwrapData<ExportJobStatusPayload>(response);
+    },
 
-    // Poll async report export job status & temporary signed download URL
-    getExportStatus: (exportId: string, signal?: AbortSignal) =>
-        apiClient.get(
+    getExportStatus: async (
+        exportId: string,
+        signal?: AbortSignal,
+    ): Promise<ExportJobStatusPayload> => {
+        const response = await apiClient.get(
             `/v1/accounting/reports/exports/${exportId}`,
             undefined,
             signal,
-        ),
+        );
+        return unwrapData<ExportJobStatusPayload>(response);
+    },
 };
 
 // Combined exports

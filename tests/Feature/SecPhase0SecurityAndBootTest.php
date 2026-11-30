@@ -34,7 +34,7 @@ class SecPhase0SecurityAndBootTest extends TestCase
     public function test_regular_user_cannot_sync_global_rates_and_custom_rates_are_isolated_per_user(): void
     {
         $service = app(CurrencyRateService::class);
-        $timestamp = now()->startOfDay()->addHours(10);
+        $timestamp = now()->subMinutes(5);
 
         // System/CLI global rate (user_id = null)
         $globalRate = $service->setRate('USD', 'IDR', 15500.0, [

@@ -18,10 +18,9 @@ import {
 import { expensesApi } from "../api/accounting.api";
 import { devError } from "@shared/lib/logger";
 import { useExpenseCategories } from "../hooks/useExpenseCategories";
-import { useBooks } from "@features/library";
+import { useBooks } from "@shared/hooks/useBooks";
 import type {
     Expense,
-    ExpenseCategory,
     ExpenseFormData,
     PaymentMethod,
     RecurringPeriod,
@@ -52,8 +51,7 @@ export default function ExpenseModal({
     const updateExpense = useUpdateExpense();
     const deleteExpense = useDeleteExpense();
     const uploadReceipt = useUploadReceipt();
-    const { data: categoriesResponse } = useExpenseCategories();
-    const categories: ExpenseCategory[] = categoriesResponse?.data || [];
+    const { data: categories = [] } = useExpenseCategories();
     const { data: booksResponse } = useBooks(
         { per_page: 100 },
         { enabled: isOpen },
@@ -139,9 +137,9 @@ export default function ExpenseModal({
                     .getReceipt(expense.id)
                     .then((res) => {
                         const url =
-                            res?.data?.temporary_url ||
-                            res?.data?.url ||
-                            res?.data?.data ||
+                            res?.temporary_url ||
+                            res?.url ||
+                            res?.data ||
                             null;
                         if (url) {
                             setReceiptPreview(url);
@@ -162,13 +160,13 @@ export default function ExpenseModal({
             let savedExpenseId = expense?.id;
             if (mode === "create") {
                 const created = await createExpense.mutateAsync(formData);
-                savedExpenseId = created?.data?.id || created?.id;
+                savedExpenseId = created?.id;
             } else {
                 const updated = await updateExpense.mutateAsync({
                     id: expense!.id,
                     data: formData,
                 });
-                savedExpenseId = updated?.data?.id || expense!.id;
+                savedExpenseId = updated?.id || expense!.id;
             }
 
             if (receiptFile && savedExpenseId) {

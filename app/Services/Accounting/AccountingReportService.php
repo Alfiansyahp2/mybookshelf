@@ -4,8 +4,10 @@ namespace App\Services\Accounting;
 
 use App\Http\Resources\Api\V1\Accounting\BudgetResource;
 use App\Http\Resources\Api\V1\Accounting\ExpenseResource;
+use App\Jobs\ExportAccountingReportJob;
 use App\Models\Budget;
 use App\Models\Expense;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Str;
 
 class AccountingReportService
@@ -236,6 +238,46 @@ class AccountingReportService
         }
 
         return array_reverse($monthlyData);
+    }
+
+    /**
+     * Queue asynchronous accounting report export and seed initial job status in cache.
+     *
+     * @param  array<string, mixed>  $filters
+     * @return array<string, mixed>
+     */
+    public function queueExport(string $userId, array $filters): array
+    {
+        $exportId = Str::uuid()->toString();
+        $cacheKey = ExportAccountingReportJob::cacheKey($userId, $exportId);
+
+        Cache::put($cacheKey, [
+            'export_id' => $exportId,
+            'status' => 'queued',
+            'report_type' => $filters['report_type'],
+            'format' => $filters['format'],
+        ], now()->addHours(2));
+
+        ExportAccountingReportJob::dispatch($userId, $exportId, $filters);
+
+        $statusPayload = Cache::get($cacheKey);
+
+        return array_merge([
+            'export_id' => $exportId,
+            'status_url' => "/api/v1/accounting/reports/exports/{$exportId}",
+        ], is_array($statusPayload) ? $statusPayload : ['status' => 'queued']);
+    }
+
+    /**
+     * Retrieve cached export status payload for the owning user.
+     *
+     * @return array<string, mixed>|null
+     */
+    public function getExportStatus(string $userId, string $exportId): ?array
+    {
+        $payload = Cache::get(ExportAccountingReportJob::cacheKey($userId, $exportId));
+
+        return is_array($payload) ? $payload : null;
     }
 
     /**

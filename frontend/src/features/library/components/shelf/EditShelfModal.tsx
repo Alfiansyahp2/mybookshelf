@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Layers, Package, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { useUpdateShelf } from "../../hooks/useShelves";
+import { useUpdateShelf } from "@shared/hooks/useShelves";
 import type { Shelf } from "@shared/types";
 
 interface EditShelfModalProps {

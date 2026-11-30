@@ -9,12 +9,12 @@ import {
     useStartReading,
     useFinishReading,
     useUpdateBook,
-} from "../../hooks/useBooks";
+} from "@shared/hooks/useBooks";
 import type { Book } from "@shared/types";
-import BookDetailLeftPage from "../book-details/BookDetailLeftPage";
+import BookDetailLeftPage from "@shared/components/book-details/BookDetailLeftPage";
 import BookDetailRightPage, {
     type SessionTabProps,
-} from "../book-details/BookDetailRightPage";
+} from "@shared/components/book-details/BookDetailRightPage";
 import { useTranslation } from "react-i18next";
 
 interface BookDetailModalProps {

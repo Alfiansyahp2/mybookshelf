@@ -1,6 +1,13 @@
 import { apiClient } from "@shared/api/apiClient";
 import type { BooksFilterKey } from "@shared/api/queryKeys";
-import type { ApiResponse, Book, BookStatus, TimelineEvent } from "@shared/types";
+import type {
+    ApiResponse,
+    Book,
+    BookStatus,
+    OperationQuery,
+    SchemaOf,
+    TimelineEvent,
+} from "@shared/types";
 
 export interface BooksListResponse {
     data: {
@@ -116,43 +123,44 @@ export const booksApi = {
         filters?: BooksFilterKey,
         signal?: AbortSignal,
     ): Promise<BooksListResponse> {
+        const typedQuery: OperationQuery<"books.index"> | undefined = filters
+            ? {
+                  status: filters.status,
+                  statuses: filters.statuses?.join(","),
+                  exclude_statuses: filters.exclude_statuses?.join(","),
+                  shelf_id: filters.shelf_id,
+                  favorite:
+                      filters.favorite !== undefined
+                          ? String(filters.favorite)
+                          : undefined,
+                  is_returned:
+                      filters.is_returned !== undefined
+                          ? String(filters.is_returned)
+                          : undefined,
+                  overdue:
+                      filters.overdue !== undefined
+                          ? String(filters.overdue)
+                          : undefined,
+                  borrowed_by: filters.borrowed_by,
+                  has_notes:
+                      filters.has_notes !== undefined
+                          ? String(filters.has_notes)
+                          : undefined,
+                  genre: filters.genre,
+                  year: filters.year,
+                  search: filters.search,
+                  per_page: filters.per_page,
+                  page: filters.page,
+              }
+            : undefined;
+
         const params = new URLSearchParams();
-        if (filters?.status) params.append("status", filters.status);
-        if (filters?.statuses && filters.statuses.length > 0) {
-            params.append("statuses", filters.statuses.join(","));
-        }
-        if (filters?.exclude_statuses && filters.exclude_statuses.length > 0) {
-            params.append(
-                "exclude_statuses",
-                filters.exclude_statuses.join(","),
-            );
-        }
-        if (filters?.shelf_id) params.append("shelf_id", filters.shelf_id);
-        if (filters?.favorite !== undefined) {
-            params.append("favorite", String(filters.favorite));
-        }
-        if (filters?.is_returned !== undefined) {
-            params.append("is_returned", String(filters.is_returned));
-        }
-        if (filters?.overdue !== undefined) {
-            params.append("overdue", String(filters.overdue));
-        }
-        if (filters?.borrowed_by) {
-            params.append("borrowed_by", filters.borrowed_by);
-        }
-        if (filters?.has_notes !== undefined) {
-            params.append("has_notes", String(filters.has_notes));
-        }
-        if (filters?.genre) params.append("genre", filters.genre);
-        if (filters?.year !== undefined) {
-            params.append("year", String(filters.year));
-        }
-        if (filters?.search) params.append("search", filters.search);
-        if (filters?.per_page !== undefined) {
-            params.append("per_page", String(filters.per_page));
-        }
-        if (filters?.page !== undefined) {
-            params.append("page", String(filters.page));
+        if (typedQuery) {
+            Object.entries(typedQuery).forEach(([key, value]) => {
+                if (value !== undefined && value !== null && value !== "") {
+                    params.append(key, String(value));
+                }
+            });
         }
 
         const queryString = params.toString();
@@ -201,9 +209,9 @@ export const booksApi = {
     },
 
     async createBook(bookData: Partial<Book>): Promise<ApiResponse<Book>> {
-        const apiData: Record<string, unknown> = {
-            title: bookData.title,
-            author: bookData.author,
+        const apiData: SchemaOf<"StoreBookRequest"> = {
+            title: bookData.title || "",
+            author: bookData.author || "",
             shelf_id: bookData.shelfId,
             isbn: bookData.isbn,
             genre: bookData.genre,
@@ -219,7 +227,6 @@ export const booksApi = {
             spine_color_dark: bookData.spineColors?.[2],
             status: bookData.status || "unread",
             favorite: false,
-            cover_image: bookData.coverImage,
             position: bookData.position || 0,
             purchase_date: bookData.purchaseDate || null,
             purchase_price: bookData.purchasePrice ?? null,
@@ -229,9 +236,6 @@ export const booksApi = {
             started_date: bookData.startedDate || null,
             finished_date: bookData.finishedDate || null,
             personal_notes: bookData.personalNotes || null,
-            borrowed_by: bookData.borrowedBy || null,
-            borrowed_date: bookData.borrowedDate || null,
-            due_date: bookData.dueDate || null,
         };
 
         const response = await apiClient.post("/v1/books", apiData);
@@ -246,7 +250,7 @@ export const booksApi = {
         id: string,
         updates: Partial<Book>,
     ): Promise<ApiResponse<Book>> {
-        const apiData: Record<string, unknown> = {};
+        const apiData: SchemaOf<"UpdateBookRequest"> = {};
         if (updates.title) apiData.title = updates.title;
         if (updates.author) apiData.author = updates.author;
         if (updates.isbn) apiData.isbn = updates.isbn;
@@ -268,12 +272,6 @@ export const booksApi = {
             apiData.personal_notes = updates.personalNotes;
         if (updates.personalRating !== undefined)
             apiData.personal_rating = updates.personalRating;
-        if (updates.borrowedBy !== undefined)
-            apiData.borrowed_by = updates.borrowedBy || null;
-        if (updates.borrowedDate !== undefined)
-            apiData.borrowed_date = updates.borrowedDate || null;
-        if (updates.dueDate !== undefined)
-            apiData.due_date = updates.dueDate || null;
         if (updates.shelfId !== undefined) apiData.shelf_id = updates.shelfId;
         if (updates.readDates) apiData.read_dates = updates.readDates;
         if (updates.startedDate !== undefined)
@@ -369,9 +367,13 @@ export const booksApi = {
         id: string,
         currentPage: number,
     ): Promise<ApiResponse<Book>> {
-        const response = await apiClient.patch(`/v1/books/${id}/progress`, {
+        const payload: SchemaOf<"UpdateBookProgressRequest"> = {
             current_page: currentPage,
-        });
+        };
+        const response = await apiClient.patch(
+            `/v1/books/${id}/progress`,
+            payload,
+        );
         return {
             success: true,
             message: "Progress updated successfully",
@@ -389,9 +391,8 @@ export const booksApi = {
     },
 
     async updateNotes(id: string, notes: string): Promise<ApiResponse<Book>> {
-        const response = await apiClient.patch(`/v1/books/${id}/notes`, {
-            notes,
-        });
+        const payload: SchemaOf<"UpdateBookNotesRequest"> = { notes };
+        const response = await apiClient.patch(`/v1/books/${id}/notes`, payload);
         return {
             success: true,
             message: "Notes updated successfully",
@@ -400,9 +401,11 @@ export const booksApi = {
     },
 
     async updateRating(id: string, rating: number): Promise<ApiResponse<Book>> {
-        const response = await apiClient.patch(`/v1/books/${id}/rating`, {
-            rating,
-        });
+        const payload: SchemaOf<"UpdateBookRatingRequest"> = { rating };
+        const response = await apiClient.patch(
+            `/v1/books/${id}/rating`,
+            payload,
+        );
         return {
             success: true,
             message: "Rating updated successfully",
@@ -415,10 +418,11 @@ export const booksApi = {
         shelfId: string,
         position?: number,
     ): Promise<ApiResponse<Book>> {
-        const response = await apiClient.patch(`/v1/books/${id}/shelf`, {
+        const payload: SchemaOf<"MoveBookToShelfRequest"> = {
             shelf_id: shelfId,
             position,
-        });
+        };
+        const response = await apiClient.patch(`/v1/books/${id}/shelf`, payload);
         return {
             success: true,
             message: "Book moved successfully",
@@ -431,10 +435,11 @@ export const booksApi = {
         borrowedBy: string,
         dueDate: string,
     ): Promise<ApiResponse<Book>> {
-        const response = await apiClient.post(`/v1/books/${id}/borrow`, {
+        const payload: SchemaOf<"BorrowBookRequest"> = {
             borrowed_by: borrowedBy,
             due_date: dueDate,
-        });
+        };
+        const response = await apiClient.post(`/v1/books/${id}/borrow`, payload);
         return {
             success: true,
             message: "Book borrowed successfully",

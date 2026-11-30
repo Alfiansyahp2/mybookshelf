@@ -25,6 +25,9 @@ function invalidateExpenseRelatedQueries(
         });
     }
     queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.categories(),
+    });
+    queryClient.invalidateQueries({
         queryKey: queryKeys.accounting.budgets(),
     });
     queryClient.invalidateQueries({

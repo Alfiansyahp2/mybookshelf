@@ -28,8 +28,7 @@ export default function CategoryManager({
     onClose,
 }: CategoryManagerProps) {
     const { t } = useTranslation();
-    const { data: categoriesResponse, isLoading } = useExpenseCategories();
-    const categories = categoriesResponse?.data || [];
+    const { data: categories = [], isLoading } = useExpenseCategories();
     const createCategory = useCreateExpenseCategory();
     const updateCategory = useUpdateExpenseCategory();
     const deleteCategory = useDeleteExpenseCategory();

@@ -7,8 +7,8 @@ import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import BookmarkHeart from "@shared/components/icons/BookmarkHeart";
 import type { Book } from "@shared/types";
-import { useBooks, useStartReading } from "../hooks/useBooks";
-import { useBookstore } from "../store/useBookstore";
+import { useBooks, useStartReading } from "@shared/hooks/useBooks";
+import { useBookstore } from "@shared/store/useBookstore";
 import AddWishlistBookModal from "../components/modals/AddWishlistBookModal";
 import WishlistCard from "../components/wishlist/WishlistCard";
 

@@ -1,4 +1,7 @@
 import { apiClient } from "@shared/api/apiClient";
+import type { StatisticsDailyActivity } from "@shared/types/dashboard";
+
+export type { StatisticsDailyActivity };
 
 export interface StatisticsOverview {
     total_books: number;
@@ -7,14 +10,6 @@ export interface StatisticsOverview {
     favorite_books: number;
     pages_read: number;
     total_pages: number;
-}
-
-export interface StatisticsDailyActivity {
-    date: string;
-    duration: number;
-    pages: number;
-    books_finished: number;
-    books_read: string[];
 }
 
 export interface StatisticsTopReadBook {

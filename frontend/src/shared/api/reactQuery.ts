@@ -14,8 +14,8 @@ export const queryClient = new QueryClient({
             refetchOnWindowFocus: false,
         },
         mutations: {
-            // Retry mutations once
-            retry: 1,
+            // Do not auto-retry non-idempotent mutations (POST/PATCH/PUT/DELETE)
+            retry: 0,
         },
     },
 });

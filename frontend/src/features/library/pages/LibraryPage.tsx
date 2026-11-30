@@ -5,13 +5,13 @@ import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import ReadingCalendarModal from "@shared/components/modals/ReadingCalendarModal";
 import type { Book, BookStatus } from "@shared/types";
-import { useDashboardSummary } from "@features/analytics";
-import { useBooks } from "../hooks/useBooks";
-import { useShelves, useUpdateShelfLayout } from "../hooks/useShelves";
-import { useBookstore } from "../store/useBookstore";
-import Bookshelf from "../components/shelf/Bookshelf";
-import MobileCoverGrid from "../components/shelf/MobileCoverGrid";
-import AddBookModal from "../components/modals/AddBookModal";
+import { useDashboardSummary } from "@shared/hooks/useDashboardSummary";
+import { useBooks } from "@shared/hooks/useBooks";
+import { useShelves, useUpdateShelfLayout } from "@shared/hooks/useShelves";
+import { useBookstore } from "@shared/store/useBookstore";
+import Bookshelf from "@shared/components/shelf/Bookshelf";
+import MobileCoverGrid from "@shared/components/shelf/MobileCoverGrid";
+import AddBookModal from "@shared/components/modals/AddBookModal";
 import LibraryToolbar from "../components/shelf/LibraryToolbar";
 
 export default function LibraryPage() {

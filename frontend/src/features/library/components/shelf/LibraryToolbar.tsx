@@ -3,7 +3,7 @@ import { BookOpen, Filter, Layers, LayoutGrid, Save, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import BigDigitalClock from "@shared/components/ui/BigDigitalClock";
 import FlipCalendar from "@shared/components/ui/FlipCalendar";
-import LightingControl from "./LightingControl";
+import LightingControl from "@shared/components/shelf/LightingControl";
 
 const LIBRARY_FILTER_TABS = [
     { key: "all", labelKey: "library.filters.all" },
