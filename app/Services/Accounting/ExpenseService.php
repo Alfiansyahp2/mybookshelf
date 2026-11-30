@@ -10,6 +10,7 @@ use App\Models\Budget;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use Exception;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -268,7 +269,7 @@ class ExpenseService
         $expense = $this->getExpense($expenseId, $userId);
 
         if (! $expense->hasReceipt()) {
-            throw new Exception('No receipt found for this expense');
+            throw (new ModelNotFoundException('No receipt found for this expense'))->setModel(Expense::class, [$expenseId]);
         }
 
         if ($expense->receipt_path) {

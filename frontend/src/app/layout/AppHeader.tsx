@@ -6,8 +6,7 @@ import { BookOpen, Layers, Award, Settings, LogOut, Moon, Sun, Globe } from "luc
 import SearchBar from "./SearchBar";
 import NotificationCenter from "./NotificationCenter";
 import { headerActionPillClass } from "./headerStyles";
-import { useLogout } from "@features/auth";
-import { useAuthUser } from "@shared/hooks/useAuthSession";
+import { useAuthUser, useLogout } from "@shared/hooks/useAuthSession";
 
 interface NavItem {
     path: string;

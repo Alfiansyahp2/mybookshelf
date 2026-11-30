@@ -1,6 +1,15 @@
 import { apiClient } from "@shared/api/apiClient";
-import type { Shelf, ShelfOccupancy } from "@shared/types";
+import type {
+    SchemaOf,
+    Shelf,
+    ShelfDecoration,
+    ShelfOccupancy,
+} from "@shared/types";
 import { transformBook, type RawBook } from "./books.api";
+
+type UpdateShelfPayload = Omit<SchemaOf<"UpdateShelfRequest">, "decorations"> & {
+    decorations?: ShelfDecoration[] | null;
+};
 
 interface RawShelf extends Omit<Shelf, "books"> {
     books?: RawBook[];
@@ -27,19 +36,33 @@ export const shelvesApi = {
     },
 
     async createShelf(shelfData: Partial<Shelf>): Promise<Shelf> {
-        const response = await apiClient.post("/v1/shelves", shelfData);
+        const payload: SchemaOf<"StoreShelfRequest"> = {
+            name: shelfData.name || "",
+            capacity: shelfData.capacity ?? 10,
+            order: shelfData.order,
+            span: shelfData.span,
+        };
+        const response = await apiClient.post("/v1/shelves", payload);
         return response.data?.data || response.data;
     },
 
     async updateShelf(id: string, updates: Partial<Shelf>): Promise<Shelf> {
-        const response = await apiClient.patch(`/v1/shelves/${id}`, updates);
+        const payload: UpdateShelfPayload = {
+            name: updates.name,
+            capacity: updates.capacity,
+            order: updates.order,
+            span: updates.span,
+            decorations: updates.decorations,
+        };
+        const response = await apiClient.patch(`/v1/shelves/${id}`, payload);
         return response.data?.data || response.data;
     },
 
     async updateLayout(
-        shelves: { id: string; order: number; span: number }[],
+        shelves: SchemaOf<"UpdateShelfLayoutRequest">["shelves"],
     ): Promise<void> {
-        await apiClient.put("/v1/shelves/layout", { shelves });
+        const payload: SchemaOf<"UpdateShelfLayoutRequest"> = { shelves };
+        await apiClient.put("/v1/shelves/layout", payload);
     },
 
     async deleteShelf(id: string): Promise<void> {

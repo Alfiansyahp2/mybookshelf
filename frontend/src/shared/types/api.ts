@@ -1,3 +1,32 @@
+import type { components, operations, paths } from "@shared/api/schema";
+
+export type ApiSchemas = components["schemas"];
+export type ApiOperations = operations;
+export type ApiPaths = paths;
+
+/**
+ * Resolve a named request/response schema from generated OpenAPI definitions.
+ */
+export type SchemaOf<TName extends keyof ApiSchemas> = ApiSchemas[TName];
+
+/**
+ * Extract typed query parameters for an OpenAPI operation.
+ */
+export type OperationQuery<TOp extends keyof ApiOperations> =
+    ApiOperations[TOp] extends { parameters: { query?: infer Q } }
+        ? NonNullable<Q>
+        : never;
+
+/**
+ * Extract typed JSON request body for an OpenAPI operation.
+ */
+export type OperationRequestBody<TOp extends keyof ApiOperations> =
+    ApiOperations[TOp] extends {
+        requestBody: { content: { "application/json": infer B } };
+    }
+        ? B
+        : never;
+
 export interface AuthUser {
     id: string;
     name: string;

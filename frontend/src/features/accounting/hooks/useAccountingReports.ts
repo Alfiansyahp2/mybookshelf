@@ -1,24 +1,12 @@
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { queryKeys } from "@shared/api/queryKeys";
 import { useAuthUser } from "@shared/hooks/useAuthSession";
+import { useAccountingOverview } from "@shared/hooks/useAccountingOverview";
+import type { ExportReportPayload } from "@shared/types/accounting";
+import type { OperationQuery } from "@shared/types/api";
 import { reportsApi } from "../api/accounting.api";
 
-// Get accounting overview
-export function useAccountingOverview(params?: {
-    start_date?: string;
-    end_date?: string;
-    period?: "today" | "week" | "month" | "year" | "all";
-}) {
-    const { data: authData } = useAuthUser();
-    const isAuthenticated = !!authData?.user;
-
-    return useQuery({
-        queryKey: queryKeys.accounting.overview(params),
-        queryFn: () => reportsApi.getOverview(params),
-        enabled: isAuthenticated,
-        staleTime: 1000 * 60, // 1 minute
-    });
-}
+export { useAccountingOverview };
 
 // Get expenses by category
 export function useExpensesByCategoryReport(params?: {
@@ -56,10 +44,9 @@ export function useExpensesByPeriodReport(params: {
 }
 
 // Get budget tracking
-export function useBudgetTrackingReport(params?: {
-    is_active?: boolean;
-    period?: string;
-}) {
+export function useBudgetTrackingReport(
+    params?: OperationQuery<"accountingReport.budgetTracking">,
+) {
     const { data: authData } = useAuthUser();
     const isAuthenticated = !!authData?.user;
 
@@ -116,12 +103,8 @@ export function useYearToDateSummary() {
 // Export report
 export function useExportReport() {
     return useMutation({
-        mutationFn: (params: {
-            report_type: string;
-            format: string;
-            start_date?: string;
-            end_date?: string;
-        }) => reportsApi.exportReport(params),
+        mutationFn: (params: ExportReportPayload) =>
+            reportsApi.exportReport(params),
     });
 }
 
@@ -135,7 +118,7 @@ export function useExportStatus(exportId: string | null) {
         queryFn: ({ signal }) => reportsApi.getExportStatus(exportId!, signal),
         enabled: isAuthenticated && !!exportId,
         refetchInterval: (query) => {
-            const status = query.state.data?.data?.status;
+            const status = query.state.data?.status;
             return status === "queued" ? 1500 : false;
         },
     });

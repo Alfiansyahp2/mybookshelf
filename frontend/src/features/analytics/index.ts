@@ -1,8 +1,8 @@
 export { useAchievements, useUnlockAchievement } from "./hooks/useAchievements";
 export { useStatistics } from "./hooks/useStatistics";
-export { useDashboardSummary } from "./hooks/useDashboardSummary";
+export { useDashboardSummary } from "@shared/hooks/useDashboardSummary";
 export type {
     DashboardSummary,
     DashboardOverviewSummary,
     YearlyStatSummary,
-} from "./api/analytics.api";
+} from "@shared/types/dashboard";

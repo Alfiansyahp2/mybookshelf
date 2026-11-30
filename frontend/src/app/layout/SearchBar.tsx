@@ -3,7 +3,8 @@ import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Search } from "lucide-react";
-import { useBooks, useBookstore } from "@features/library";
+import { useBooks } from "@shared/hooks/useBooks";
+import { useBookstore } from "@shared/store/useBookstore";
 import { headerActionPillClass } from "./headerStyles";
 
 export default function SearchBar({ isScrolled = false }: { isScrolled?: boolean }) {

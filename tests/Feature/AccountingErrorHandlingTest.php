@@ -2,11 +2,18 @@
 
 namespace Tests\Feature;
 
+use App\Jobs\ExportAccountingReportJob;
 use App\Models\Book;
+use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\ReadingSession;
 use App\Models\User;
+use App\Services\Accounting\AccountingReportService;
+use App\Services\Accounting\BudgetService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Config;
+use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
@@ -102,6 +109,94 @@ class AccountingErrorHandlingTest extends TestCase
         $this->patchJson("/api/v1/books/{$book->id}/reading-sessions/{$session->id}/pause", [
             'is_paused' => true,
         ])->assertStatus(400)
+            ->assertJsonPath('success', false);
+    }
+
+    public function test_unhandled_exceptions_in_cleaned_controllers_render_sanitized_500_without_try_catch(): void
+    {
+        Config::set('app.debug', false);
+
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->mock(BudgetService::class)
+            ->shouldReceive('getAllBudgets')
+            ->once()
+            ->andThrow(new \RuntimeException('Sensitive database connection string secret'));
+
+        $response = $this->getJson('/api/v1/accounting/budgets');
+        $response->assertStatus(500)
+            ->assertJsonPath('success', false)
+            ->assertJsonPath('message', 'An unexpected error occurred');
+
+        $encoded = json_encode($response->json());
+        $this->assertArrayNotHasKey('trace', $response->json());
+        $this->assertStringNotContainsString('Sensitive database connection string secret', $encoded ?: '');
+    }
+
+    public function test_expense_without_receipt_returns_404_via_exception_renderer(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $expense = Expense::create([
+            'id' => Str::uuid()->toString(),
+            'user_id' => $user->id,
+            'title' => 'Book Without Receipt',
+            'amount' => 150000,
+            'currency' => 'IDR',
+            'amount_base_currency' => 150000,
+            'exchange_rate' => 1.0,
+            'payment_method' => 'cash',
+            'expense_date' => now()->toDateString(),
+            'status' => 'completed',
+        ]);
+
+        $this->getJson("/api/v1/accounting/expenses/{$expense->id}/receipt")
+            ->assertStatus(404)
+            ->assertJsonPath('success', false);
+    }
+
+    public function test_accounting_report_service_orchestrates_export_queue_and_status_lookup(): void
+    {
+        Queue::fake();
+
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $response = $this->postJson('/api/v1/accounting/reports/export', [
+            'report_type' => 'overview',
+            'format' => 'csv',
+        ]);
+
+        $response->assertStatus(202)
+            ->assertJsonPath('data.status', 'queued')
+            ->assertJsonPath('data.report_type', 'overview')
+            ->assertJsonPath('data.format', 'csv');
+
+        $exportId = (string) $response->json('data.export_id');
+        $this->assertNotEmpty($exportId);
+
+        Queue::assertPushed(
+            ExportAccountingReportJob::class,
+            fn (ExportAccountingReportJob $job) => $job->userId === $user->id && $job->exportId === $exportId
+        );
+
+        /** @var AccountingReportService $service */
+        $service = app(AccountingReportService::class);
+        $cached = $service->getExportStatus($user->id, $exportId);
+        $this->assertIsArray($cached);
+        $this->assertSame('queued', $cached['status']);
+
+        $this->getJson("/api/v1/accounting/reports/exports/{$exportId}")
+            ->assertStatus(200)
+            ->assertJsonPath('data.export_id', $exportId)
+            ->assertJsonPath('data.status', 'queued');
+
+        Cache::forget(ExportAccountingReportJob::cacheKey($user->id, $exportId));
+
+        $this->getJson("/api/v1/accounting/reports/exports/{$exportId}")
+            ->assertStatus(404)
             ->assertJsonPath('success', false);
     }
 }

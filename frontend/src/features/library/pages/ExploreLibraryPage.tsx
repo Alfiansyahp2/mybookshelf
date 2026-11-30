@@ -6,10 +6,10 @@ import { useTranslation } from "react-i18next";
 import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import type { Book } from "@shared/types";
-import { useDashboardSummary } from "@features/analytics";
-import Shelf from "../components/shelf/Shelf";
-import { useBooks } from "../hooks/useBooks";
-import { useShelves } from "../hooks/useShelves";
+import { useDashboardSummary } from "@shared/hooks/useDashboardSummary";
+import Shelf from "@shared/components/shelf/Shelf";
+import { useBooks } from "@shared/hooks/useBooks";
+import { useShelves } from "@shared/hooks/useShelves";
 
 export default function ExploreLibraryPage() {
     const { t } = useTranslation();

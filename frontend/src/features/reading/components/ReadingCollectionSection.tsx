@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { BookOpen, Check, ChevronDown, Filter, LayoutGrid } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { Bookshelf, MobileCoverGrid } from "@features/library";
+import Bookshelf from "@shared/components/shelf/Bookshelf";
+import MobileCoverGrid from "@shared/components/shelf/MobileCoverGrid";
 import type { Book, Shelf } from "@shared/types";
 
 export type ReadingShelfFilter = "all" | "reading" | "unread";

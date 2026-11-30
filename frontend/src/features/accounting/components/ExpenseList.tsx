@@ -17,7 +17,6 @@ import {
 import { useExpenseCategories } from "../hooks/useExpenseCategories";
 import type {
     Expense,
-    ExpenseCategory,
     ExpenseFilters,
     ExpenseStatus,
 } from "../types/accounting";
@@ -62,14 +61,9 @@ export default function ExpenseList({
 
     const { data: expensesData, isLoading } = useExpenses(filters);
     const deleteExpense = useDeleteExpense();
-    const { data: categoriesResponse } = useExpenseCategories();
-    const categories: ExpenseCategory[] = categoriesResponse?.data || [];
+    const { data: categories = [] } = useExpenseCategories();
 
-    const expenses = Array.isArray(expensesData?.data?.data)
-        ? expensesData.data.data
-        : Array.isArray(expensesData?.data)
-          ? expensesData.data
-          : [];
+    const expenses = Array.isArray(expensesData?.data) ? expensesData.data : [];
 
     const handleFilterChange = <K extends keyof ExpenseFilters>(
         key: K,

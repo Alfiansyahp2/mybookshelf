@@ -6,9 +6,9 @@ import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import type { BooksFilterKey } from "@shared/api/queryKeys";
 import type { Book } from "@shared/types";
-import { useDashboardSummary } from "@features/analytics";
-import { useBooks, useUpdateNotes } from "../hooks/useBooks";
-import { useBookstore } from "../store/useBookstore";
+import { useDashboardSummary } from "@shared/hooks/useDashboardSummary";
+import { useBooks, useUpdateNotes } from "@shared/hooks/useBooks";
+import { useBookstore } from "@shared/store/useBookstore";
 import NotesFilterBar, {
     type NotesFilter,
 } from "../components/notes/NotesFilterBar";

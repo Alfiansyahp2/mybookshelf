@@ -7,15 +7,15 @@ import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import type { BooksFilterKey } from "@shared/api/queryKeys";
 import type { Book } from "@shared/types";
+import AddBookModal from "@shared/components/modals/AddBookModal";
 import {
-    AddBookModal,
     useBooks,
-    useBookstore,
     useFinishReading,
-    useShelves,
     useUpdateProgress,
-} from "@features/library";
-import { useDashboardSummary } from "@features/analytics";
+} from "@shared/hooks/useBooks";
+import { useShelves } from "@shared/hooks/useShelves";
+import { useBookstore } from "@shared/store/useBookstore";
+import { useDashboardSummary } from "@shared/hooks/useDashboardSummary";
 import YearlyTargetCards from "../components/YearlyTargetCards";
 import ActiveReadingCard from "../components/ActiveReadingCard";
 import ReadingKpiStrip from "../components/ReadingKpiStrip";

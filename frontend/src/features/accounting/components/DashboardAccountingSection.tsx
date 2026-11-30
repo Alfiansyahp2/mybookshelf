@@ -24,7 +24,7 @@ export default function DashboardAccountingSection() {
         );
     }
 
-    const summary = overview?.data?.summary;
+    const summary = overview?.summary;
 
     return (
         <div

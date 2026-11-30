@@ -29,28 +29,24 @@ class ExpenseController extends Controller
      */
     public function index(IndexExpenseRequest $request): JsonResponse
     {
-        try {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
-            $filters = [
-                'category_id' => $validated['category_id'] ?? null,
-                'payment_method' => $validated['payment_method'] ?? null,
-                'status' => $validated['status'] ?? null,
-                'book_id' => $validated['book_id'] ?? null,
-                'start_date' => $validated['start_date'] ?? null,
-                'end_date' => $validated['end_date'] ?? null,
-                'is_recurring' => $validated['is_recurring'] ?? null,
-                'sort_by' => $validated['sort_by'] ?? 'expense_date',
-                'sort_order' => $validated['sort_order'] ?? 'desc',
-                'per_page' => $validated['per_page'] ?? 15,
-            ];
+        $filters = [
+            'category_id' => $validated['category_id'] ?? null,
+            'payment_method' => $validated['payment_method'] ?? null,
+            'status' => $validated['status'] ?? null,
+            'book_id' => $validated['book_id'] ?? null,
+            'start_date' => $validated['start_date'] ?? null,
+            'end_date' => $validated['end_date'] ?? null,
+            'is_recurring' => $validated['is_recurring'] ?? null,
+            'sort_by' => $validated['sort_by'] ?? 'expense_date',
+            'sort_order' => $validated['sort_order'] ?? 'desc',
+            'per_page' => $validated['per_page'] ?? 15,
+        ];
 
-            $expenses = $this->expenseService->getAllExpenses($filters, Auth::id());
+        $expenses = $this->expenseService->getAllExpenses($filters, Auth::id());
 
-            return $this->paginatedSuccess($expenses, ExpenseResource::class, 'Expenses retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseController::index failed');
-        }
+        return $this->paginatedSuccess($expenses, ExpenseResource::class, 'Expenses retrieved successfully');
     }
 
     /**
@@ -66,8 +62,6 @@ class ExpenseController extends Controller
             return response()->success(new ExpenseResource($expense), 'Expense created successfully', 201);
         } catch (\InvalidArgumentException $e) {
             return response()->error($e->getMessage(), ['receipt_data' => [$e->getMessage()]], 422);
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseController::store failed');
         }
     }
 
@@ -97,8 +91,6 @@ class ExpenseController extends Controller
             return response()->success(new ExpenseResource($updated), 'Expense updated successfully');
         } catch (\InvalidArgumentException $e) {
             return response()->error($e->getMessage(), ['receipt_data' => [$e->getMessage()]], 422);
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseController::update failed');
         }
     }
 
@@ -109,13 +101,9 @@ class ExpenseController extends Controller
     {
         Gate::authorize('delete', $expense);
 
-        try {
-            $this->expenseService->deleteExpense($expense->id, Auth::id());
+        $this->expenseService->deleteExpense($expense->id, Auth::id());
 
-            return response()->success(null, 'Expense deleted successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseController::destroy failed');
-        }
+        return response()->success(null, 'Expense deleted successfully');
     }
 
     /**
@@ -136,8 +124,6 @@ class ExpenseController extends Controller
             return response()->success(new ExpenseResource($updated), 'Receipt uploaded successfully');
         } catch (\InvalidArgumentException $e) {
             return response()->error($e->getMessage(), ['receipt' => [$e->getMessage()]], 422);
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseController::uploadReceipt failed');
         }
     }
 
@@ -148,17 +134,9 @@ class ExpenseController extends Controller
     {
         Gate::authorize('view', $expense);
 
-        try {
-            $receipt = $this->expenseService->getReceipt($expense->id, Auth::id());
+        $receipt = $this->expenseService->getReceipt($expense->id, Auth::id());
 
-            return response()->success($receipt, 'Receipt retrieved successfully');
-        } catch (\Exception $e) {
-            if ($e->getMessage() === 'No receipt found for this expense') {
-                return $this->notFoundResponse('No receipt found for this expense');
-            }
-
-            return $this->serverErrorResponse($e, 'ExpenseController::getReceipt failed');
-        }
+        return response()->success($receipt, 'Receipt retrieved successfully');
     }
 
     /**
@@ -168,13 +146,9 @@ class ExpenseController extends Controller
     {
         Gate::authorize('update', $expense);
 
-        try {
-            $duplicated = $this->expenseService->duplicateExpense($expense->id, Auth::id());
+        $duplicated = $this->expenseService->duplicateExpense($expense->id, Auth::id());
 
-            return response()->success(new ExpenseResource($duplicated), 'Expense duplicated successfully', 201);
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseController::duplicate failed');
-        }
+        return response()->success(new ExpenseResource($duplicated), 'Expense duplicated successfully', 201);
     }
 
     /**
@@ -184,18 +158,14 @@ class ExpenseController extends Controller
     {
         Gate::authorize('view', $expense);
 
-        try {
-            $conversion = $this->currencyRateService->convertAmount(
-                (float) $expense->amount,
-                $expense->currency,
-                $request->validated('target_currency'),
-                Auth::id()
-            );
+        $conversion = $this->currencyRateService->convertAmount(
+            (float) $expense->amount,
+            $expense->currency,
+            $request->validated('target_currency'),
+            Auth::id()
+        );
 
-            return response()->success($conversion, 'Currency converted successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseController::convertCurrency failed');
-        }
+        return response()->success($conversion, 'Currency converted successfully');
     }
 
     /**
@@ -203,19 +173,15 @@ class ExpenseController extends Controller
      */
     public function getByCategory(DateRangeRequest $request): JsonResponse
     {
-        try {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
-            $expenses = $this->expenseService->getExpensesByCategory(
-                $request->user()->id,
-                $validated['start_date'] ?? null,
-                $validated['end_date'] ?? null
-            );
+        $expenses = $this->expenseService->getExpensesByCategory(
+            $request->user()->id,
+            $validated['start_date'] ?? null,
+            $validated['end_date'] ?? null
+        );
 
-            return response()->success($expenses, 'Expenses by category retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseController::getByCategory failed');
-        }
+        return response()->success($expenses, 'Expenses by category retrieved successfully');
     }
 
     /**
@@ -223,26 +189,22 @@ class ExpenseController extends Controller
      */
     public function getTotalExpenses(DateRangeRequest $request): JsonResponse
     {
-        try {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
-            $total = $this->expenseService->getTotalExpenses(
-                $request->user()->id,
-                $validated['start_date'] ?? null,
-                $validated['end_date'] ?? null
-            );
+        $total = $this->expenseService->getTotalExpenses(
+            $request->user()->id,
+            $validated['start_date'] ?? null,
+            $validated['end_date'] ?? null
+        );
 
-            return response()->success([
-                'total_expenses' => $total,
-                'formatted' => 'Rp '.number_format($total, 2, ',', '.'),
-                'period' => [
-                    'start_date' => $validated['start_date'] ?? null,
-                    'end_date' => $validated['end_date'] ?? null,
-                ],
-            ], 'Total expenses retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseController::getTotalExpenses failed');
-        }
+        return response()->success([
+            'total_expenses' => $total,
+            'formatted' => 'Rp '.number_format($total, 2, ',', '.'),
+            'period' => [
+                'start_date' => $validated['start_date'] ?? null,
+                'end_date' => $validated['end_date'] ?? null,
+            ],
+        ], 'Total expenses retrieved successfully');
     }
 
     /**
@@ -252,15 +214,11 @@ class ExpenseController extends Controller
     {
         Gate::authorize('update', $expense);
 
-        try {
-            $updated = $this->expenseService->updateExpense($expense->id, [
-                'status' => 'completed',
-            ], Auth::id());
+        $updated = $this->expenseService->updateExpense($expense->id, [
+            'status' => 'completed',
+        ], Auth::id());
 
-            return response()->success(new ExpenseResource($updated), 'Expense marked as paid successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseController::markAsPaid failed');
-        }
+        return response()->success(new ExpenseResource($updated), 'Expense marked as paid successfully');
     }
 
     /**
@@ -270,12 +228,8 @@ class ExpenseController extends Controller
     {
         Gate::authorize('update', $expense);
 
-        try {
-            $updated = $this->expenseService->sendReminder($expense, Auth::id());
+        $updated = $this->expenseService->sendReminder($expense, Auth::id());
 
-            return response()->success(new ExpenseResource($updated), 'Payment reminder sent successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseController::sendReminder failed');
-        }
+        return response()->success(new ExpenseResource($updated), 'Payment reminder sent successfully');
     }
 }

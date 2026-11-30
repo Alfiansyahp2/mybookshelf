@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useDashboardSummary } from "@features/analytics";
+import { useDashboardSummary } from "@shared/hooks/useDashboardSummary";
 
 export interface YearlyStat {
     year: number;

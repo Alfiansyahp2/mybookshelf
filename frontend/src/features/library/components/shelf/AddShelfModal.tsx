@@ -1,7 +1,7 @@
 import { useState } from "react";
 import type { AxiosError } from "axios";
 import Modal from "@shared/components/ui/Modal";
-import { useCreateShelf } from "../../hooks/useShelves";
+import { useCreateShelf } from "@shared/hooks/useShelves";
 import { useNotifications } from "@shared/store/useNotificationStore";
 import type { Shelf } from "@shared/types";
 import { Plus, X } from "lucide-react";

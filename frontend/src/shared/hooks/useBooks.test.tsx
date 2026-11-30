@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { server } from "../../../test/msw/server";
-import { createQueryWrapper } from "../../../test/testUtils";
+import { server } from "../../test/msw/server";
+import { createQueryWrapper } from "../../test/testUtils";
 import { useBooks } from "./useBooks";
 
 describe("useBooks", () => {

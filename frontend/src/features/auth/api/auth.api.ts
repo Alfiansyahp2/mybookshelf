@@ -1,6 +1,7 @@
 import axios from "axios";
 import { apiClient } from "@shared/api/apiClient";
-import type { AuthUser } from "@shared/types/api";
+import { authSessionApi } from "@shared/hooks/useAuthSession";
+import type { AuthUser, SchemaOf } from "@shared/types/api";
 
 // Get the base API URL without the /api prefix
 const API_BASE_URL =
@@ -8,18 +9,8 @@ const API_BASE_URL =
 const LARAVEL_BASE_URL = API_BASE_URL.replace("/api", "");
 
 export type User = AuthUser;
-
-export interface LoginCredentials {
-    email: string;
-    password: string;
-}
-
-export interface RegisterCredentials {
-    name: string;
-    email: string;
-    password: string;
-    password_confirmation: string;
-}
+export type LoginCredentials = SchemaOf<"LoginRequest">;
+export type RegisterCredentials = SchemaOf<"RegisterRequest">;
 
 export interface AuthResponse {
     user: User;
@@ -56,40 +47,8 @@ export const authApi = {
         return response.data || response;
     },
 
-    /**
-     * Get current authenticated user.
-     */
-    async me(): Promise<{ user: User }> {
-        const response = await apiClient.get("/v1/auth/me");
-        return response.data?.data || response.data || response;
-    },
-
-    /**
-     * Logout and end session.
-     */
-    async logout(): Promise<void> {
-        await apiClient.post("/v1/auth/logout");
-    },
-
-    /**
-     * Update user profile.
-     */
-    async updateProfile(data: {
-        name: string;
-        email: string;
-    }): Promise<AuthResponse> {
-        const response = await apiClient.put("/v1/user/profile", data);
-        return response.data?.data || response.data || response;
-    },
-
-    /**
-     * Update password.
-     */
-    async updatePassword(data: {
-        current_password: string;
-        password: string;
-        password_confirmation: string;
-    }): Promise<void> {
-        await apiClient.put("/v1/user/password", data);
-    },
+    me: authSessionApi.me,
+    logout: authSessionApi.logout,
+    updateProfile: authSessionApi.updateProfile,
+    updatePassword: authSessionApi.updatePassword,
 };

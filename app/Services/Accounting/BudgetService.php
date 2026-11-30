@@ -96,16 +96,19 @@ class BudgetService
         $isPostgres = DB::getDriverName() === 'pgsql';
         $startExpr = $isPostgres ? 'budgets.start_date::timestamp' : 'budgets.start_date';
         $endExpr = $isPostgres
-            ? 'COALESCE(budgets.end_date::timestamp, CAST(? AS timestamp))'
-            : 'COALESCE(budgets.end_date, ?)';
+            ? "budgets.end_date::timestamp + INTERVAL '1 day'"
+            : "datetime(budgets.end_date, '+1 day')";
+        $nullEndBound = $isPostgres
+            ? 'expenses.expense_date <= CAST(? AS timestamp)'
+            : 'expenses.expense_date <= ?';
 
         $totals = DB::table('budgets')
-            ->leftJoin('expenses', function ($join) use ($nowTs, $startExpr, $endExpr): void {
+            ->leftJoin('expenses', function ($join) use ($nowTs, $startExpr, $endExpr, $nullEndBound): void {
                 $join->on('expenses.user_id', '=', 'budgets.user_id')
                     ->whereNull('expenses.deleted_at')
                     ->where('expenses.status', '=', 'completed')
                     ->whereRaw("expenses.expense_date >= {$startExpr}")
-                    ->whereRaw("expenses.expense_date <= {$endExpr}", [$nowTs])
+                    ->whereRaw("((budgets.end_date IS NULL AND {$nullEndBound}) OR (budgets.end_date IS NOT NULL AND expenses.expense_date < {$endExpr}))", [$nowTs])
                     ->where(function ($categoryJoin): void {
                         $categoryJoin->whereNull('budgets.category_id')
                             ->orWhereColumn('expenses.category_id', '=', 'budgets.category_id');
@@ -290,7 +293,7 @@ class BudgetService
         $query = Expense::with(['category', 'book'])
             ->forUser($userId)
             ->completed()
-            ->whereBetween('expense_date', [$budget->start_date, $budget->end_date ?? now()]);
+            ->whereBetween('expense_date', [$budget->start_date, $budget->end_date?->copy()->endOfDay() ?? now()]);
 
         // If budget is for a specific category, filter by it
         if ($budget->category_id) {
@@ -596,7 +599,7 @@ class BudgetService
      */
     public function deactivateExpiredBudgets(): int
     {
-        return Budget::where('end_date', '<', now())
+        return Budget::where('end_date', '<', now()->toDateString())
             ->where('is_active', true)
             ->update(['is_active' => false]);
     }
@@ -613,7 +616,7 @@ class BudgetService
         // Get expenses grouped by date
         $expenses = Expense::where('user_id', $userId)
             ->where('category_id', $budget->category_id)
-            ->whereBetween('expense_date', [$budget->start_date, $budget->end_date ?? now()])
+            ->whereBetween('expense_date', [$budget->start_date, $budget->end_date?->copy()->endOfDay() ?? now()])
             ->completed()
             ->selectRaw('DATE(expense_date) as date, SUM(amount_base_currency) as daily_total')
             ->groupBy('date')
