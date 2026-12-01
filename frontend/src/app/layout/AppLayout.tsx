@@ -7,12 +7,11 @@ import {
     EditBookModal,
     EditShelfModal,
     AddShelfModal,
-    useBookstore,
-    useBook,
-    useDeleteBook,
 } from "@features/library";
 import { ReadingSessionTimer } from "@features/reading";
 import BookmarkHeart from "@shared/components/icons/BookmarkHeart";
+import { useBook, useDeleteBook } from "@shared/hooks/useBooks";
+import { useBookstore } from "@shared/store/useBookstore";
 import { useThemeStore } from "@shared/store/useThemeStore";
 import { getAppPaletteVars } from "@shared/constants/appPalettes";
 import type { Shelf } from "@shared/types";

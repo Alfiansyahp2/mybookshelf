@@ -29,7 +29,7 @@ class BudgetService
      */
     public function getAllBudgets(string $userId, array $filters = []): LengthAwarePaginator
     {
-        $query = Budget::with(['category', 'user'])
+        $query = Budget::with(['category'])
             ->forUser($userId);
 
         // Apply filters
@@ -52,18 +52,77 @@ class BudgetService
 
         // Pagination
         $perPage = $filters['per_page'] ?? 15;
+        $paginator = $query->paginate($perPage);
 
-        return $query->paginate($perPage);
+        $this->hydrateSpentTotals($paginator->getCollection());
+
+        return $paginator;
     }
 
     /**
-     * Get a single budget by ID with progress info.
+     * Get a single budget by ID with preloaded spent metrics.
      */
     public function getBudget(string $budgetId, string $userId): Budget
     {
-        return Budget::with(['category', 'user'])
+        $budget = Budget::with(['category'])
             ->forUser($userId)
             ->findOrFail($budgetId);
+
+        $this->hydrateSpentTotals([$budget]);
+
+        return $budget;
+    }
+
+    /**
+     * Batch-hydrate spent totals onto a collection of budgets using a single grouped SQL query.
+     *
+     * @param  iterable<Budget>  $budgets
+     */
+    public function hydrateSpentTotals(iterable $budgets): void
+    {
+        $items = [];
+        $ids = [];
+
+        foreach ($budgets as $budget) {
+            $items[] = $budget;
+            $ids[] = $budget->id;
+        }
+
+        if ($ids === []) {
+            return;
+        }
+
+        $nowTs = now()->toDateTimeString();
+        $isPostgres = DB::getDriverName() === 'pgsql';
+        $startExpr = $isPostgres ? 'budgets.start_date::timestamp' : 'budgets.start_date';
+        $endExpr = $isPostgres
+            ? "budgets.end_date::timestamp + INTERVAL '1 day'"
+            : "datetime(budgets.end_date, '+1 day')";
+        $nullEndBound = $isPostgres
+            ? 'expenses.expense_date <= CAST(? AS timestamp)'
+            : 'expenses.expense_date <= ?';
+
+        $totals = DB::table('budgets')
+            ->leftJoin('expenses', function ($join) use ($nowTs, $startExpr, $endExpr, $nullEndBound): void {
+                $join->on('expenses.user_id', '=', 'budgets.user_id')
+                    ->whereNull('expenses.deleted_at')
+                    ->where('expenses.status', '=', 'completed')
+                    ->whereRaw("expenses.expense_date >= {$startExpr}")
+                    ->whereRaw("((budgets.end_date IS NULL AND {$nullEndBound}) OR (budgets.end_date IS NOT NULL AND expenses.expense_date < {$endExpr}))", [$nowTs])
+                    ->where(function ($categoryJoin): void {
+                        $categoryJoin->whereNull('budgets.category_id')
+                            ->orWhereColumn('expenses.category_id', '=', 'budgets.category_id');
+                    });
+            })
+            ->whereIn('budgets.id', array_values(array_unique($ids)))
+            ->groupBy('budgets.id')
+            ->select('budgets.id as budget_id')
+            ->selectRaw('COALESCE(SUM(expenses.amount_base_currency), 0) as total_spent')
+            ->pluck('total_spent', 'budget_id');
+
+        foreach ($items as $budget) {
+            $budget->setPreloadedTotalSpent((float) ($totals->get($budget->id) ?? 0.0));
+        }
     }
 
     /**
@@ -73,10 +132,16 @@ class BudgetService
      */
     public function getBudgetProgress(string $budgetId, string $userId): array
     {
-        $budget = $this->getBudget($budgetId, $userId);
+        return $this->formatBudgetProgress($this->getBudget($budgetId, $userId));
+    }
 
-        $totalSpent = $budget->total_spent;
-        $remainingAmount = $budget->remaining_amount;
+    /**
+     * Format progress metrics from an already-hydrated Budget model.
+     *
+     * @return array<string, mixed>
+     */
+    public function formatBudgetProgress(Budget $budget): array
+    {
         $usagePercentage = $budget->usage_percentage;
         $status = $budget->status;
 
@@ -135,7 +200,10 @@ class BudgetService
 
             ExpenseUpdated::dispatch($userId);
 
-            return $budget->load(['category', 'user']);
+            $loadedBudget = $budget->load(['category']);
+            $this->hydrateSpentTotals([$loadedBudget]);
+
+            return $loadedBudget;
         } catch (Exception $e) {
             DB::rollBack();
             throw $e;
@@ -164,14 +232,17 @@ class BudgetService
 
             $budget->update($data);
 
+            $freshBudget = $budget->fresh(['category']);
+            $this->hydrateSpentTotals([$freshBudget]);
+
             // Check if budget alerts need to be triggered
-            $this->checkSingleBudgetAlert($budget);
+            $this->checkSingleBudgetAlert($freshBudget);
 
             DB::commit();
 
             ExpenseUpdated::dispatch($userId);
 
-            return $budget->fresh(['category', 'user']);
+            return $freshBudget;
         } catch (Exception $e) {
             DB::rollBack();
             throw $e;
@@ -222,7 +293,7 @@ class BudgetService
         $query = Expense::with(['category', 'book'])
             ->forUser($userId)
             ->completed()
-            ->whereBetween('expense_date', [$budget->start_date, $budget->end_date ?? now()]);
+            ->whereBetween('expense_date', [$budget->start_date, $budget->end_date?->copy()->endOfDay() ?? now()]);
 
         // If budget is for a specific category, filter by it
         if ($budget->category_id) {
@@ -257,6 +328,8 @@ class BudgetService
             ->current()
             ->get();
 
+        $this->hydrateSpentTotals($budgets);
+
         $alerts = [];
 
         foreach ($budgets as $budget) {
@@ -287,7 +360,7 @@ class BudgetService
                 ->exists();
 
             if (! $recentExceededEvent) {
-                AccountingTimelineEvent::budgetExceeded($budget->id, $budget->user_id);
+                AccountingTimelineEvent::budgetExceeded($budget->id, $budget->user_id, [], $budget);
 
                 return [
                     'budget_id' => $budget->id,
@@ -310,7 +383,7 @@ class BudgetService
                 ->exists();
 
             if (! $recentAlertEvent) {
-                AccountingTimelineEvent::budgetAlert($budget->id, $budget->user_id);
+                AccountingTimelineEvent::budgetAlert($budget->id, $budget->user_id, [], $budget);
 
                 return [
                     'budget_id' => $budget->id,
@@ -351,7 +424,10 @@ class BudgetService
 
             ExpenseUpdated::dispatch($userId);
 
-            return $budget->fresh(['category', 'user']);
+            $freshBudget = $budget->fresh(['category']);
+            $this->hydrateSpentTotals([$freshBudget]);
+
+            return $freshBudget;
         } catch (Exception $e) {
             DB::rollBack();
             throw $e;
@@ -424,8 +500,10 @@ class BudgetService
                 ->current()
                 ->get();
 
-            $totalBudget = $activeBudgets->sum('amount_base_currency');
-            $totalSpent = 0;
+            $this->hydrateSpentTotals($activeBudgets);
+
+            $totalBudget = (float) $activeBudgets->sum('amount_base_currency');
+            $totalSpent = 0.0;
             $exceededCount = 0;
             $warningCount = 0;
 
@@ -496,9 +574,14 @@ class BudgetService
         }
 
         $results = $query->get();
+        $categoryIds = $results->pluck('category_id')->filter()->unique()->values()->all();
+        $categories = $categoryIds !== []
+            ? ExpenseCategory::whereIn('id', $categoryIds)->get()->keyBy('id')
+            : collect();
 
-        return $results->map(function (Expense $result): array {
-            $category = ExpenseCategory::find($result->category_id);
+        return $results->map(function (Expense $result) use ($categories): array {
+            /** @var ExpenseCategory|null $category */
+            $category = $categories->get($result->category_id);
 
             return [
                 'category_id' => $result->category_id,
@@ -516,7 +599,7 @@ class BudgetService
      */
     public function deactivateExpiredBudgets(): int
     {
-        return Budget::where('end_date', '<', now())
+        return Budget::where('end_date', '<', now()->toDateString())
             ->where('is_active', true)
             ->update(['is_active' => false]);
     }
@@ -533,7 +616,7 @@ class BudgetService
         // Get expenses grouped by date
         $expenses = Expense::where('user_id', $userId)
             ->where('category_id', $budget->category_id)
-            ->whereBetween('expense_date', [$budget->start_date, $budget->end_date ?? now()])
+            ->whereBetween('expense_date', [$budget->start_date, $budget->end_date?->copy()->endOfDay() ?? now()])
             ->completed()
             ->selectRaw('DATE(expense_date) as date, SUM(amount_base_currency) as daily_total')
             ->groupBy('date')

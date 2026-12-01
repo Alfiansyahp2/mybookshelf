@@ -8,6 +8,7 @@ describe("useThemeStore", () => {
         document.body.classList.remove("dark");
         useThemeStore.setState({
             isDarkMode: false,
+            palette: "parchment",
             lightPalette: "parchment",
             darkPalette: "espresso",
         });
@@ -28,13 +29,20 @@ describe("useThemeStore", () => {
         expect(document.documentElement.classList.contains("dark")).toBe(false);
     });
 
-    it("updates and persists light and dark palette selections", () => {
-        useThemeStore.getState().setLightPalette("sage");
+    it("updates and persists paired light and dark palettes under a unified preset", () => {
+        useThemeStore.getState().setPalette("sage");
+
+        expect(useThemeStore.getState().palette).toBe("sage");
+        expect(useThemeStore.getState().lightPalette).toBe("sage");
+        expect(useThemeStore.getState().darkPalette).toBe("forest");
+        expect(localStorage.getItem("app_palette")).toBe("sage");
+        expect(localStorage.getItem("app_light_palette")).toBe("sage");
+        expect(localStorage.getItem("app_dark_palette")).toBe("forest");
+
         useThemeStore.getState().setDarkPalette("midnight");
 
-        expect(useThemeStore.getState().lightPalette).toBe("sage");
+        expect(useThemeStore.getState().palette).toBe("slate");
+        expect(useThemeStore.getState().lightPalette).toBe("slate");
         expect(useThemeStore.getState().darkPalette).toBe("midnight");
-        expect(localStorage.getItem("app_light_palette")).toBe("sage");
-        expect(localStorage.getItem("app_dark_palette")).toBe("midnight");
     });
 });

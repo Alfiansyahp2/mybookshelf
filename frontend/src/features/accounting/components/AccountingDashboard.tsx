@@ -40,12 +40,12 @@ export default function AccountingDashboard({
         );
     }
 
-    const summary = overview?.data?.summary;
-    const budgetData = overview?.data?.budget;
-    const categoriesData = overview?.data?.expenses_by_category || [];
+    const summary = overview?.summary;
+    const budgetData = overview?.budget;
+    const categoriesData = overview?.expenses_by_category || [];
     const recentExpenses: Expense[] =
-        monthOverview?.data?.recent_expenses ||
-        overview?.data?.recent_expenses ||
+        monthOverview?.recent_expenses ||
+        overview?.recent_expenses ||
         [];
 
     return (
@@ -142,7 +142,7 @@ export default function AccountingDashboard({
                         {summary?.formatted_total || "Rp 0"}
                     </div>
                     <div style={{ fontSize: 10, color: "rgba(122,92,66,0.5)" }}>
-                        {summary?.period_type === "month"
+                        {overview?.period?.period_type === "month"
                             ? t("accounting.dashboard.this_month", "This month")
                             : t(
                                   "accounting.dashboard.selected_period",

@@ -27,24 +27,20 @@ class BudgetController extends Controller
      */
     public function index(IndexBudgetRequest $request): JsonResponse
     {
-        try {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
-            $filters = [
-                'is_active' => $validated['is_active'] ?? null,
-                'period' => $validated['period'] ?? null,
-                'category_id' => $validated['category_id'] ?? null,
-                'sort_by' => $validated['sort_by'] ?? 'created_at',
-                'sort_order' => $validated['sort_order'] ?? 'desc',
-                'per_page' => $validated['per_page'] ?? 15,
-            ];
+        $filters = [
+            'is_active' => $validated['is_active'] ?? null,
+            'period' => $validated['period'] ?? null,
+            'category_id' => $validated['category_id'] ?? null,
+            'sort_by' => $validated['sort_by'] ?? 'created_at',
+            'sort_order' => $validated['sort_order'] ?? 'desc',
+            'per_page' => $validated['per_page'] ?? 15,
+        ];
 
-            $budgets = $this->budgetService->getAllBudgets(Auth::id(), $filters);
+        $budgets = $this->budgetService->getAllBudgets(Auth::id(), $filters);
 
-            return $this->paginatedSuccess($budgets, BudgetResource::class, 'Budgets retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BudgetController::index failed');
-        }
+        return $this->paginatedSuccess($budgets, BudgetResource::class, 'Budgets retrieved successfully');
     }
 
     /**
@@ -54,13 +50,9 @@ class BudgetController extends Controller
     {
         Gate::authorize('create', Budget::class);
 
-        try {
-            $budget = $this->budgetService->createBudget($request->validated(), $request->user()->id);
+        $budget = $this->budgetService->createBudget($request->validated(), $request->user()->id);
 
-            return response()->success(new BudgetResource($budget), 'Budget created successfully', 201);
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BudgetController::store failed');
-        }
+        return response()->success(new BudgetResource($budget), 'Budget created successfully', 201);
     }
 
     /**
@@ -70,8 +62,11 @@ class BudgetController extends Controller
     {
         Gate::authorize('view', $budget);
 
+        $budget->load('category');
+        $this->budgetService->hydrateSpentTotals([$budget]);
+
         return response()->success(
-            new BudgetResource($budget->load('category')),
+            new BudgetResource($budget),
             'Budget retrieved successfully'
         );
     }
@@ -83,13 +78,9 @@ class BudgetController extends Controller
     {
         Gate::authorize('update', $budget);
 
-        try {
-            $updated = $this->budgetService->updateBudget($budget->id, $request->validated(), $request->user()->id);
+        $updated = $this->budgetService->updateBudget($budget->id, $request->validated(), $request->user()->id);
 
-            return response()->success(new BudgetResource($updated), 'Budget updated successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BudgetController::update failed');
-        }
+        return response()->success(new BudgetResource($updated), 'Budget updated successfully');
     }
 
     /**
@@ -99,13 +90,9 @@ class BudgetController extends Controller
     {
         Gate::authorize('delete', $budget);
 
-        try {
-            $this->budgetService->deleteBudget($budget->id, Auth::id());
+        $this->budgetService->deleteBudget($budget->id, Auth::id());
 
-            return response()->success(null, 'Budget deleted successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BudgetController::destroy failed');
-        }
+        return response()->success(null, 'Budget deleted successfully');
     }
 
     /**
@@ -115,13 +102,9 @@ class BudgetController extends Controller
     {
         Gate::authorize('view', $budget);
 
-        try {
-            $progress = $this->budgetService->getBudgetProgress($budget->id, Auth::id());
+        $progress = $this->budgetService->getBudgetProgress($budget->id, Auth::id());
 
-            return response()->success($progress, 'Budget progress retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BudgetController::getProgress failed');
-        }
+        return response()->success($progress, 'Budget progress retrieved successfully');
     }
 
     /**
@@ -131,23 +114,19 @@ class BudgetController extends Controller
     {
         Gate::authorize('view', $budget);
 
-        try {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
-            $filters = [
-                'start_date' => $validated['start_date'] ?? null,
-                'end_date' => $validated['end_date'] ?? null,
-                'sort_by' => $validated['sort_by'] ?? 'expense_date',
-                'sort_order' => $validated['sort_order'] ?? 'desc',
-                'per_page' => $validated['per_page'] ?? 15,
-            ];
+        $filters = [
+            'start_date' => $validated['start_date'] ?? null,
+            'end_date' => $validated['end_date'] ?? null,
+            'sort_by' => $validated['sort_by'] ?? 'expense_date',
+            'sort_order' => $validated['sort_order'] ?? 'desc',
+            'per_page' => $validated['per_page'] ?? 15,
+        ];
 
-            $expenses = $this->budgetService->getExpensesForBudget($budget->id, Auth::id(), $filters);
+        $expenses = $this->budgetService->getExpensesForBudget($budget->id, Auth::id(), $filters);
 
-            return $this->paginatedSuccess($expenses, ExpenseResource::class, 'Budget expenses retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BudgetController::getExpenses failed');
-        }
+        return $this->paginatedSuccess($expenses, ExpenseResource::class, 'Budget expenses retrieved successfully');
     }
 
     /**
@@ -157,13 +136,9 @@ class BudgetController extends Controller
     {
         Gate::authorize('update', $budget);
 
-        try {
-            $resetBudget = $this->budgetService->resetBudgetPeriod($budget->id, Auth::id());
+        $resetBudget = $this->budgetService->resetBudgetPeriod($budget->id, Auth::id());
 
-            return response()->success(new BudgetResource($resetBudget), 'Budget period reset successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BudgetController::resetPeriod failed');
-        }
+        return response()->success(new BudgetResource($resetBudget), 'Budget period reset successfully');
     }
 
     /**
@@ -171,13 +146,9 @@ class BudgetController extends Controller
      */
     public function checkAlerts(): JsonResponse
     {
-        try {
-            $alerts = $this->budgetService->checkBudgetAlerts(Auth::id());
+        $alerts = $this->budgetService->checkBudgetAlerts(Auth::id());
 
-            return response()->success($alerts, 'Budget alerts checked successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BudgetController::checkAlerts failed');
-        }
+        return response()->success($alerts, 'Budget alerts checked successfully');
     }
 
     /**
@@ -185,13 +156,9 @@ class BudgetController extends Controller
      */
     public function getSummary(): JsonResponse
     {
-        try {
-            $summary = $this->budgetService->getBudgetSummary(Auth::id());
+        $summary = $this->budgetService->getBudgetSummary(Auth::id());
 
-            return response()->success($summary, 'Budget summary retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BudgetController::getSummary failed');
-        }
+        return response()->success($summary, 'Budget summary retrieved successfully');
     }
 
     /**
@@ -199,20 +166,16 @@ class BudgetController extends Controller
      */
     public function getTopSpendingCategories(TopSpendingCategoriesRequest $request): JsonResponse
     {
-        try {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
-            $topCategories = $this->budgetService->getTopSpendingCategories(
-                $request->user()->id,
-                $validated['start_date'] ?? null,
-                $validated['end_date'] ?? null,
-                $validated['limit'] ?? 5
-            );
+        $topCategories = $this->budgetService->getTopSpendingCategories(
+            $request->user()->id,
+            $validated['start_date'] ?? null,
+            $validated['end_date'] ?? null,
+            $validated['limit'] ?? 5
+        );
 
-            return response()->success($topCategories, 'Top spending categories retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BudgetController::getTopSpendingCategories failed');
-        }
+        return response()->success($topCategories, 'Top spending categories retrieved successfully');
     }
 
     /**
@@ -222,12 +185,8 @@ class BudgetController extends Controller
     {
         Gate::authorize('view', $budget);
 
-        try {
-            $trends = $this->budgetService->getBudgetPerformanceTrends($budget->id, Auth::id());
+        $trends = $this->budgetService->getBudgetPerformanceTrends($budget->id, Auth::id());
 
-            return response()->success($trends, 'Budget performance trends retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'BudgetController::getPerformanceTrends failed');
-        }
+        return response()->success($trends, 'Budget performance trends retrieved successfully');
     }
 }

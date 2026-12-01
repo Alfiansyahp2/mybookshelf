@@ -3,11 +3,11 @@ import { motion } from "framer-motion";
 import { User, Key, Save } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { devError } from "@shared/lib/logger";
-import { useAuthUser } from "@shared/hooks/useAuthSession";
 import {
+    useAuthUser,
     useUpdateProfile,
     useUpdatePassword,
-} from "@features/auth";
+} from "@shared/hooks/useAuthSession";
 
 export default function AccountSettings() {
     const { t } = useTranslation();

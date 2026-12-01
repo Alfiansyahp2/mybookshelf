@@ -6,10 +6,10 @@ import { useTranslation } from "react-i18next";
 import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import type { Book } from "@shared/types";
-import { useDashboardSummary } from "@features/analytics";
-import Shelf from "../components/shelf/Shelf";
-import { useBooks } from "../hooks/useBooks";
-import { useShelves } from "../hooks/useShelves";
+import { useDashboardSummary } from "@shared/hooks/useDashboardSummary";
+import Shelf from "@shared/components/shelf/Shelf";
+import { useBooks } from "@shared/hooks/useBooks";
+import { useShelves } from "@shared/hooks/useShelves";
 
 export default function ExploreLibraryPage() {
     const { t } = useTranslation();
@@ -68,12 +68,13 @@ export default function ExploreLibraryPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center min-h-[60vh] px-4">
+            <>
                 <SEO title={t("navigation.explorelibrary", "Explore Library")} />
                 <BookLoader
+                    variant="page"
                     label={t("explore.loading_shelves", "Memuat rak...")}
                 />
-            </div>
+            </>
         );
     }
 

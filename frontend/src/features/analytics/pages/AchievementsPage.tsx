@@ -18,12 +18,13 @@ export default function AchievementsPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center py-24">
+            <>
                 <SEO title={t("navigation.achievements", "Achievements")} />
                 <BookLoader
+                    variant="page"
                     label={t("achievements.loading", "Memuat pencapaian…")}
                 />
-            </div>
+            </>
         );
     }
 

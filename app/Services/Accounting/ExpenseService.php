@@ -7,10 +7,10 @@ use App\Events\ExpenseUpdated;
 use App\Models\AccountingTimelineEvent;
 use App\Models\Book;
 use App\Models\Budget;
-use App\Models\CurrencyRate;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use Exception;
+use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
@@ -18,6 +18,12 @@ use Illuminate\Support\Str;
 
 class ExpenseService
 {
+    public function __construct(
+        private CurrencyRateService $currencyRateService,
+        private BudgetService $budgetService,
+        private MediaStorageInterface $mediaStorage
+    ) {}
+
     /**
      * Get all expenses for a user with optional filters.
      *
@@ -171,8 +177,7 @@ class ExpenseService
             }
 
             if (! empty($data['receipt_data'])) {
-                $mediaStorage = app(MediaStorageInterface::class);
-                $mediaStorage->delete($expense->receipt_path);
+                $this->mediaStorage->delete($expense->receipt_path);
                 $data = array_merge($data, $this->storeReceiptPayload($userId, $expenseId, $data));
             }
 
@@ -246,8 +251,7 @@ class ExpenseService
         ?UploadedFile $file = null
     ): Expense {
         $expense = $this->getExpense($expenseId, $userId);
-        $mediaStorage = app(MediaStorageInterface::class);
-        $mediaStorage->delete($expense->receipt_path);
+        $this->mediaStorage->delete($expense->receipt_path);
 
         $fields = $this->storeReceiptPayload($userId, $expense->id, $receiptData, $file);
         $expense->update($fields);
@@ -265,11 +269,11 @@ class ExpenseService
         $expense = $this->getExpense($expenseId, $userId);
 
         if (! $expense->hasReceipt()) {
-            throw new Exception('No receipt found for this expense');
+            throw (new ModelNotFoundException('No receipt found for this expense'))->setModel(Expense::class, [$expenseId]);
         }
 
         if ($expense->receipt_path) {
-            $signedUrl = app(MediaStorageInterface::class)->temporarySignedUrl($expense->receipt_path, 5);
+            $signedUrl = $this->mediaStorage->temporarySignedUrl($expense->receipt_path, 5);
 
             return [
                 'temporary_url' => $signedUrl,
@@ -349,7 +353,7 @@ class ExpenseService
         $ext = $allowedMimes[$detectedMime];
         $sanitizedFilename = $this->sanitizeReceiptFilename($rawFilename, $expenseId, $ext);
         $key = "receipts/{$userId}/{$expenseId}_".now()->timestamp.".{$ext}";
-        $storedKey = app(MediaStorageInterface::class)->put($key, $binary, $detectedMime, 'private');
+        $storedKey = $this->mediaStorage->put($key, $binary, $detectedMime, 'private');
 
         return [
             'receipt_path' => $storedKey,
@@ -377,18 +381,7 @@ class ExpenseService
      */
     public function convertToBaseCurrency(float $amount, string $currency, ?string $userId = null): float
     {
-        if ($currency === 'IDR') {
-            return $amount;
-        }
-
-        $rate = CurrencyRate::getLatestRate($currency, 'IDR', $userId);
-
-        if (! $rate) {
-            // If no rate available, assume 1:1 (should be handled better)
-            return $amount;
-        }
-
-        return $amount * (float) $rate->rate;
+        return $this->currencyRateService->convertToIdrWithFallback($amount, $currency, $userId);
     }
 
     /**
@@ -396,13 +389,7 @@ class ExpenseService
      */
     public function getExchangeRate(string $currency, ?string $userId = null): float
     {
-        if ($currency === 'IDR') {
-            return 1.0;
-        }
-
-        $rate = CurrencyRate::getLatestRate($currency, 'IDR', $userId);
-
-        return $rate ? (float) $rate->rate : 1.0;
+        return $this->currencyRateService->resolveIdrRateWithFallback($currency, $userId);
     }
 
     /**
@@ -534,6 +521,8 @@ class ExpenseService
             ->current()
             ->get();
 
+        $this->budgetService->hydrateSpentTotals($budgets);
+
         foreach ($budgets as $budget) {
             $this->checkSingleBudgetAlert($budget);
         }
@@ -548,10 +537,10 @@ class ExpenseService
 
         if ($usage > 100 && $budget->status !== 'exceeded') {
             // Budget exceeded
-            AccountingTimelineEvent::budgetExceeded($budget->id, $budget->user_id);
+            AccountingTimelineEvent::budgetExceeded($budget->id, $budget->user_id, [], $budget);
         } elseif ($usage >= $budget->alert_threshold && $budget->status === 'healthy') {
             // Budget at warning threshold
-            AccountingTimelineEvent::budgetAlert($budget->id, $budget->user_id);
+            AccountingTimelineEvent::budgetAlert($budget->id, $budget->user_id, [], $budget);
         }
     }
 

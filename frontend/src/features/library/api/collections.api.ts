@@ -1,6 +1,6 @@
 import { apiClient } from "@shared/api/apiClient";
 import type { Collection } from "@shared/types";
-import { transformBook, type RawBook } from "./books.api";
+import { transformBook, type RawBook } from "@shared/api/books.api";
 
 interface RawCollection {
     id: string;

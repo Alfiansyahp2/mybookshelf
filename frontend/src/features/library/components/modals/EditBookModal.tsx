@@ -2,16 +2,16 @@ import { useState, useEffect, useRef } from "react";
 import type { AxiosError } from "axios";
 import { BookInlineLoader } from "@shared/components/ui/BookLoader";
 import Modal from "@shared/components/ui/Modal";
-import { useUpdateBook, useUploadCover } from "../../hooks/useBooks";
+import { useUpdateBook, useUploadCover } from "@shared/hooks/useBooks";
 import type { Book } from "@shared/types";
 import { Save, Trash2, Edit3, Camera, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { devError } from "@shared/lib/logger";
-import BookBasicInfoInput from "../book-form/BookBasicInfoInput";
-import BookAppearanceInput from "../book-form/BookAppearanceInput";
-import BookPurchaseInput from "../book-form/BookPurchaseInput";
-import BookStatusInput from "../book-form/BookStatusInput";
-import type { BookFormData } from "../book-form/types";
+import BookBasicInfoInput from "@shared/components/book-form/BookBasicInfoInput";
+import BookAppearanceInput from "@shared/components/book-form/BookAppearanceInput";
+import BookPurchaseInput from "@shared/components/book-form/BookPurchaseInput";
+import BookStatusInput from "@shared/components/book-form/BookStatusInput";
+import type { BookFormData } from "@shared/components/book-form/types";
 
 interface EditBookModalProps {
     book: Book | null;

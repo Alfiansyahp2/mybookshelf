@@ -6,9 +6,9 @@ import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import type { BooksFilterKey } from "@shared/api/queryKeys";
 import type { Book } from "@shared/types";
-import { useDashboardSummary } from "@features/analytics";
-import { useBooks, useBorrowBook, useReturnBook } from "../hooks/useBooks";
-import { useBookstore } from "../store/useBookstore";
+import { useDashboardSummary } from "@shared/hooks/useDashboardSummary";
+import { useBooks, useBorrowBook, useReturnBook } from "@shared/hooks/useBooks";
+import { useBookstore } from "@shared/store/useBookstore";
 import BorrowStatsGrid from "../components/borrow-loan/BorrowStatsGrid";
 import LoanBookCard from "../components/borrow-loan/LoanBookCard";
 import BorrowLoanModal from "../components/borrow-loan/BorrowLoanModal";
@@ -158,10 +158,13 @@ export default function BorrowLoanPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center py-20">
+            <>
                 <SEO title={t("navigation.borrowloan", "Borrow & Loan")} />
-                <BookLoader label={t("borrow.loading", "Loading loan tracker...")} />
-            </div>
+                <BookLoader
+                    variant="page"
+                    label={t("borrow.loading", "Loading loan tracker...")}
+                />
+            </>
         );
     }
 

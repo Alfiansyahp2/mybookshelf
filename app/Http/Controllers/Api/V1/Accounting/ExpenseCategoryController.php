@@ -25,22 +25,18 @@ class ExpenseCategoryController extends Controller
      */
     public function index(IndexExpenseCategoryRequest $request): JsonResponse
     {
-        try {
-            $validated = $request->validated();
+        $validated = $request->validated();
 
-            $categories = $this->expenseCategoryService->listForUser(Auth::id(), [
-                'is_default' => $validated['is_default'] ?? null,
-                'sort_by' => $validated['sort_by'] ?? 'name',
-                'sort_order' => $validated['sort_order'] ?? 'asc',
-            ]);
+        $categories = $this->expenseCategoryService->listForUser(Auth::id(), [
+            'is_default' => $validated['is_default'] ?? null,
+            'sort_by' => $validated['sort_by'] ?? 'name',
+            'sort_order' => $validated['sort_order'] ?? 'asc',
+        ]);
 
-            return response()->success(
-                ExpenseCategoryResource::collection($categories),
-                'Expense categories retrieved successfully'
-            );
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseCategoryController::index failed');
-        }
+        return response()->success(
+            ExpenseCategoryResource::collection($categories),
+            'Expense categories retrieved successfully'
+        );
     }
 
     /**
@@ -50,20 +46,16 @@ class ExpenseCategoryController extends Controller
     {
         Gate::authorize('create', ExpenseCategory::class);
 
-        try {
-            $category = $this->expenseCategoryService->createForUser(
-                $request->user()->id,
-                $request->validated()
-            );
+        $category = $this->expenseCategoryService->createForUser(
+            $request->user()->id,
+            $request->validated()
+        );
 
-            return response()->success(
-                new ExpenseCategoryResource($category),
-                'Expense category created successfully',
-                201
-            );
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseCategoryController::store failed');
-        }
+        return response()->success(
+            new ExpenseCategoryResource($category),
+            'Expense category created successfully',
+            201
+        );
     }
 
     /**
@@ -73,14 +65,14 @@ class ExpenseCategoryController extends Controller
     {
         Gate::authorize('view', $category);
 
-        try {
-            return response()->success(
-                new ExpenseCategoryResource($category->load(['expenses', 'budgets'])),
-                'Expense category retrieved successfully'
-            );
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseCategoryController::show failed');
-        }
+        $category
+            ->loadSum('expenses as total_expenses', 'amount_base_currency')
+            ->load(['expenses', 'budgets']);
+
+        return response()->success(
+            new ExpenseCategoryResource($category),
+            'Expense category retrieved successfully'
+        );
     }
 
     /**
@@ -90,16 +82,12 @@ class ExpenseCategoryController extends Controller
     {
         Gate::authorize('update', $category);
 
-        try {
-            $updated = $this->expenseCategoryService->updateCategory($category, $request->validated());
+        $updated = $this->expenseCategoryService->updateCategory($category, $request->validated());
 
-            return response()->success(
-                new ExpenseCategoryResource($updated),
-                'Expense category updated successfully'
-            );
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseCategoryController::update failed');
-        }
+        return response()->success(
+            new ExpenseCategoryResource($updated),
+            'Expense category updated successfully'
+        );
     }
 
     /**
@@ -115,8 +103,6 @@ class ExpenseCategoryController extends Controller
             return response()->success(null, 'Expense category deleted successfully');
         } catch (\InvalidArgumentException $e) {
             return response()->error($e->getMessage(), null, 422);
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseCategoryController::destroy failed');
         }
     }
 
@@ -125,14 +111,10 @@ class ExpenseCategoryController extends Controller
      */
     public function getDefaultCategories(): JsonResponse
     {
-        try {
-            return response()->success(
-                $this->expenseCategoryService->getDefaultDefinitions(),
-                'Default expense categories retrieved successfully'
-            );
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseCategoryController::getDefaultCategories failed');
-        }
+        return response()->success(
+            $this->expenseCategoryService->getDefaultDefinitions(),
+            'Default expense categories retrieved successfully'
+        );
     }
 
     /**
@@ -150,8 +132,6 @@ class ExpenseCategoryController extends Controller
             );
         } catch (\InvalidArgumentException $e) {
             return response()->error($e->getMessage(), null, 422);
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseCategoryController::initializeDefaults failed');
         }
     }
 
@@ -162,13 +142,9 @@ class ExpenseCategoryController extends Controller
     {
         Gate::authorize('view', $category);
 
-        try {
-            $statistics = $this->expenseCategoryService->getStatistics($category);
-            $statistics['recent_expenses'] = ExpenseResource::collection($statistics['recent_expenses'])->resolve(request());
+        $statistics = $this->expenseCategoryService->getStatistics($category);
+        $statistics['recent_expenses'] = ExpenseResource::collection($statistics['recent_expenses'])->resolve(request());
 
-            return response()->success($statistics, 'Category statistics retrieved successfully');
-        } catch (\Exception $e) {
-            return $this->serverErrorResponse($e, 'ExpenseCategoryController::getStatistics failed');
-        }
+        return response()->success($statistics, 'Category statistics retrieved successfully');
     }
 }

@@ -51,6 +51,16 @@ class Budget extends Model
     ];
 
     /**
+     * Preloaded batch-computed spent total (prevents hidden N+1 queries inside getters).
+     */
+    private ?float $preloadedTotalSpent = null;
+
+    public function setPreloadedTotalSpent(float $totalSpent): void
+    {
+        $this->preloadedTotalSpent = $totalSpent;
+    }
+
+    /**
      * Get the user that owns the budget.
      *
      * @return BelongsTo<User, $this>
@@ -111,34 +121,21 @@ class Budget extends Model
      */
     public function scopeCurrent(Builder $query): Builder
     {
-        $now = now();
+        $today = now()->toDateString();
 
-        return $query->where('start_date', '<=', $now)
-            ->where(function ($q) use ($now) {
-                $q->where('end_date', '>=', $now)
+        return $query->where('start_date', '<=', $today)
+            ->where(function ($q) use ($today) {
+                $q->where('end_date', '>=', $today)
                     ->orWhereNull('end_date');
             });
     }
 
     /**
-     * Calculate total spent for this budget.
+     * Read the preloaded spent total purely in memory (hydrated by BudgetService).
      */
     public function getTotalSpentAttribute(): float
     {
-        if ($this->category_id) {
-            // If budget is for a specific category, get expenses from that category
-            return (float) Expense::where('category_id', $this->category_id)
-                ->where('user_id', $this->user_id)
-                ->whereBetween('expense_date', [$this->start_date, $this->end_date ?? now()])
-                ->completed()
-                ->sum('amount_base_currency');
-        }
-
-        // Otherwise, get all expenses for the period
-        return (float) Expense::where('user_id', $this->user_id)
-            ->whereBetween('expense_date', [$this->start_date, $this->end_date ?? now()])
-            ->completed()
-            ->sum('amount_base_currency');
+        return $this->preloadedTotalSpent ?? 0.0;
     }
 
     /**

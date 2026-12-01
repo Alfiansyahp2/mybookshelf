@@ -16,7 +16,8 @@ class ExpenseCategoryService
      */
     public function listForUser(string $userId, array $filters = []): Collection
     {
-        $query = ExpenseCategory::forUser($userId)->with('expenses');
+        $query = ExpenseCategory::forUser($userId)
+            ->withSum('expenses as total_expenses', 'amount_base_currency');
 
         if (array_key_exists('is_default', $filters) && $filters['is_default'] !== null) {
             if (filter_var($filters['is_default'], FILTER_VALIDATE_BOOLEAN)) {
@@ -165,18 +166,23 @@ class ExpenseCategoryService
     public function getStatistics(ExpenseCategory $category): array
     {
         $expenses = $category->expenses()->completed()->get();
+        $totalAmount = (float) $expenses->sum('amount_base_currency');
+        $monthlyBudget = $category->monthly_budget ? (float) $category->monthly_budget : null;
+        $budgetUsage = ($monthlyBudget && $monthlyBudget > 0)
+            ? ($totalAmount / $monthlyBudget) * 100
+            : 0.0;
 
         return [
             'category_id' => $category->id,
             'category_name' => $category->name,
             'total_expenses' => $expenses->count(),
-            'total_amount' => $expenses->sum('amount_base_currency'),
+            'total_amount' => $totalAmount,
             'average_expense' => $expenses->avg('amount_base_currency'),
             'highest_expense' => $expenses->max('amount_base_currency'),
             'lowest_expense' => $expenses->min('amount_base_currency'),
             'monthly_budget' => $category->monthly_budget,
-            'budget_usage' => $category->getBudgetUsagePercentageAttribute(),
-            'budget_remaining' => max(0, $category->monthly_budget - $expenses->sum('amount_base_currency')),
+            'budget_usage' => $budgetUsage,
+            'budget_remaining' => $monthlyBudget ? max(0, $monthlyBudget - $totalAmount) : 0,
             'recent_expenses' => $category->expenses()
                 ->completed()
                 ->orderBy('expense_date', 'desc')

@@ -7,15 +7,15 @@ import BookLoader from "@shared/components/ui/BookLoader";
 import SEO from "@shared/components/ui/SEO";
 import type { BooksFilterKey } from "@shared/api/queryKeys";
 import type { Book } from "@shared/types";
+import AddBookModal from "@shared/components/modals/AddBookModal";
 import {
-    AddBookModal,
     useBooks,
-    useBookstore,
     useFinishReading,
-    useShelves,
     useUpdateProgress,
-} from "@features/library";
-import { useDashboardSummary } from "@features/analytics";
+} from "@shared/hooks/useBooks";
+import { useShelves } from "@shared/hooks/useShelves";
+import { useBookstore } from "@shared/store/useBookstore";
+import { useDashboardSummary } from "@shared/hooks/useDashboardSummary";
 import YearlyTargetCards from "../components/YearlyTargetCards";
 import ActiveReadingCard from "../components/ActiveReadingCard";
 import ReadingKpiStrip from "../components/ReadingKpiStrip";
@@ -229,12 +229,13 @@ export default function ReadingPage() {
 
     if (isLoading) {
         return (
-            <div className="min-h-full px-4 pt-[70px] pb-16 flex items-center justify-center">
+            <>
                 <SEO title={t("navigation.reading", "Reading")} />
                 <BookLoader
+                    variant="page"
                     label={t("reading.loading", "Loading reading progress...")}
                 />
-            </div>
+            </>
         );
     }
 

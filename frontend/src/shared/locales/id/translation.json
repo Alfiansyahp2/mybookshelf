@@ -223,10 +223,28 @@
     "dark_mode": "Mode Gelap",
     "palettes": {
       "title": "Palet Warna Aplikasi",
-      "subtitle": "Berlaku khusus di dalam aplikasi (tidak mengubah Landing Page).",
+      "subtitle": "Berlaku khusus di dalam aplikasi (tidak mengubah Landing Page). Setiap palet otomatis memadukan nuansa Light & Dark mode.",
       "light_heading": "Palet Light Mode",
       "dark_heading": "Palet Dark Mode",
       "active_mode": "Mode Aktif",
+      "unified": {
+        "parchment": {
+          "name": "Perkamen & Espresso",
+          "desc": "Krem klasik & walnut di mode terang, espresso hangat di mode gelap"
+        },
+        "sage": {
+          "name": "Zaitun & Hutan Pinus",
+          "desc": "Kertas sage di mode terang, ruang baca hijau gelap di mode gelap"
+        },
+        "slate": {
+          "name": "Arsip & Larut Malam",
+          "desc": "Ivory arsip bersih di mode terang, navy dalam & oker di mode gelap"
+        },
+        "rosewood": {
+          "name": "Terakota & Velvet",
+          "desc": "Mawar linen lembut di mode terang, arang tembaga di mode gelap"
+        }
+      },
       "light": {
         "parchment": {
           "name": "Perkamen Hangat",

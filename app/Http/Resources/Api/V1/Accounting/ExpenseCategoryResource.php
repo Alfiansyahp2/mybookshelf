@@ -21,9 +21,7 @@ class ExpenseCategoryResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        $totalExpenses = $this->relationLoaded('expenses')
-            ? (float) $this->expenses->sum('amount_base_currency')
-            : $this->getTotalExpensesAttribute();
+        $totalExpenses = $this->total_expenses;
 
         $monthlyBudget = $this->monthly_budget ? (float) $this->monthly_budget : null;
         $usagePercentage = ($monthlyBudget && $monthlyBudget > 0)

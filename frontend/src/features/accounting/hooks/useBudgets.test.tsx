@@ -33,6 +33,6 @@ describe("useBudgets", () => {
         });
 
         await waitFor(() => expect(result.current.isSuccess).toBe(true));
-        expect(result.current.data?.data?.data[0]?.name).toBe("Monthly Books");
+        expect(result.current.data?.data[0]?.name).toBe("Monthly Books");
     });
 });

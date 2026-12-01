@@ -3,7 +3,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Edit, Clock, Hash, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Book } from "@shared/types";
-import { BookDetailLeftPage, BookDetailRightPage } from "@features/library";
+import BookDetailLeftPage from "@shared/components/book-details/BookDetailLeftPage";
+import BookDetailRightPage from "@shared/components/book-details/BookDetailRightPage";
 
 interface DemoBookDetailModalProps {
     book: Book | null;

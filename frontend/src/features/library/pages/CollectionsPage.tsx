@@ -13,8 +13,8 @@ import {
     useRemoveBookFromCollection,
     useUpdateCollection,
 } from "../hooks/useCollections";
-import { useBooks } from "../hooks/useBooks";
-import { useBookstore } from "../store/useBookstore";
+import { useBooks } from "@shared/hooks/useBooks";
+import { useBookstore } from "@shared/store/useBookstore";
 import CollectionCard from "../components/collections/CollectionCard";
 import CollectionFormModal from "../components/collections/CollectionFormModal";
 import {
@@ -178,12 +178,13 @@ export default function CollectionsPage() {
 
     if (isLoading) {
         return (
-            <div className="flex items-center justify-center py-20">
+            <>
                 <SEO title={t("navigation.collections", "Collections")} />
                 <BookLoader
+                    variant="page"
                     label={t("collections.loading", "Loading collections...")}
                 />
-            </div>
+            </>
         );
     }
 

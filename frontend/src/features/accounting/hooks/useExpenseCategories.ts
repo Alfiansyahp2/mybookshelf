@@ -24,10 +24,22 @@ function invalidateCategoryRelatedQueries(
         queryKey: queryKeys.accounting.expenses(),
     });
     queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.budgets(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.budgetSummary(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.accounting.topSpendingCategories(),
+    });
+    queryClient.invalidateQueries({
         queryKey: queryKeys.accounting.reports(),
     });
     queryClient.invalidateQueries({
         queryKey: queryKeys.accounting.overview(),
+    });
+    queryClient.invalidateQueries({
+        queryKey: queryKeys.analytics.dashboard(),
     });
 }
 

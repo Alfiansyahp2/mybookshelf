@@ -1,8 +1,7 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
-import { useAuthUser } from "@shared/hooks/useAuthSession";
-import { useLogout } from "@features/auth";
+import { useAuthUser, useLogout } from "@shared/hooks/useAuthSession";
 import { useQueryClient } from "@tanstack/react-query";
 import {
     User,

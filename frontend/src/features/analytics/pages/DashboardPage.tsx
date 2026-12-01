@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useDashboardSummary } from "../hooks/useDashboardSummary";
+import { useDashboardSummary } from "@shared/hooks/useDashboardSummary";
 import { useDashboardStats } from "../hooks/useDashboardStats";
 import { useTranslation } from "react-i18next";
 
@@ -34,10 +34,10 @@ export default function Dashboard() {
 
     if (isLoading)
         return (
-            <div className="flex items-center justify-center py-24">
+            <>
                 <SEO title={t("navigation.dashboard", "Dashboard")} />
-                <BookLoader label={t("dashboard.loading")} />
-            </div>
+                <BookLoader variant="page" label={t("dashboard.loading")} />
+            </>
         );
 
     return (
@@ -103,22 +103,20 @@ export default function Dashboard() {
                             <button
                                 type="button"
                                 onClick={() => setMobileAnalyticsTab("charts")}
-                                className={`px-3 py-1 rounded-lg transition-all text-xs font-semibold cursor-pointer ${
-                                    mobileAnalyticsTab === "charts"
+                                className={`px-3 py-1 rounded-lg transition-all text-xs font-semibold cursor-pointer ${mobileAnalyticsTab === "charts"
                                         ? "bg-surface text-ink shadow-xs"
                                         : "text-ink/70 hover:text-ink"
-                                }`}
+                                    }`}
                             >
                                 {t("dashboard.tabs.charts", "Grafik & Genre")}
                             </button>
                             <button
                                 type="button"
                                 onClick={() => setMobileAnalyticsTab("authors")}
-                                className={`px-3 py-1 rounded-lg transition-all text-xs font-semibold cursor-pointer ${
-                                    mobileAnalyticsTab === "authors"
+                                className={`px-3 py-1 rounded-lg transition-all text-xs font-semibold cursor-pointer ${mobileAnalyticsTab === "authors"
                                         ? "bg-surface text-ink shadow-xs"
                                         : "text-ink/70 hover:text-ink"
-                                }`}
+                                    }`}
                             >
                                 {t("dashboard.tabs.authors", "Penulis")}
                             </button>

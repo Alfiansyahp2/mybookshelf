@@ -4,11 +4,12 @@ namespace App\Services\Library;
 
 use App\Contracts\Storage\MediaStorageInterface;
 use App\DataTransferObjects\Library\BookFilterData;
+use App\Events\AchievementEvaluationRequested;
 use App\Events\BookFinished;
 use App\Jobs\ProcessBookCoverJob;
 use App\Models\Book;
 use App\Models\TimelineEvent;
-use App\Services\Analytics\AchievementService;
+use App\Services\Reading\ReadingProgressSynchronizer;
 use App\Services\Reading\ReadingSessionService;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\UploadedFile;
@@ -18,6 +19,12 @@ use Illuminate\Support\Str;
 
 class BookService
 {
+    public function __construct(
+        private MediaStorageInterface $mediaStorage,
+        private ReadingProgressSynchronizer $progressSynchronizer,
+        private ReadingSessionService $readingSessionService
+    ) {}
+
     /**
      * Get all books with filtering and pagination
      *
@@ -166,7 +173,7 @@ class BookService
             if ($book->status === 'finished') {
                 BookFinished::dispatch($book);
             } else {
-                app(AchievementService::class)->evaluateForUser($book->user_id);
+                AchievementEvaluationRequested::dispatch($book->user_id);
             }
 
             return $book->load(['shelf', 'collections']);
@@ -260,14 +267,7 @@ class BookService
     {
         $book = $this->findOwnedBook($id, $userId);
 
-        $readDates = $book->read_dates ?? [];
-        $today = now()->format('Y-m-d');
-        if (! in_array($today, $readDates)) {
-            $readDates[] = $today;
-            usort($readDates, function ($a, $b) {
-                return strtotime($b) - strtotime($a);
-            });
-        }
+        $readDates = $this->progressSynchronizer->appendReadDate($book->read_dates ?? []);
 
         $book->update([
             'status' => 'finished',
@@ -280,9 +280,6 @@ class BookService
 
         // Create timeline event
         $this->createTimelineEvent($book, 'finished', 'Finished reading');
-
-        // Update collection progresses
-        $this->updateRelatedCollectionProgress($book);
 
         $freshBook = $book->fresh();
         BookFinished::dispatch($freshBook);
@@ -311,16 +308,7 @@ class BookService
             $autoFinished = true;
             $data['status'] = 'finished';
             $data['finished_date'] = now();
-
-            $readDates = $book->read_dates ?? [];
-            $today = now()->toDateString();
-            if (! in_array($today, $readDates)) {
-                $readDates[] = $today;
-                usort($readDates, function ($a, $b) {
-                    return strtotime($b) - strtotime($a);
-                });
-            }
-            $data['read_dates'] = $readDates;
+            $data['read_dates'] = $this->progressSynchronizer->appendReadDate($book->read_dates ?? []);
 
             $this->createTimelineEvent($book, 'finished', 'Finished reading');
         }
@@ -357,7 +345,7 @@ class BookService
 
         $freshBook = $book->fresh();
         if ($freshBook->favorite) {
-            app(AchievementService::class)->evaluateForUser($freshBook->user_id);
+            AchievementEvaluationRequested::dispatch($freshBook->user_id);
         }
 
         return $freshBook;
@@ -392,7 +380,7 @@ class BookService
 
         $freshBook = $book->fresh();
         if ($rating !== null) {
-            app(AchievementService::class)->evaluateForUser($freshBook->user_id);
+            AchievementEvaluationRequested::dispatch($freshBook->user_id);
         }
 
         return $freshBook;
@@ -435,12 +423,11 @@ class BookService
             throw new \InvalidArgumentException('Invalid image content. Only valid JPEG, PNG, or WebP images are allowed.');
         }
 
-        $mediaStorage = app(MediaStorageInterface::class);
-        $mediaStorage->delete($book->cover_image);
+        $this->mediaStorage->delete($book->cover_image);
 
         $extension = $allowedMimes[$detectedMime];
         $rawKey = "book-covers/raw_{$book->id}_".time().'.'.$extension;
-        $storedKey = $mediaStorage->put($rawKey, $rawBytes, $detectedMime, 'public');
+        $storedKey = $this->mediaStorage->put($rawKey, $rawBytes, $detectedMime, 'public');
 
         $book->update(['cover_image' => $storedKey]);
 
@@ -448,7 +435,7 @@ class BookService
 
         $latestKey = $book->fresh()?->cover_image ?: $storedKey;
 
-        return $mediaStorage->publicUrl($latestKey) ?? $latestKey;
+        return $this->mediaStorage->publicUrl($latestKey) ?? $latestKey;
     }
 
     /**
@@ -470,17 +457,10 @@ class BookService
      */
     public function createTimelineEvent(Book $book, string $type, string|array $description): TimelineEvent
     {
-        return TimelineEvent::create([
-            'id' => Str::uuid()->toString(),
-            'book_id' => $book->id,
-            'type' => $type,
-            'date' => now(),
-            'description' => is_array($description) ? json_encode($description) : $description,
-            'metadata' => [
-                'page' => $book->current_page,
-                'progress' => $book->progress,
-            ],
-        ]);
+        $extraMetadata = is_array($description) ? $description : [];
+        $text = is_array($description) ? ucfirst(str_replace('_', ' ', $type)) : $description;
+
+        return $this->progressSynchronizer->recordTimelineEvent($book, $type, $text, $extraMetadata);
     }
 
     /**
@@ -498,16 +478,6 @@ class BookService
                     "Reached {$milestone}% completion"
                 );
             }
-        }
-    }
-
-    /**
-     * Update progress of all collections containing this book
-     */
-    protected function updateRelatedCollectionProgress(Book $book): void
-    {
-        foreach ($book->collections as $collection) {
-            $collection->updateProgress();
         }
     }
 
@@ -551,66 +521,22 @@ class BookService
     }
 
     /**
-     * Update book progress based on reading sessions
+     * Update book progress based on reading sessions.
      */
     public function syncProgressFromSessions(string $bookId, string $userId): Book
     {
         $book = Book::query()->where('user_id', $userId)->findOrFail($bookId);
 
-        $readingSessionService = app(ReadingSessionService::class);
-
-        // Get current page and progress from sessions
-        $currentPage = $readingSessionService->getCurrentPage($book, $userId);
-        $progress = $readingSessionService->calculateProgressFromSessions($book, $userId);
-
-        // Update book progress fields
-        $book->update([
-            'current_page' => $currentPage,
-            'progress' => $progress,
-            'last_modified' => now(),
-        ]);
-
-        // Auto-finish book if progress reaches 100%
-        $autoFinished = false;
-        if ($progress >= 100 && $book->status !== 'finished') {
-            $autoFinished = true;
-            $readDates = $book->read_dates ?? [];
-            $today = now()->format('Y-m-d');
-            if (! in_array($today, $readDates)) {
-                $readDates[] = $today;
-                usort($readDates, function ($a, $b) {
-                    return strtotime($b) - strtotime($a);
-                });
-            }
-
-            $book->update([
-                'status' => 'finished',
-                'finished_date' => now(),
-                'read_dates' => $readDates,
-            ]);
-
-            // Create timeline event for finishing
-            $this->createTimelineEvent($book, 'finished', 'Finished reading');
-        }
-
-        $freshBook = $book->fresh();
-
-        if ($autoFinished) {
-            BookFinished::dispatch($freshBook);
-        }
-
-        return $freshBook;
+        return $this->progressSynchronizer->syncFromSessions($book, $userId);
     }
 
     /**
-     * Get book with reading session statistics
+     * Get book with reading session statistics.
      */
     public function getBookWithSessionStats(string $bookId, string $userId): Book
     {
         $book = $this->getBook($bookId, $userId);
-
-        $readingSessionService = app(ReadingSessionService::class);
-        $sessionStats = $readingSessionService->getBookStatistics($book, $userId);
+        $sessionStats = $this->readingSessionService->getBookStatistics($book, $userId);
 
         // Add session statistics to book data
         $book->setAttribute('session_stats', $sessionStats);

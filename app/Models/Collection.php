@@ -51,24 +51,4 @@ class Collection extends Model
             ->withPivot('order', 'added_at')
             ->orderBy('collection_book.order');
     }
-
-    /**
-     * Update collection progress based on completed books.
-     */
-    public function updateProgress(): void
-    {
-        $totalBooks = $this->books()->count();
-        if ($totalBooks === 0) {
-            $this->update(['progress' => 0]);
-
-            return;
-        }
-
-        $finishedBooks = $this->books()
-            ->where('status', 'finished')
-            ->count();
-
-        $progress = ($finishedBooks / $totalBooks) * 100;
-        $this->update(['progress' => round($progress, 2)]);
-    }
 }

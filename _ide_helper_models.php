@@ -289,11 +289,16 @@ namespace App\Models{
  * @property \Illuminate\Support\Carbon|null $created_at
  * @property \Illuminate\Support\Carbon|null $updated_at
  * @property-read string $formatted_rate
+ * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate active()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate forPair(string $fromCurrency, string $toCurrency = 'IDR')
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate global()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate newModelQuery()
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate newQuery()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate ownedBy(string $userId)
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate prioritizeUser(?string $userId)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate query()
+ * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate visibleTo(?string $userId)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate whereCreatedAt($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate whereEffectiveDate($value)
  * @method static \Illuminate\Database\Eloquent\Builder<static>|CurrencyRate whereExpiresAt($value)
@@ -454,7 +459,7 @@ namespace App\Models{
  * @property string|null $user_id
  * @property bool $is_paused
  * @property int $paused_seconds
- * @property string|null $last_paused_at
+ * @property \Illuminate\Support\Carbon|null $last_paused_at
  * @property-read \App\Models\Book|null $book
  * @property-read \App\Models\User|null $user
  * @method static \Illuminate\Database\Eloquent\Builder<static>|ReadingSession newModelQuery()
@@ -554,6 +559,8 @@ namespace App\Models{
  * @property-read int|null $books_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Collection> $collections
  * @property-read int|null $collections_count
+ * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\CurrencyRate> $currencyRates
+ * @property-read int|null $currency_rates_count
  * @property-read \Illuminate\Notifications\DatabaseNotificationCollection<int, \Illuminate\Notifications\DatabaseNotification> $notifications
  * @property-read int|null $notifications_count
  * @property-read \Illuminate\Database\Eloquent\Collection<int, \Laravel\Sanctum\PersonalAccessToken> $tokens

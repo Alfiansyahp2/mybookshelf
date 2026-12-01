@@ -25,10 +25,11 @@ const DEFAULT_SIZE_FOR_VARIANT: Record<BookLoaderVariant, BookLoaderSize> = {
 };
 
 const VARIANT_WRAPPER_CLASS: Record<BookLoaderVariant, string> = {
-    section: "flex items-center justify-center py-16 px-4 bg-transparent",
-    page: "min-h-[60vh] flex items-center justify-center px-4 bg-transparent",
+    section:
+        "w-full flex items-center justify-center py-16 px-4 bg-transparent",
+    page: "min-h-screen min-h-[100dvh] w-full flex items-center justify-center px-4 pt-14 pb-4 bg-transparent",
     fullscreen:
-        "min-h-screen flex items-center justify-center px-6 bg-transparent transition-colors duration-500",
+        "min-h-screen min-h-[100dvh] w-full flex items-center justify-center px-6 bg-transparent transition-colors duration-500",
 };
 
 /**
