@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { STATUS_CFG } from "../constants/dashboardTheme";
+import { BOOK_STATUS_CONFIG } from "@shared/constants/bookStatuses";
 import type { DashboardSummary } from "../api/analytics.api";
 
 export function buildDashboardStatsFromSummary(summary?: DashboardSummary) {
@@ -29,17 +29,17 @@ export function buildDashboardStatsFromSummary(summary?: DashboardSummary) {
         genreChart: summary?.genre_chart ?? [],
         authorChart: summary?.author_chart ?? [],
         statusPie: (
-            Object.entries(STATUS_CFG) as Array<
+            Object.entries(BOOK_STATUS_CONFIG) as Array<
                 [
-                    keyof typeof STATUS_CFG,
-                    (typeof STATUS_CFG)[keyof typeof STATUS_CFG],
+                    keyof typeof BOOK_STATUS_CONFIG,
+                    (typeof BOOK_STATUS_CONFIG)[keyof typeof BOOK_STATUS_CONFIG],
                 ]
             >
         )
             .map(([k, v]) => ({
-                name: v.label,
+                name: v.shortLabel ?? v.defaultLabel,
                 value: statusCounts?.[k] ?? overview?.[k] ?? 0,
-                color: v.color,
+                color: v.chartColor,
             }))
             .filter((d) => d.value > 0),
         topReadBooks: summary?.top_read_books ?? [],

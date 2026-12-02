@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatIdr } from "@shared/utils/formatters";
 import type { BudgetSummary } from "../../types/accounting";
 
 interface BudgetOverviewCardProps {
@@ -91,8 +92,7 @@ export default function BudgetOverviewCard({
                             )}
                         </span>
                         <span className="font-semibold text-darkBrown">
-                            Rp{" "}
-                            {(budgetData?.total_budget || 0).toLocaleString()}
+                            {formatIdr(budgetData?.total_budget || 0)}
                         </span>
                     </div>
                     <div className="flex items-center justify-between text-sm mb-2">
@@ -103,8 +103,7 @@ export default function BudgetOverviewCard({
                             )}
                         </span>
                         <span className="font-semibold text-darkBrown">
-                            Rp{" "}
-                            {(budgetData?.total_spent || 0).toLocaleString()}
+                            {formatIdr(budgetData?.total_spent || 0)}
                         </span>
                     </div>
                     <div className="flex items-center justify-between text-sm">

@@ -18,6 +18,7 @@ import {
 } from "@shared/store/useNotificationStore";
 import { Link } from "react-router-dom";
 import { useTranslation } from "react-i18next";
+import { formatDayMonth } from "@shared/utils/formatters";
 import { headerActionPillClass } from "./headerStyles";
 
 const ICONS: Record<NotificationType, LucideIcon> = {
@@ -80,10 +81,7 @@ export default function NotificationCenter({ isScrolled = false }: { isScrolled?
                 count: diffHours,
             });
         if (diffDays === 1) return t("notification.yesterday", "Kemarin");
-        return date.toLocaleDateString(t("locale", "id-ID"), {
-            day: "numeric",
-            month: "short",
-        });
+        return formatDayMonth(date, t("locale", "id-ID"));
     };
 
     return (

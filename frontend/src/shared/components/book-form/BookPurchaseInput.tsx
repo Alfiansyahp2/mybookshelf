@@ -1,6 +1,7 @@
 import type { Dispatch, SetStateAction } from "react";
 import { Calendar, ShoppingBag, MapPin } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatNumber } from "@shared/utils/formatters";
 import type { BookFormData } from "./types";
 
 interface BookPurchaseInputProps {
@@ -127,7 +128,7 @@ export default function BookPurchaseInput({
                                         ? (formData.purchaseCurrency === "IDR" || formData.purchaseCurrency === "JPY")
                                             ? (() => {
                                                   const parsed = parseInt(formData.purchasePrice.toString().replace(/[^\d]/g, ''), 10);
-                                                  return isNaN(parsed) ? "" : parsed.toLocaleString('id-ID');
+                                                  return isNaN(parsed) ? "" : formatNumber(parsed);
                                               })()
                                             : formData.purchasePrice
                                         : ""

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { motion } from "framer-motion";
 import { DollarSign, TrendingUp, Calendar, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatIdr } from "@shared/utils/formatters";
 import type { AccountingOverview } from "../../types/accounting";
 
 interface AccountingStatCardsProps {
@@ -110,7 +111,7 @@ export default function AccountingStatCards({
                     "accounting.dashboard.total_expenses",
                     "Total Expenses",
                 )}
-                value={summary?.formatted_total || "Rp 0"}
+                value={summary?.formatted_total || formatIdr(0)}
                 subtitle={
                     overview?.period?.period_type === "month"
                         ? t("accounting.dashboard.this_month", "This month")

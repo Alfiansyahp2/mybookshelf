@@ -1,5 +1,6 @@
 import { Calendar } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatLongDate } from "@shared/utils/formatters";
 
 interface SessionDateBannerProps {
     selectedReadDate: string;
@@ -31,9 +32,9 @@ export default function SessionDateBanner({
                         "bookDetail.session.journey_for",
                         "Riwayat Perjalanan:",
                     )}{" "}
-                    {new Date(selectedReadDate).toLocaleDateString(
+                    {formatLongDate(
+                        selectedReadDate,
                         t("locale", "id-ID"),
-                        { day: "numeric", month: "long", year: "numeric" },
                     )}
                 </span>
             </div>

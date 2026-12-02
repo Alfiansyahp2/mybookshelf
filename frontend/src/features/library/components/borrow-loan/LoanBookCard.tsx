@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { BookUp2, Calendar, Clock, RotateCcw, User } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatShortDate } from "@shared/utils/formatters";
 import type { Book } from "@shared/types";
 
 interface LoanBookCardProps {
@@ -68,9 +69,10 @@ export default function LoanBookCard({
                                     }
                                 >
                                     {book.dueDate
-                                        ? new Date(
+                                        ? formatShortDate(
                                               book.dueDate,
-                                          ).toLocaleDateString()
+                                              t("locale", "id-ID"),
+                                          )
                                         : "—"}
                                 </span>
                                 {isOverdue && (

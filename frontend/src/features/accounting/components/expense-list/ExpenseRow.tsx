@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Edit, Trash2, Receipt, BookOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatCurrencyAmount, formatShortDate } from "@shared/utils/formatters";
 import type { Expense, ExpenseStatus } from "../../types/accounting";
 
 function getStatusColor(status: ExpenseStatus): string {
@@ -87,8 +88,10 @@ export default function ExpenseRow({
                                 {t("accounting.expense_list.amount", "Amount")}
                             </p>
                             <p className="font-semibold text-darkBrown">
-                                {expense.currency}{" "}
-                                {expense.amount.toLocaleString()}
+                                {formatCurrencyAmount(
+                                    expense.amount,
+                                    expense.currency,
+                                )}
                             </p>
                         </div>
                         <div>
@@ -111,9 +114,10 @@ export default function ExpenseRow({
                                 {t("accounting.expense_list.date", "Date")}
                             </p>
                             <p className="text-darkBrown">
-                                {new Date(
+                                {formatShortDate(
                                     expense.expense_date,
-                                ).toLocaleDateString()}
+                                    t("locale", "id-ID"),
+                                )}
                             </p>
                         </div>
                         <div>

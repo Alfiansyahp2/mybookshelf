@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
+import { formatMonthName } from "@shared/utils/formatters";
 
 export default function FlipCalendar({ onClick }: { onClick?: () => void }) {
     const { i18n } = useTranslation();
@@ -29,9 +30,7 @@ export default function FlipCalendar({ onClick }: { onClick?: () => void }) {
     const digit2 = dayStr[1];
 
     const locale = i18n.language === "id" ? "id-ID" : "en-US";
-    const monthStr = date
-        .toLocaleString(locale, { month: "short" })
-        .toUpperCase();
+    const monthStr = formatMonthName(date, "short", locale).toUpperCase();
 
     return (
         <div

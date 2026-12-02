@@ -74,4 +74,38 @@ describe("apiClient security & session hygiene", () => {
         expect(clearSpy).toHaveBeenCalledTimes(1);
         expect(onUnauthorized).not.toHaveBeenCalled();
     });
+
+    it("fetches Sanctum CSRF cookie from origin root and uploads FormData without forcing application/json", async () => {
+        let csrfHit = false;
+        let receivedContentType: string | null = null;
+
+        server.use(
+            http.get("http://localhost:8000/sanctum/csrf-cookie", () => {
+                csrfHit = true;
+                return HttpResponse.json({}, { status: 204 });
+            }),
+            http.post(
+                "http://localhost:8000/api/v1/books/b1/cover",
+                ({ request }) => {
+                    receivedContentType = request.headers.get("content-type");
+                    return HttpResponse.json({
+                        success: true,
+                        data: { cover_image: "/storage/covers/b1.jpg" },
+                    });
+                },
+            ),
+        );
+
+        await apiClient.getCsrfCookie();
+        expect(csrfHit).toBe(true);
+
+        const formData = new FormData();
+        formData.append(
+            "cover",
+            new File(["img"], "cover.png", { type: "image/png" }),
+        );
+        const res = await apiClient.post("/v1/books/b1/cover", formData);
+        expect(res?.data?.cover_image).toBe("/storage/covers/b1.jpg");
+        expect(receivedContentType).toContain("multipart/form-data");
+    });
 });

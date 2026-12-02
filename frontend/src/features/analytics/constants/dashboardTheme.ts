@@ -6,39 +6,6 @@ export const BRAND = {
     beige: "rgb(var(--color-beige-rgb))",
 } as const;
 
-export const STATUS_CFG = {
-    reading: {
-        label: "Dibaca",
-        color: "#10b981",
-        bg: "#d1fae5",
-        dark: "#065f46",
-    },
-    finished: {
-        label: "Selesai",
-        color: "#8b5cf6",
-        bg: "#ede9fe",
-        dark: "#4c1d95",
-    },
-    unread: {
-        label: "Belum Dibaca",
-        color: "#f59e0b",
-        bg: "#fef3c7",
-        dark: "#78350f",
-    },
-    wishlist: {
-        label: "Wishlist",
-        color: "#ec4899",
-        bg: "#fce7f3",
-        dark: "#831843",
-    },
-    borrowed: {
-        label: "Dipinjam",
-        color: "#ef4444",
-        bg: "#fee2e2",
-        dark: "#7f1d1d",
-    },
-} as const;
-
 export const EASE_OUT_EXPO = [0.22, 1, 0.36, 1] as const;
 
 export const fadeUp = (delay: number) => ({

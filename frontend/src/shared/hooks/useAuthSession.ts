@@ -1,6 +1,15 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import {
+    useMutation,
+    useQuery,
+    useQueryClient,
+    type QueryClient,
+} from "@tanstack/react-query";
 import { apiClient } from "@shared/api/apiClient";
 import { queryKeys } from "@shared/api/queryKeys";
+import {
+    clearStoredAuthUser,
+    setStoredAuthUser,
+} from "@shared/lib/authStorage";
 import type { AuthUser, SchemaOf } from "@shared/types/api";
 
 export interface AuthSessionResponse {
@@ -9,6 +18,20 @@ export interface AuthSessionResponse {
 
 export type UpdateProfilePayload = SchemaOf<"UpdateProfileRequest">;
 export type UpdatePasswordPayload = SchemaOf<"UpdatePasswordRequest">;
+
+/**
+ * Sync localStorage user snapshot and React Query auth cache after auth mutations.
+ */
+export function syncAuthSessionUser(
+    queryClient: QueryClient,
+    data: AuthSessionResponse | undefined,
+): void {
+    if (data?.user) {
+        setStoredAuthUser(data.user);
+        queryClient.setQueryData(queryKeys.auth.user(), data);
+    }
+    queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+}
 
 export const authSessionApi = {
     async me(): Promise<AuthSessionResponse> {
@@ -46,7 +69,7 @@ export function useAuthUser() {
         queryFn: async () => {
             const data = await authSessionApi.me();
             if (data?.user) {
-                localStorage.setItem("user", JSON.stringify(data.user));
+                setStoredAuthUser(data.user);
             }
             return data;
         },
@@ -64,7 +87,7 @@ export function useLogout() {
     return useMutation({
         mutationFn: () => authSessionApi.logout(),
         onSuccess: () => {
-            localStorage.removeItem("user");
+            clearStoredAuthUser();
             queryClient.clear();
         },
     });
@@ -80,11 +103,7 @@ export function useUpdateProfile() {
         mutationFn: (data: UpdateProfilePayload) =>
             authSessionApi.updateProfile(data),
         onSuccess: (data) => {
-            if (data?.user) {
-                localStorage.setItem("user", JSON.stringify(data.user));
-                queryClient.setQueryData(queryKeys.auth.user(), data);
-            }
-            queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+            syncAuthSessionUser(queryClient, data);
         },
     });
 }

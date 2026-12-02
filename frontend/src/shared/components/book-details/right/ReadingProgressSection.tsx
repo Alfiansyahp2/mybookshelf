@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useState } from "react";
 import type { Book } from "@shared/types";
 import ConfirmModal from "@shared/components/ui/ConfirmModal";
+import { formatLongDate, formatShortDate } from "@shared/utils/formatters";
 
 interface ReadingProgressSectionProps {
     book: Book;
@@ -88,9 +89,10 @@ export default function ReadingProgressSection({
                             "bookDetail.progress.reading_since",
                             "Reading since {{date}}",
                             {
-                                date: new Date(
+                                date: formatShortDate(
                                     book.startedDate,
-                                ).toLocaleDateString(t("locale", "id-ID")),
+                                    t("locale", "id-ID"),
+                                ),
                             },
                         )}
                     </span>
@@ -136,13 +138,9 @@ export default function ReadingProgressSection({
                                         className="w-full text-left flex items-center gap-2 text-xs text-walnut/80 bg-walnut/5 p-2 rounded border border-walnut/10 hover:bg-walnut/10 transition-colors"
                                     >
                                         <span className="w-1.5 h-1.5 rounded-full bg-walnut/40" />
-                                        {new Date(date).toLocaleDateString(
+                                        {formatLongDate(
+                                            date,
                                             t("locale", "id-ID"),
-                                            {
-                                                year: "numeric",
-                                                month: "long",
-                                                day: "numeric",
-                                            },
                                         )}
                                     </button>
                                     <button

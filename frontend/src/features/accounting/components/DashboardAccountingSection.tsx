@@ -3,6 +3,7 @@ import { DollarSign, ChevronRight } from "lucide-react";
 import { useAccountingOverview } from "../hooks/useAccountingReports";
 import { useTranslation } from "react-i18next";
 import BookLoader from "@shared/components/ui/BookLoader";
+import { formatIdr } from "@shared/utils/formatters";
 
 export default function DashboardAccountingSection() {
     const navigate = useNavigate();
@@ -134,7 +135,7 @@ export default function DashboardAccountingSection() {
                                 color: "#4A3B2F",
                             }}
                         >
-                            {summary?.formatted_total || "Rp 0"}
+                            {summary?.formatted_total || formatIdr(0)}
                         </p>
                     </div>
                 </div>

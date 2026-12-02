@@ -335,31 +335,7 @@ export const booksApi = {
         const formData = new FormData();
         formData.append("cover", file);
 
-        const match = document.cookie.match(/XSRF-TOKEN=([^;]+)/);
-        const csrfToken = match ? decodeURIComponent(match[1]) : "";
-
-        const API_BASE_URL =
-            import.meta.env.VITE_API_URL || "http://localhost:8000/api";
-
-        const response = await fetch(`${API_BASE_URL}/v1/books/${id}/cover`, {
-            method: "POST",
-            body: formData,
-            headers: {
-                Accept: "application/json",
-                "X-XSRF-TOKEN": csrfToken,
-            },
-            credentials: "include",
-        });
-
-        if (!response.ok) {
-            const errorData = await response.json().catch(() => ({}));
-            throw new Error(
-                errorData.message ||
-                    `Upload failed with status ${response.status}`,
-            );
-        }
-
-        const data = await response.json();
+        const data = await apiClient.post(`/v1/books/${id}/cover`, formData);
         return data.data || data;
     },
 

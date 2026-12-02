@@ -10,6 +10,7 @@ import { useBudgets, useBudgetSummary } from "../hooks/useBudgets";
 import type { Budget } from "../types/accounting";
 import { useTranslation } from "react-i18next";
 import BookLoader from "@shared/components/ui/BookLoader";
+import { formatIdr } from "@shared/utils/formatters";
 
 interface BudgetTrackerProps {
     userId?: string;
@@ -59,10 +60,7 @@ export default function BudgetTracker({
                                 )}
                             </p>
                             <p className="text-2xl font-bold font-serif text-darkBrown">
-                                Rp{" "}
-                                {Number(
-                                    summary?.total_budget ?? 0,
-                                ).toLocaleString()}
+                                {formatIdr(Number(summary?.total_budget ?? 0))}
                             </p>
                         </div>
                         <Wallet className="w-8 h-8 text-blue-500" />
@@ -79,10 +77,7 @@ export default function BudgetTracker({
                                 )}
                             </p>
                             <p className="text-2xl font-bold font-serif text-darkBrown">
-                                Rp{" "}
-                                {Number(
-                                    summary?.total_spent ?? 0,
-                                ).toLocaleString()}
+                                {formatIdr(Number(summary?.total_spent ?? 0))}
                             </p>
                         </div>
                         <TrendingDown className="w-8 h-8 text-green-500" />
@@ -99,10 +94,9 @@ export default function BudgetTracker({
                                 )}
                             </p>
                             <p className="text-2xl font-bold font-serif text-darkBrown">
-                                Rp{" "}
-                                {Number(
-                                    summary?.total_remaining ?? 0,
-                                ).toLocaleString()}
+                                {formatIdr(
+                                    Number(summary?.total_remaining ?? 0),
+                                )}
                             </p>
                         </div>
                         <Target className="w-8 h-8 text-purple-500" />
@@ -364,7 +358,7 @@ function BudgetCard({ budget }: BudgetCardProps) {
                         {t("accounting.budget_tracker.budget", "Budget")}
                     </p>
                     <p className="font-medium text-darkBrown">
-                        Rp {budgetAmount.toLocaleString()}
+                        {formatIdr(budgetAmount)}
                     </p>
                 </div>
                 <div>
@@ -372,7 +366,7 @@ function BudgetCard({ budget }: BudgetCardProps) {
                         {t("accounting.budget_tracker.spent", "Spent")}
                     </p>
                     <p className="font-medium text-darkBrown">
-                        Rp {totalSpent.toLocaleString()}
+                        {formatIdr(totalSpent)}
                     </p>
                 </div>
                 <div>
@@ -386,7 +380,7 @@ function BudgetCard({ budget }: BudgetCardProps) {
                                 : "text-green-600"
                         }`}
                     >
-                        Rp {remainingAmount.toLocaleString()}
+                        {formatIdr(remainingAmount)}
                     </p>
                 </div>
             </div>

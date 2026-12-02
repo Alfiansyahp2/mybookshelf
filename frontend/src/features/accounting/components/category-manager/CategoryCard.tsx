@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { Edit, Trash2 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatIdr } from "@shared/utils/formatters";
 import type { ExpenseCategory } from "../../types/accounting";
 
 interface CategoryCardProps {
@@ -79,7 +80,7 @@ export default function CategoryCard({
                         )}
                     </span>
                     <span className="font-semibold text-darkBrown">
-                        Rp {category.monthly_budget.toLocaleString()}
+                        {formatIdr(category.monthly_budget)}
                     </span>
                 </div>
             )}
@@ -94,7 +95,7 @@ export default function CategoryCard({
                             )}
                         </span>
                         <span className="font-semibold text-darkBrown">
-                            Rp {category.total_expenses.toLocaleString()}
+                            {formatIdr(category.total_expenses)}
                         </span>
                     </div>
                     {category.monthly_budget && (

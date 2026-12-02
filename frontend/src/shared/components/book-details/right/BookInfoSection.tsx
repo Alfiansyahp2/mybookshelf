@@ -1,6 +1,11 @@
 import type { Book } from "@shared/types";
 import { useTranslation } from "react-i18next";
 import { BookOpen, ShoppingBag, MapPin } from "lucide-react";
+import {
+    formatCurrencyAmount,
+    formatLongDate,
+    formatShortDate,
+} from "@shared/utils/formatters";
 
 interface BookInfoSectionProps {
     book: Book;
@@ -140,11 +145,10 @@ export default function BookInfoSection({ book, c0, c1 }: BookInfoSectionProps) 
                                     className="font-medium"
                                     style={{ color: "#2a1a08" }}
                                 >
-                                    {new Date(book.purchaseDate).toLocaleDateString("id-ID", {
-                                        day: "numeric",
-                                        month: "long",
-                                        year: "numeric",
-                                    })}
+                                    {formatLongDate(
+                                        book.purchaseDate,
+                                        t("locale", "id-ID"),
+                                    )}
                                 </span>
                             </div>
                         )}
@@ -196,11 +200,10 @@ export default function BookInfoSection({ book, c0, c1 }: BookInfoSectionProps) 
                                         className="font-bold"
                                         style={{ color: "#2a1a08" }}
                                     >
-                                        {new Intl.NumberFormat("en-US", {
-                                            style: "currency",
-                                            currency: book.purchaseCurrency || "IDR",
-                                            minimumFractionDigits: 0,
-                                        }).format(book.purchasePrice)}
+                                        {formatCurrencyAmount(
+                                            book.purchasePrice,
+                                            book.purchaseCurrency || "IDR",
+                                        )}
                                     </span>
                                 </div>
                             )
@@ -231,8 +234,9 @@ export default function BookInfoSection({ book, c0, c1 }: BookInfoSectionProps) 
                                     {t("bookDetail.info.started", "Mulai membaca")}
                                 </span>
                                 <span className="font-medium" style={{ color: "#2a1a08" }}>
-                                    {new Date(book.startedDate).toLocaleDateString(
-                                        t("locale", "id-ID")
+                                    {formatShortDate(
+                                        book.startedDate,
+                                        t("locale", "id-ID"),
                                     )}
                                 </span>
                             </div>
@@ -243,8 +247,9 @@ export default function BookInfoSection({ book, c0, c1 }: BookInfoSectionProps) 
                                     {t("bookDetail.info.finished", "Selesai")}
                                 </span>
                                 <span className="font-medium" style={{ color: "#2a1a08" }}>
-                                    {new Date(book.finishedDate).toLocaleDateString(
-                                        t("locale", "id-ID")
+                                    {formatShortDate(
+                                        book.finishedDate,
+                                        t("locale", "id-ID"),
                                     )}
                                 </span>
                             </div>

@@ -1,6 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
-import { queryKeys } from "@shared/api/queryKeys";
 import {
+    syncAuthSessionUser,
     useAuthUser,
     useLogout,
     useUpdateProfile,
@@ -24,11 +24,7 @@ export function useLogin() {
         mutationFn: (credentials: LoginCredentials) =>
             authApi.login(credentials),
         onSuccess: (data) => {
-            if (data?.user) {
-                localStorage.setItem("user", JSON.stringify(data.user));
-                queryClient.setQueryData(queryKeys.auth.user(), data);
-            }
-            queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+            syncAuthSessionUser(queryClient, data);
         },
     });
 }
@@ -43,11 +39,7 @@ export function useRegister() {
         mutationFn: (credentials: RegisterCredentials) =>
             authApi.register(credentials),
         onSuccess: (data) => {
-            if (data?.user) {
-                localStorage.setItem("user", JSON.stringify(data.user));
-                queryClient.setQueryData(queryKeys.auth.user(), data);
-            }
-            queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+            syncAuthSessionUser(queryClient, data);
         },
     });
 }

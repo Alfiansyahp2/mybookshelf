@@ -2,6 +2,7 @@ import { useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { Award, Check, Target } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatNumber } from "@shared/utils/formatters";
 import type { YearlyStat } from "../hooks/useYearlyStats";
 
 interface YearlyTargetCardsProps {
@@ -211,7 +212,7 @@ export default function YearlyTargetCards({
                                 <div className="grid grid-cols-3 divide-x divide-walnut/15 dark:divide-walnut/25 py-2.5 px-1.5 bg-surfaceAlt/95">
                                     <div className="text-center px-1 min-w-0">
                                         <div className="text-sm sm:text-base font-serif font-bold text-ink tabular-nums">
-                                            {stat.pagesRead.toLocaleString()}
+                                            {formatNumber(stat.pagesRead)}
                                         </div>
                                         <div className="text-[9px] sm:text-[10px] text-walnut/80 dark:text-gold/85 mt-0.5 font-semibold uppercase tracking-normal whitespace-nowrap">
                                             {t(
@@ -222,7 +223,7 @@ export default function YearlyTargetCards({
                                     </div>
                                     <div className="text-center px-1 min-w-0">
                                         <div className="text-sm sm:text-base font-serif font-bold text-ink tabular-nums">
-                                            {stat.totalPages.toLocaleString()}
+                                            {formatNumber(stat.totalPages)}
                                         </div>
                                         <div className="text-[9px] sm:text-[10px] text-walnut/80 dark:text-gold/85 mt-0.5 font-semibold uppercase tracking-normal whitespace-nowrap">
                                             {t(

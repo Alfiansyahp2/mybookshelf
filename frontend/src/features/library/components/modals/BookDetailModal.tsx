@@ -16,6 +16,7 @@ import BookDetailRightPage, {
     type SessionTabProps,
 } from "@shared/components/book-details/BookDetailRightPage";
 import { useTranslation } from "react-i18next";
+import { getBookStatusConfig } from "@shared/constants/bookStatuses";
 
 interface BookDetailModalProps {
     book: Book | null;
@@ -25,47 +26,6 @@ interface BookDetailModalProps {
     onDelete?: (bookId: string) => void;
     renderSessionTab?: (props: SessionTabProps) => ReactNode;
 }
-
-const STATUS_CFG: Record<
-    string,
-    { labelKey: string; color: string; bg: string; border: string; dot: string }
-> = {
-    reading: {
-        labelKey: "status.reading",
-        color: "#065f46",
-        bg: "#d1fae5",
-        border: "#6ee7b7",
-        dot: "#10b981",
-    },
-    finished: {
-        labelKey: "status.finished",
-        color: "#1e40af",
-        bg: "#dbeafe",
-        border: "#93c5fd",
-        dot: "#3b82f6",
-    },
-    unread: {
-        labelKey: "status.unread",
-        color: "#374151",
-        bg: "#f3f4f6",
-        border: "#d1d5db",
-        dot: "#9ca3af",
-    },
-    wishlist: {
-        labelKey: "status.wishlist",
-        color: "#6b21a8",
-        bg: "#f3e8ff",
-        border: "#c4b5fd",
-        dot: "#a855f7",
-    },
-    borrowed: {
-        labelKey: "status.borrowed",
-        color: "#92400e",
-        bg: "#fef3c7",
-        border: "#fcd34d",
-        dot: "#f59e0b",
-    },
-};
 
 type RightTab = "progress" | "session" | "notes" | "info";
 
@@ -131,8 +91,8 @@ export default function BookDetailModal({
 
     if (!book) return null;
 
-    const baseCfg = STATUS_CFG[book.status] ?? STATUS_CFG["unread"];
-    const cfg = { ...baseCfg, label: t(baseCfg.labelKey) };
+    const baseCfg = getBookStatusConfig(book.status);
+    const cfg = { ...baseCfg, label: t(baseCfg.labelKey, baseCfg.defaultLabel) };
     const progress =
         book.pages && book.pages > 0
             ? Math.round(((book.currentPage || 0) / book.pages) * 100)

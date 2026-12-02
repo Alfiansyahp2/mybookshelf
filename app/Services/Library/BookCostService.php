@@ -10,21 +10,6 @@ use Illuminate\Database\Eloquent\Collection;
 
 class BookCostService
 {
-    private const INDONESIAN_MONTHS = [
-        'January' => 'Januari',
-        'February' => 'Februari',
-        'March' => 'Maret',
-        'April' => 'April',
-        'May' => 'Mei',
-        'June' => 'Juni',
-        'July' => 'Juli',
-        'August' => 'Agustus',
-        'September' => 'September',
-        'October' => 'Oktober',
-        'November' => 'November',
-        'December' => 'Desember',
-    ];
-
     public function __construct(
         private CurrencyRateService $currencyRateService
     ) {}
@@ -96,7 +81,7 @@ class BookCostService
         foreach ($books as $book) {
             $parsedDate = Carbon::parse($book->purchase_date);
             $monthKey = $parsedDate->format('Y-m');
-            $monthName = strtr($parsedDate->format('F Y'), self::INDONESIAN_MONTHS);
+            $monthName = $parsedDate->copy()->locale('id')->translatedFormat('F Y');
 
             if (! isset($purchaseHistory[$monthKey])) {
                 $purchaseHistory[$monthKey] = [

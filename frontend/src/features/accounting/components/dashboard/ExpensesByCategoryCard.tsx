@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { PieChart } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatIdr } from "@shared/utils/formatters";
 import type { ExpenseByCategory } from "../../types/accounting";
 
 interface ExpensesByCategoryCardProps {
@@ -29,7 +30,7 @@ function CategoryBar({ category, index, maxAmount }: CategoryBarProps) {
                 </div>
                 <div className="text-right">
                     <p className="font-semibold text-darkBrown leading-relaxed">
-                        Rp {category.total_amount.toLocaleString()}
+                        {formatIdr(category.total_amount)}
                     </p>
                     <p className="text-xs text-walnut/70 leading-relaxed">
                         {category.expense_count}{" "}

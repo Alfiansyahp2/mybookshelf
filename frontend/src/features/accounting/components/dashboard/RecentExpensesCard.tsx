@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { BarChart3 } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatCurrencyAmount, formatShortDate } from "@shared/utils/formatters";
 import type { Expense } from "../../types/accounting";
 
 interface RecentExpensesCardProps {
@@ -95,9 +96,10 @@ export default function RecentExpensesCard({
                                                 "Uncategorized",
                                             )}{" "}
                                         •{" "}
-                                        {new Date(
+                                        {formatShortDate(
                                             expense.expense_date,
-                                        ).toLocaleDateString()}
+                                            t("locale", "id-ID"),
+                                        )}
                                     </p>
                                 </div>
                                 <div className="text-right">
@@ -109,7 +111,10 @@ export default function RecentExpensesCard({
                                             color: "#4A3B2F",
                                         }}
                                     >
-                                        Rp {expense.amount.toLocaleString()}
+                                        {formatCurrencyAmount(
+                                            expense.amount,
+                                            expense.currency,
+                                        )}
                                     </p>
                                     <p
                                         style={{
