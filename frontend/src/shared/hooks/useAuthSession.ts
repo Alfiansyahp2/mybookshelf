@@ -57,6 +57,35 @@ export const authSessionApi = {
     async updatePassword(data: UpdatePasswordPayload): Promise<void> {
         await apiClient.put("/v1/user/password", data);
     },
+
+    async resendVerification(): Promise<{ sent?: boolean; verified?: boolean }> {
+        const response = await apiClient.post(
+            "/v1/auth/email/verification-notification",
+        );
+        return (response.data?.data || response.data || response) as {
+            sent?: boolean;
+            verified?: boolean;
+        };
+    },
+
+    async verifyEmail(
+        id: string,
+        hash: string,
+        queryString = "",
+    ): Promise<{ verified: boolean; user?: AuthUser }> {
+        const suffix = queryString.startsWith("?")
+            ? queryString
+            : queryString
+              ? `?${queryString}`
+              : "";
+        const response = await apiClient.get(
+            `/v1/auth/email/verify/${id}/${hash}${suffix}`,
+        );
+        return (response.data?.data || response.data || response) as {
+            verified: boolean;
+            user?: AuthUser;
+        };
+    },
 };
 
 /**
@@ -115,5 +144,47 @@ export function useUpdatePassword() {
     return useMutation({
         mutationFn: (data: UpdatePasswordPayload) =>
             authSessionApi.updatePassword(data),
+    });
+}
+
+/**
+ * Shared mutation to resend the authenticated user's verification email.
+ */
+export function useResendVerification() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: () => authSessionApi.resendVerification(),
+        onSuccess: (data) => {
+            if (data?.verified) {
+                queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+            }
+        },
+    });
+}
+
+/**
+ * Shared mutation to confirm a signed verification link via GET /v1/auth/email/verify/{id}/{hash}.
+ */
+export function useVerifyEmail() {
+    const queryClient = useQueryClient();
+
+    return useMutation({
+        mutationFn: ({
+            id,
+            hash,
+            queryString,
+        }: {
+            id: string;
+            hash: string;
+            queryString?: string;
+        }) => authSessionApi.verifyEmail(id, hash, queryString),
+        onSuccess: (data) => {
+            if (data?.user) {
+                syncAuthSessionUser(queryClient, { user: data.user });
+            } else {
+                queryClient.invalidateQueries({ queryKey: queryKeys.auth.all });
+            }
+        },
     });
 }

@@ -2,15 +2,16 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 import { devError } from "@shared/lib/logger";
 import { useBooks } from "@shared/hooks/useBooks";
+import { useNotifications } from "@shared/store/useNotificationStore";
 import {
     useCreateExpense,
     useUpdateExpense,
     useDeleteExpense,
     useUploadReceipt,
-} from "../../hooks/useExpenses";
-import { useExpenseCategories } from "../../hooks/useExpenseCategories";
-import { expensesApi } from "../../api/accounting.api";
-import type { Expense, ExpenseFormData } from "../../types/accounting";
+} from "@features/accounting/hooks/useExpenses";
+import { useExpenseCategories } from "@features/accounting/hooks/useExpenseCategories";
+import { expensesApi } from "@features/accounting/api/accounting.api";
+import type { Expense, ExpenseFormData } from "@features/accounting/types/accounting";
 import { createDefaultExpenseFormData } from "./types";
 
 interface UseExpenseModalFormParams {
@@ -170,7 +171,15 @@ export function useExpenseModalForm({
             devError("Error deleting expense:", error);
             const message =
                 error instanceof Error ? error.message : String(error);
-            alert("Gagal menghapus pengeluaran. " + message);
+            useNotifications.getState().addNotification({
+                title: t("common.error", "Gagal"),
+                message: t(
+                    "accounting.expense_modal.delete_error",
+                    "Gagal menghapus pengeluaran: {{message}}",
+                    { message },
+                ),
+                type: "warning",
+            });
         }
     };
 

@@ -4,7 +4,6 @@ namespace App\Http\Controllers\Api\V1\Reading;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\Reading\IndexReadingSessionRequest;
-use App\Http\Requests\Api\V1\Reading\PauseReadingSessionRequest;
 use App\Http\Requests\Api\V1\Reading\StoreReadingSessionRequest;
 use App\Http\Requests\Api\V1\Reading\UpdateReadingSessionRequest;
 use App\Http\Resources\Api\V1\Reading\ReadingSessionResource;
@@ -13,6 +12,12 @@ use App\Services\Reading\ReadingSessionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Gate;
 
+/**
+ * Standalone/manual reading-session endpoints (/api/v1/reading-sessions).
+ *
+ * The primary active reading timer & pause workflow uses the book-scoped
+ * BookReadingController endpoints (/api/v1/books/{book}/reading-sessions/*).
+ */
 class ReadingSessionController extends Controller
 {
     public function __construct(
@@ -64,28 +69,6 @@ class ReadingSessionController extends Controller
         return response()->success(
             new ReadingSessionResource($readingSession->load('book')),
             'Reading session retrieved successfully'
-        );
-    }
-
-    /**
-     * Pause or resume an active reading session.
-     */
-    public function pause(PauseReadingSessionRequest $request, ReadingSession $readingSession): JsonResponse
-    {
-        Gate::authorize('update', $readingSession);
-
-        try {
-            $updatedSession = $this->readingSessionService->togglePause(
-                $readingSession,
-                $request->validated('is_paused')
-            );
-        } catch (\InvalidArgumentException $e) {
-            return response()->error($e->getMessage(), null, 400);
-        }
-
-        return response()->success(
-            new ReadingSessionResource($updatedSession->load('book')),
-            'Reading session pause status updated'
         );
     }
 

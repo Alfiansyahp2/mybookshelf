@@ -1,7 +1,7 @@
 import { BookOpen, Calendar, FileText } from "lucide-react";
 import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import type { ReadingSession } from "../../api/readingSessions.api";
+import type { ReadingSession } from "@features/reading/api/readingSessions.api";
 import { formatDateTime, formatDuration, getMoodCfg } from "./sessionUtils";
 
 interface SessionCardProps {

@@ -25,6 +25,8 @@ describe("apiClient security & session hygiene", () => {
         expect(isPublicRoute("/book/abc")).toBe(true);
         expect(isPublicRoute("/login")).toBe(true);
         expect(isPublicRoute("/register")).toBe(true);
+        expect(isPublicRoute("/verify-email")).toBe(true);
+        expect(isPublicRoute("/email/verify/u1/hash1")).toBe(true);
 
         expect(isPublicRoute("/dashboard")).toBe(false);
         expect(isPublicRoute("/accounting")).toBe(false);

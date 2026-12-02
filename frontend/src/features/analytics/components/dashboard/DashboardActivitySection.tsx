@@ -2,10 +2,10 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen } from "lucide-react";
 import { Card, ContributionGraph } from "./DashboardWidgets";
-import { BRAND, fadeUp } from "../../constants/dashboardTheme";
+import { BRAND, fadeUp } from "@features/analytics/constants/dashboardTheme";
 import type { Book } from "@shared/types";
-import type { StatisticsDailyActivity } from "../../api/statistics.api";
-import type { DashboardStats } from "../../hooks/useDashboardStats";
+import type { StatisticsDailyActivity } from "@features/analytics/api/statistics.api";
+import type { DashboardStats } from "@features/analytics/hooks/useDashboardStats";
 import { useTranslation } from "react-i18next";
 import { formatMonthName } from "@shared/utils/formatters";
 

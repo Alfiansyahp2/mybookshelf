@@ -133,6 +133,7 @@ class Phase6ObservabilityAndMatrixTest extends TestCase
             'books index' => ['GET', '/api/v1/books'],
             'books store' => ['POST', '/api/v1/books'],
             'books purchase history' => ['GET', '/api/v1/books/purchase-history'],
+            'books wishlist summary' => ['GET', '/api/v1/books/wishlist-summary'],
             'shelves index' => ['GET', '/api/v1/shelves'],
             'shelves layout' => ['PUT', '/api/v1/shelves/layout'],
             'collections index' => ['GET', '/api/v1/collections'],

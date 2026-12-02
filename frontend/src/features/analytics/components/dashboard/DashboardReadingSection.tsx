@@ -13,7 +13,7 @@ import {
     fadeUp,
     type DashboardBookSummary,
     type DashboardTopReadBook,
-} from "../../constants/dashboardTheme";
+} from "@features/analytics/constants/dashboardTheme";
 import { useTranslation } from "react-i18next";
 import { useState } from "react";
 

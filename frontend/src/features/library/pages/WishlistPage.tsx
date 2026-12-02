@@ -4,10 +4,15 @@ import { motion } from "framer-motion";
 import { useTranslation } from "react-i18next";
 import { Plus, List, LayoutGrid } from "lucide-react";
 import BookLoader from "@shared/components/ui/BookLoader";
+import Pagination from "@shared/components/ui/Pagination";
 import SEO from "@shared/components/ui/SEO";
 import BookmarkHeart from "@shared/components/icons/BookmarkHeart";
 import type { Book } from "@shared/types";
-import { useBooks, useStartReading } from "@shared/hooks/useBooks";
+import {
+    useBooks,
+    useStartReading,
+    useWishlistSummary,
+} from "@shared/hooks/useBooks";
 import { useBookstore } from "@shared/store/useBookstore";
 import AddWishlistBookModal from "../components/modals/AddWishlistBookModal";
 import WishlistCard from "../components/wishlist/WishlistCard";
@@ -17,51 +22,24 @@ export default function WishlistPage() {
     const navigate = useNavigate();
     const { toggleBookDetail, setSelectedBookId } = useBookstore();
     const [viewMode, setViewMode] = useState<"list" | "grid">("list");
+    const [page, setPage] = useState(1);
     const [isAddBookModalOpen, setIsAddBookModalOpen] = useState(false);
 
     const { data: wishlistResponse, isLoading } = useBooks({
         status: "wishlist",
-        per_page: 500,
+        per_page: 24,
+        page,
     });
+    const { data: wishlistSummary } = useWishlistSummary();
     const startReadingMutation = useStartReading();
 
     const wishlistBooks = wishlistResponse?.data?.data || [];
     const meta = wishlistResponse?.data?.meta;
 
-    const totalWishlist = meta?.total ?? wishlistBooks.length;
-
-    const genresCount = wishlistBooks.reduce<Record<string, number>>(
-        (acc, book: Book) => {
-            if (book.genre) {
-                book.genre
-                    .split(",")
-                    .map((g: string) => g.trim())
-                    .forEach((g: string) => {
-                        if (g) acc[g] = (acc[g] || 0) + 1;
-                    });
-            }
-            return acc;
-        },
-        {},
-    );
-    const topGenre =
-        Object.keys(genresCount).sort(
-            (a, b) => genresCount[b] - genresCount[a],
-        )[0] || "-";
-
-    const authorsCount = wishlistBooks.reduce<Record<string, number>>(
-        (acc, book: Book) => {
-            if (book.author) {
-                acc[book.author] = (acc[book.author] || 0) + 1;
-            }
-            return acc;
-        },
-        {},
-    );
-    const topAuthor =
-        Object.keys(authorsCount).sort(
-            (a, b) => authorsCount[b] - authorsCount[a],
-        )[0] || "-";
+    const totalWishlist =
+        wishlistSummary?.total ?? meta?.total ?? wishlistBooks.length;
+    const topGenre = wishlistSummary?.top_genre || "-";
+    const topAuthor = wishlistSummary?.top_author || "-";
 
     const handleStartReading = (bookId: string) => {
         startReadingMutation.mutate(bookId);
@@ -246,6 +224,15 @@ export default function WishlistPage() {
                                 />
                             ))}
                         </div>
+                        {(meta?.last_page ?? 1) > 1 && (
+                            <div className="mt-6 flex justify-center">
+                                <Pagination
+                                    currentPage={meta?.current_page ?? page}
+                                    totalPages={meta?.last_page ?? 1}
+                                    onPageChange={setPage}
+                                />
+                            </div>
+                        )}
                     </motion.div>
                 )}
 

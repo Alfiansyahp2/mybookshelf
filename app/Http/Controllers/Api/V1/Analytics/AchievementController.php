@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1\Analytics;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Api\V1\Analytics\IndexAchievementRequest;
 use App\Http\Resources\Api\V1\Analytics\AchievementResource;
 use App\Services\Analytics\AchievementService;
 use Illuminate\Http\JsonResponse;
@@ -17,9 +18,12 @@ class AchievementController extends Controller
     /**
      * Display a listing of achievements with the authenticated user's progress.
      */
-    public function index(Request $request): JsonResponse
+    public function index(IndexAchievementRequest $request): JsonResponse
     {
-        $achievements = $this->achievementService->listForUser($request->user());
+        $achievements = $this->achievementService->listForUser(
+            $request->user(),
+            $request->validated()
+        );
 
         return response()->success(
             AchievementResource::collection($achievements),

@@ -2,7 +2,8 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, BookOpen } from "lucide-react";
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { useCreateBook } from "../../hooks/useBooks";
+import { useCreateBook } from "@shared/hooks/useBooks";
+import { useNotifications } from "@shared/store/useNotificationStore";
 import BookBasicInfoInput from "../book-form/BookBasicInfoInput";
 import BookAppearanceInput from "../book-form/BookAppearanceInput";
 import BookPurchaseInput from "../book-form/BookPurchaseInput";
@@ -81,7 +82,14 @@ export default function AddBookModal({
         e.preventDefault();
 
         if (!shelfId && formData.status !== "wishlist") {
-            alert(t("add_book.alert_shelf", "Pilih rak terlebih dahulu!"));
+            useNotifications.getState().addNotification({
+                title: t("add_book.shelf_required_title", "Rak belum dipilih"),
+                message: t(
+                    "add_book.alert_shelf",
+                    "Pilih rak terlebih dahulu!",
+                ),
+                type: "warning",
+            });
             return;
         }
 

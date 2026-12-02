@@ -2,6 +2,18 @@ import type { AuthUser } from "@shared/types/api";
 
 export const AUTH_USER_STORAGE_KEY = "user";
 
+export const APP_STORAGE_KEYS = [
+    AUTH_USER_STORAGE_KEY,
+    "theme",
+    "app_palette",
+    "app_light_palette",
+    "app_dark_palette",
+    "mybookshelf_lighting",
+    "mybookshelf_notifications",
+    "clock_format",
+    "clock_timezone",
+] as const;
+
 /**
  * Read the cached authenticated user snapshot from localStorage.
  */
@@ -33,4 +45,14 @@ export function setStoredAuthUser(user: AuthUser): void {
 export function clearStoredAuthUser(): void {
     if (typeof window === "undefined") return;
     localStorage.removeItem(AUTH_USER_STORAGE_KEY);
+}
+
+/**
+ * Remove only application-owned keys from localStorage without wiping unrelated domain data.
+ */
+export function clearAppStorage(): void {
+    if (typeof window === "undefined") return;
+    for (const key of APP_STORAGE_KEYS) {
+        localStorage.removeItem(key);
+    }
 }

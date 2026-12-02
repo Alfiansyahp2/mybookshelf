@@ -13,6 +13,9 @@ const LandingBookDetailPage = lazy(
     () => import("@features/landing/pages/LandingBookDetailPage"),
 );
 const LoginPage = lazy(() => import("@features/auth/pages/LoginPage"));
+const VerifyEmailPage = lazy(
+    () => import("@features/auth/pages/VerifyEmailPage"),
+);
 const DashboardPage = lazy(
     () => import("@features/analytics/pages/DashboardPage"),
 );
@@ -95,6 +98,14 @@ export function AppRoutes() {
             />
             <Route path="/login" element={wrapRoute(<LoginPage />)} />
             <Route path="/register" element={wrapRoute(<LoginPage />)} />
+            <Route
+                path="/verify-email"
+                element={wrapRoute(<VerifyEmailPage />)}
+            />
+            <Route
+                path="/email/verify/:id/:hash"
+                element={wrapRoute(<VerifyEmailPage />)}
+            />
 
             {/* App / Protected Routes */}
             <Route

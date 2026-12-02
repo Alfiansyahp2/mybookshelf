@@ -12,7 +12,7 @@ import {
 import type {
     BookReadingSessionsResponse,
     ReadingSession,
-} from "../../api/readingSessions.api";
+} from "@features/reading/api/readingSessions.api";
 import { formatDateTime, formatDuration } from "./sessionUtils";
 
 interface ReadingSessionsModalProps {

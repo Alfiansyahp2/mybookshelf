@@ -12,8 +12,8 @@ import {
     Bar,
 } from "recharts";
 import { Card, ChartTooltip } from "./DashboardWidgets";
-import { BRAND, fadeUp } from "../../constants/dashboardTheme";
-import type { DashboardStats } from "../../hooks/useDashboardStats";
+import { BRAND, fadeUp } from "@features/analytics/constants/dashboardTheme";
+import type { DashboardStats } from "@features/analytics/hooks/useDashboardStats";
 import { BOOK_GENRES } from "@shared/constants/genres";
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";

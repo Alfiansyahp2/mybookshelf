@@ -28,6 +28,7 @@ export const queryKeys = {
             filters ? ([...queryKeys.books.all, filters] as const) : queryKeys.books.all,
         detail: (id: string) => [...queryKeys.books.all, id] as const,
         timeline: (id: string) => [...queryKeys.books.all, id, "timeline"] as const,
+        wishlistSummary: () => [...queryKeys.books.all, "wishlist-summary"] as const,
         purchaseHistory: (months?: number) =>
             months !== undefined
                 ? (["books", "purchase-history", months] as const)

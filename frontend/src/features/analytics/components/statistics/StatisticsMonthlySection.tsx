@@ -8,7 +8,7 @@ import {
     ResponsiveContainer,
 } from "recharts";
 import { useTranslation } from "react-i18next";
-import type { StatisticsTopReadBook } from "../../api/statistics.api";
+import type { StatisticsTopReadBook } from "@features/analytics/api/statistics.api";
 
 interface MonthlyChartItem {
     month: string;

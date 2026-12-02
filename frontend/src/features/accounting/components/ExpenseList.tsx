@@ -4,6 +4,7 @@ import { Receipt } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { devError } from "@shared/lib/logger";
 import BookLoader from "@shared/components/ui/BookLoader";
+import { useNotifications } from "@shared/store/useNotificationStore";
 import { useExpenses, useDeleteExpense } from "../hooks/useExpenses";
 import { useExpenseCategories } from "../hooks/useExpenseCategories";
 import type { Expense, ExpenseFilters } from "../types/accounting";
@@ -59,7 +60,15 @@ export default function ExpenseList({
             devError("Error deleting expense:", error);
             const message =
                 error instanceof Error ? error.message : String(error);
-            alert("Gagal menghapus pengeluaran. " + message);
+            useNotifications.getState().addNotification({
+                title: t("common.error", "Gagal"),
+                message: t(
+                    "accounting.expense_list.delete_error",
+                    "Gagal menghapus pengeluaran: {{message}}",
+                    { message },
+                ),
+                type: "warning",
+            });
         } finally {
             setExpenseToDelete(null);
         }

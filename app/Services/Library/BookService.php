@@ -543,4 +543,46 @@ class BookService
 
         return $book;
     }
+
+    /**
+     * Aggregate lightweight wishlist metrics (total count, top genre, top author) without loading full rows.
+     *
+     * @return array{total: int, top_genre: ?string, top_author: ?string}
+     */
+    public function getWishlistSummary(string $userId): array
+    {
+        $wishlistRows = Book::query()
+            ->where('user_id', $userId)
+            ->where('status', 'wishlist')
+            ->get(['author', 'genre']);
+
+        $genreCounts = [];
+        $authorCounts = [];
+
+        foreach ($wishlistRows as $row) {
+            $rawGenreList = trim((string) $row->genre);
+            if ($rawGenreList !== '') {
+                foreach (explode(',', $rawGenreList) as $rawGenre) {
+                    $genre = trim($rawGenre);
+                    if ($genre !== '') {
+                        $genreCounts[$genre] = ($genreCounts[$genre] ?? 0) + 1;
+                    }
+                }
+            }
+
+            $author = trim((string) $row->author);
+            if ($author !== '') {
+                $authorCounts[$author] = ($authorCounts[$author] ?? 0) + 1;
+            }
+        }
+
+        arsort($genreCounts);
+        arsort($authorCounts);
+
+        return [
+            'total' => $wishlistRows->count(),
+            'top_genre' => array_key_first($genreCounts),
+            'top_author' => array_key_first($authorCounts),
+        ];
+    }
 }

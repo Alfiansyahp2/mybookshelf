@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Route;
 Route::middleware(['auth:sanctum', 'throttle:api'])->prefix('v1')->group(function () {
     // Must stay before apiResource('books') to avoid matching {book}
     Route::get('books/purchase-history', [BookCostController::class, 'purchaseHistory']);
+    Route::get('books/wishlist-summary', [BookController::class, 'wishlistSummary']);
 
     Route::apiResource('books', BookController::class)->whereUuid('book');
 

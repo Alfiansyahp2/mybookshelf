@@ -1,8 +1,8 @@
 import { motion } from "framer-motion";
 import { Target, Award } from "lucide-react";
 import { Card } from "./DashboardWidgets";
-import { BRAND, fadeUp } from "../../constants/dashboardTheme";
-import type { DashboardStats } from "../../hooks/useDashboardStats";
+import { BRAND, fadeUp } from "@features/analytics/constants/dashboardTheme";
+import type { DashboardStats } from "@features/analytics/hooks/useDashboardStats";
 import { useTranslation } from "react-i18next";
 
 interface DashboardGoalsSectionProps {

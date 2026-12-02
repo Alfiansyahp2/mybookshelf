@@ -1,7 +1,7 @@
 import { BookOpen } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useTranslation } from "react-i18next";
-import type { ReadingSession } from "../../api/readingSessions.api";
+import type { ReadingSession } from "@features/reading/api/readingSessions.api";
 import SessionCard from "./SessionCard";
 import SessionStatsSummary, { type SessionStats } from "./SessionStatsSummary";
 

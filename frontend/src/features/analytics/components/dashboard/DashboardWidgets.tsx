@@ -4,9 +4,9 @@ import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatMonthName } from "@shared/utils/formatters";
-import { BRAND } from "../../constants/dashboardTheme";
+import { BRAND } from "@features/analytics/constants/dashboardTheme";
 import type { Book } from "@shared/types";
-import type { StatisticsDailyActivity } from "../../api/statistics.api";
+import type { StatisticsDailyActivity } from "@features/analytics/api/statistics.api";
 
 interface ActivitySquare {
     date: string;

@@ -5,6 +5,7 @@ namespace App\Console\Commands;
 use App\Models\Book;
 use App\Services\Accounting\ExpenseService;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Collection;
 
 class SyncBookExpensesCommand extends Command
 {
@@ -29,16 +30,19 @@ class SyncBookExpensesCommand extends Command
     {
         $this->info('Starting book expenses synchronization...');
 
-        $books = Book::whereNotNull('purchase_price')
-            ->where('purchase_price', '>', 0)
-            ->get();
-
         $count = 0;
-        foreach ($books as $book) {
-            if ($expenseService->syncFromBook($book, 'Di-sync otomatis dari buku lama.') !== null) {
-                $count++;
-            }
-        }
+
+        Book::query()
+            ->whereNotNull('purchase_price')
+            ->where('purchase_price', '>', 0)
+            ->orderBy('id')
+            ->chunkById(200, function (Collection $books) use ($expenseService, &$count): void {
+                foreach ($books as $book) {
+                    if ($expenseService->syncFromBook($book, 'Di-sync otomatis dari buku lama.') !== null) {
+                        $count++;
+                    }
+                }
+            });
 
         $this->info("Successfully synced {$count} books into Accounting Expenses.");
 

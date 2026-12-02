@@ -1,7 +1,7 @@
 import { BookOpen, Clock, FileText, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { formatIdr, formatNumber } from "@shared/utils/formatters";
-import type { StatisticsOverview, StatisticsPurchases, StatisticsReadingTime } from "../../api/statistics.api";
+import type { StatisticsOverview, StatisticsPurchases, StatisticsReadingTime } from "@features/analytics/api/statistics.api";
 
 interface StatisticsOverviewCardsProps {
     overview?: StatisticsOverview;

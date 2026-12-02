@@ -9,6 +9,12 @@ import type {
     TimelineEvent,
 } from "@shared/types";
 
+export interface WishlistSummary {
+    total: number;
+    top_genre: string | null;
+    top_author: string | null;
+}
+
 export interface BooksListResponse {
     data: {
         data: Book[];
@@ -439,5 +445,16 @@ export const booksApi = {
             message: "Timeline retrieved successfully",
             data: response.data || [],
         };
+    },
+
+    async getWishlistSummary(signal?: AbortSignal): Promise<WishlistSummary> {
+        const response = await apiClient.get(
+            "/v1/books/wishlist-summary",
+            undefined,
+            signal,
+        );
+        return (response.data?.data ||
+            response.data ||
+            response) as WishlistSummary;
     },
 };

@@ -10,8 +10,18 @@ const LARAVEL_ORIGIN_URL = API_BASE_URL.replace(/\/api\/?$/, "");
 
 const REQUEST_TIMEOUT_MS = 20_000;
 
-const PUBLIC_EXACT_ROUTES = new Set(["/", "/landing", "/login", "/register"]);
-const PUBLIC_PREFIX_ROUTES = ["/landing/book/", "/book/"];
+const PUBLIC_EXACT_ROUTES = new Set([
+    "/",
+    "/landing",
+    "/login",
+    "/register",
+    "/verify-email",
+]);
+const PUBLIC_PREFIX_ROUTES = [
+    "/landing/book/",
+    "/book/",
+    "/email/verify/",
+];
 
 export function isPublicRoute(pathname: string): boolean {
     if (PUBLIC_EXACT_ROUTES.has(pathname)) {
