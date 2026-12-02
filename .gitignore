@@ -72,10 +72,14 @@ lerna-debug.log*
 # Composer
 composer.phar
 
-# PHP tools
+# PHP tools & IDE helper stubs
 .phpactor.json
 .phpcs.cache
 .phpunit.result.cache
+/_ide_helper.php
+/_ide_helper_models.php
+/_ide_helper_macros.php
+/.phpstorm.meta.php
 
 # ===================
 # IDE & Editor

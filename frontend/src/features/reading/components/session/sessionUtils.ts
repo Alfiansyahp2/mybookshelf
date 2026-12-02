@@ -1,4 +1,5 @@
 import type { TFunction } from "i18next";
+import { formatDateTime as formatSharedDateTime } from "@shared/utils/formatters";
 
 export function formatDuration(seconds: number | null): string {
     if (!seconds) return "—";
@@ -11,13 +12,7 @@ export function formatDuration(seconds: number | null): string {
 }
 
 export function formatDateTime(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-    });
+    return formatSharedDateTime(dateStr, "id-ID");
 }
 
 export function formatHHMMSS(secs: number): string {

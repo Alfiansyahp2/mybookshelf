@@ -351,3 +351,16 @@ export function useBookTimeline(id: string) {
         enabled: !!id && isAuthenticated,
     });
 }
+
+/**
+ * Hook to fetch aggregated wishlist counts and top genre/author summary.
+ */
+export function useWishlistSummary() {
+    const { data: authData } = useAuthUser();
+    const isAuthenticated = !!authData?.user;
+    return useQuery({
+        queryKey: queryKeys.books.wishlistSummary(),
+        queryFn: ({ signal }) => booksApi.getWishlistSummary(signal),
+        enabled: isAuthenticated,
+    });
+}

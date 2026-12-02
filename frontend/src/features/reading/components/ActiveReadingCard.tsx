@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { CheckCircle2, ChevronRight, Minus, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatNumber } from "@shared/utils/formatters";
 import type { Book } from "@shared/types";
 
 interface ActiveReadingCardProps {
@@ -109,9 +110,9 @@ export default function ActiveReadingCard({
                 <div>
                     <div className="flex items-center justify-between text-[11px] mb-1 gap-2">
                         <span className="font-semibold text-ink tabular-nums">
-                            {currentPage.toLocaleString()}
+                            {formatNumber(currentPage)}
                             {totalPages > 0
-                                ? ` / ${totalPages.toLocaleString()}`
+                                ? ` / ${formatNumber(totalPages)}`
                                 : ""}{" "}
                             <span className="font-normal text-walnut/70 dark:text-cream/55">
                                 {t("reading.pages_unit", "hal")}

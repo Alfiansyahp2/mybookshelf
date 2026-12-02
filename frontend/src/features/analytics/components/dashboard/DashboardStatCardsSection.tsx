@@ -9,10 +9,11 @@ import {
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Card } from "./DashboardWidgets";
-import { fadeUp } from "../../constants/dashboardTheme";
+import { fadeUp } from "@features/analytics/constants/dashboardTheme";
 import { useAccountingOverview } from "@shared/hooks/useAccountingOverview";
-import type { DashboardStats } from "../../hooks/useDashboardStats";
+import type { DashboardStats } from "@features/analytics/hooks/useDashboardStats";
 import { useTranslation } from "react-i18next";
+import { formatIdr } from "@shared/utils/formatters";
 
 interface DashboardStatCardsSectionProps {
     stats: DashboardStats;
@@ -27,7 +28,7 @@ export default function DashboardStatCardsSection({
         period: "month",
     });
     const totalExpenses =
-        accountingOverview?.summary?.formatted_total || "Rp 0";
+        accountingOverview?.summary?.formatted_total || formatIdr(0);
 
     const kpis = [
         {

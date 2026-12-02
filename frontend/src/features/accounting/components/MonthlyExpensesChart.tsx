@@ -15,6 +15,7 @@ import {
 } from "../hooks/usePurchaseHistory";
 import { useTranslation } from "react-i18next";
 import BookLoader from "@shared/components/ui/BookLoader";
+import { formatIdr, formatMonthName } from "@shared/utils/formatters";
 
 type PurchaseData = PurchaseHistoryData & {
     shortMonth?: string;
@@ -28,16 +29,6 @@ interface ChartTooltipProps {
 interface PurchaseHistoryChartProps {
     months?: number;
 }
-
-// Format currency for display
-const formatCurrency = (amount: number): string => {
-    return new Intl.NumberFormat("id-ID", {
-        style: "currency",
-        currency: "IDR",
-        minimumFractionDigits: 0,
-        maximumFractionDigits: 0,
-    }).format(amount);
-};
 
 // Custom tooltip component
 const CustomTooltip = ({ active, payload }: ChartTooltipProps) => {
@@ -70,7 +61,7 @@ const CustomTooltip = ({ active, payload }: ChartTooltipProps) => {
             </p>
             <p className="text-xs font-medium text-walnut/80">
                 {t("accounting.purchase_chart.avg", "Avg:")}{" "}
-                <span className="font-semibold text-walnut">{formatCurrency(data.average_price)}</span>
+                <span className="font-semibold text-walnut">{formatIdr(data.average_price)}</span>
             </p>
         </div>
     );
@@ -95,10 +86,7 @@ export default function PurchaseHistoryChart({
         const data = purchaseHistory.data.map((item) => ({
             ...item,
             // Use short month name for x-axis
-            shortMonth: new Date(item.month + "-01").toLocaleDateString(
-                "id-ID",
-                { month: "short" },
-            ),
+            shortMonth: formatMonthName(item.month + "-01", "short", "id-ID"),
         }));
 
         return data;
@@ -224,7 +212,7 @@ export default function PurchaseHistoryChart({
                                     )}
                                 </p>
                                 <p className="font-semibold text-darkBrown leading-relaxed">
-                                    {formatCurrency(statistics.avg)}
+                                    {formatIdr(statistics.avg)}
                                 </p>
                             </div>
                             <div
@@ -313,7 +301,7 @@ export default function PurchaseHistoryChart({
                                 )}
                             </p>
                             <p className="font-semibold text-darkBrown leading-relaxed">
-                                {formatCurrency(statistics.max)}
+                                {formatIdr(statistics.max)}
                             </p>
                         </div>
                         <div className="text-center">
@@ -324,7 +312,7 @@ export default function PurchaseHistoryChart({
                                 )}
                             </p>
                             <p className="font-semibold text-darkBrown leading-relaxed">
-                                {formatCurrency(statistics.min)}
+                                {formatIdr(statistics.min)}
                             </p>
                         </div>
                         <div className="text-center">
@@ -335,7 +323,7 @@ export default function PurchaseHistoryChart({
                                 )}
                             </p>
                             <p className="font-semibold text-darkBrown leading-relaxed">
-                                {formatCurrency(statistics.avg)}
+                                {formatIdr(statistics.avg)}
                             </p>
                         </div>
                         <div className="text-center">

@@ -14,46 +14,6 @@ export const THICKNESS_PX: Record<string, number> = {
     thick: 38,
 };
 
-export interface StatusConfig {
-    dot: string;
-    bg: string;
-    text: string;
-    defaultLabel: string;
-}
-
-export const STATUS_CFG: Record<string, StatusConfig> = {
-    reading: {
-        dot: "#22c55e",
-        bg: "#dcfce7",
-        text: "#166534",
-        defaultLabel: "Sedang Dibaca",
-    },
-    finished: {
-        dot: "#3b82f6",
-        bg: "#dbeafe",
-        text: "#1e40af",
-        defaultLabel: "Selesai",
-    },
-    unread: {
-        dot: "#94a3b8",
-        bg: "#f1f5f9",
-        text: "#475569",
-        defaultLabel: "Belum Dibaca",
-    },
-    wishlist: {
-        dot: "#a855f7",
-        bg: "#f3e8ff",
-        text: "#6b21a8",
-        defaultLabel: "Wishlist",
-    },
-    borrowed: {
-        dot: "#f59e0b",
-        bg: "#fef3c7",
-        text: "#92400e",
-        defaultLabel: "Dipinjam",
-    },
-};
-
 export const DEFAULT_SPINE_COLORS = ["#8B7355", "#6B5344", "#5C4532"] as const;
 
 /**

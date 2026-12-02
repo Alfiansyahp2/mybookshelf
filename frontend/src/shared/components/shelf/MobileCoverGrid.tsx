@@ -1,4 +1,3 @@
-import React from "react";
 import { motion } from "framer-motion";
 import { Star, Plus, Clock, CheckCircle2, Bookmark, ArrowUpRight, type LucideIcon } from "lucide-react";
 import type { Book, Shelf as ShelfType } from "@shared/types";

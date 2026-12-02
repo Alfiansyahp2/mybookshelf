@@ -5,10 +5,11 @@ import {
     useEndReadingSession,
     useBookReadingSessions,
     usePauseReadingSession,
-} from "../../hooks/useReadingSessions";
+} from "@features/reading/hooks/useReadingSessions";
 import { formatHHMMSS } from "./sessionUtils";
 import type { SessionStats } from "./SessionStatsSummary";
 import { devError } from "@shared/lib/logger";
+import { useNotifications } from "@shared/store/useNotificationStore";
 
 interface UseReadingSessionTimerProps {
     book: Book;
@@ -167,9 +168,11 @@ export function useReadingSessionTimer({
 
     const handleSaveEnd = async () => {
         if (endPage < startingPage) {
-            alert(
-                `Halaman akhir tidak boleh lebih kecil dari halaman awal (${startingPage})`,
-            );
+            useNotifications.getState().addNotification({
+                title: "Halaman Tidak Valid",
+                message: `Halaman akhir tidak boleh lebih kecil dari halaman awal (${startingPage})`,
+                type: "warning",
+            });
             return;
         }
         try {

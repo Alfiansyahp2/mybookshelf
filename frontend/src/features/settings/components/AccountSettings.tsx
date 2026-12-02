@@ -1,10 +1,13 @@
 import { useState, useEffect } from "react";
+import type { AxiosError } from "axios";
 import { motion } from "framer-motion";
-import { User, Key, Save } from "lucide-react";
+import { User, Key, Save, CheckCircle2, MailWarning } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { devError } from "@shared/lib/logger";
+import { useNotifications } from "@shared/store/useNotificationStore";
 import {
     useAuthUser,
+    useResendVerification,
     useUpdateProfile,
     useUpdatePassword,
 } from "@shared/hooks/useAuthSession";
@@ -13,9 +16,11 @@ export default function AccountSettings() {
     const { t } = useTranslation();
     const { data: authData } = useAuthUser();
     const authUser = authData?.user;
+    const addNotification = useNotifications((s) => s.addNotification);
 
     const updateProfile = useUpdateProfile();
     const updatePassword = useUpdatePassword();
+    const resendVerification = useResendVerification();
 
     const [user, setUser] = useState({
         name: "User Name",
@@ -48,33 +53,66 @@ export default function AccountSettings() {
             { name: user.name, email: user.email },
             {
                 onSuccess: () =>
-                    alert(
-                        t(
+                    addNotification({
+                        title: t("common.success", "Berhasil"),
+                        message: t(
                             "settings.account.profile_success",
                             "Profile updated successfully!",
                         ),
-                    ),
+                        type: "success",
+                    }),
                 onError: () =>
-                    alert(
-                        t(
+                    addNotification({
+                        title: t("common.error", "Gagal"),
+                        message: t(
                             "settings.account.profile_error",
                             "Failed to update profile.",
                         ),
-                    ),
+                        type: "warning",
+                    }),
             },
         );
+    };
+
+    const handleResendVerification = () => {
+        resendVerification.mutate(undefined, {
+            onSuccess: () =>
+                addNotification({
+                    title: t("auth.verify.resent_title", "Tautan Terkirim"),
+                    message: t(
+                        "auth.verify.resent_desc",
+                        "Email verifikasi berhasil dikirim. Silakan cek kotak masuk kamu.",
+                    ),
+                    type: "success",
+                }),
+            onError: (err) => {
+                const axiosErr = err as AxiosError<{ message?: string }>;
+                addNotification({
+                    title: t("common.error", "Gagal"),
+                    message:
+                        axiosErr.response?.data?.message ||
+                        t(
+                            "auth.verify.resend_failed",
+                            "Gagal mengirim ulang email verifikasi.",
+                        ),
+                    type: "warning",
+                });
+            },
+        });
     };
 
     const handlePasswordSubmit = (e: React.FormEvent) => {
         e.preventDefault();
         updatePassword.mutate(passwordForm, {
             onSuccess: () => {
-                alert(
-                    t(
+                addNotification({
+                    title: t("common.success", "Berhasil"),
+                    message: t(
                         "settings.account.password_success",
                         "Password updated successfully!",
                     ),
-                );
+                    type: "success",
+                });
                 setPasswordForm({
                     current_password: "",
                     password: "",
@@ -82,12 +120,14 @@ export default function AccountSettings() {
                 });
             },
             onError: (err) => {
-                alert(
-                    t(
+                addNotification({
+                    title: t("common.error", "Gagal"),
+                    message: t(
                         "settings.account.password_error",
                         "Failed to update password. Check your current password.",
                     ),
-                );
+                    type: "warning",
+                });
                 devError("Failed to update password:", err);
             },
         });
@@ -119,12 +159,35 @@ export default function AccountSettings() {
                         />
                     </div>
                     <div>
-                        <label className="block text-sm font-medium text-walnut dark:text-gold mb-2">
-                            {t(
-                                "settings.account.email_address",
-                                "Email Address",
-                            )}
-                        </label>
+                        <div className="flex items-center justify-between gap-2 mb-2">
+                            <label className="block text-sm font-medium text-walnut dark:text-gold">
+                                {t(
+                                    "settings.account.email_address",
+                                    "Email Address",
+                                )}
+                            </label>
+                            {authUser?.email_verified_at ? (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300">
+                                    <CheckCircle2 className="w-3.5 h-3.5" />
+                                    {t("auth.verify.verified", "Terverifikasi")}
+                                </span>
+                            ) : authUser ? (
+                                <button
+                                    type="button"
+                                    onClick={handleResendVerification}
+                                    disabled={resendVerification.isPending}
+                                    className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-800 hover:bg-amber-200 dark:bg-amber-900/30 dark:text-amber-300 transition-colors disabled:opacity-50"
+                                >
+                                    <MailWarning className="w-3.5 h-3.5" />
+                                    {resendVerification.isPending
+                                        ? t("auth.verify.sending", "Mengirim...")
+                                        : t(
+                                              "auth.verify.resend_short",
+                                              "Belum Terverifikasi · Kirim Ulang",
+                                          )}
+                                </button>
+                            ) : null}
+                        </div>
                         <input
                             type="email"
                             value={user.email}

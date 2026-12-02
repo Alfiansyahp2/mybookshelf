@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useTranslation } from "react-i18next";
 
 import { useAuthUser, useLogout } from "@shared/hooks/useAuthSession";
+import { clearAppStorage, clearStoredAuthUser } from "@shared/lib/authStorage";
 import { useQueryClient } from "@tanstack/react-query";
 import {
     User,
@@ -69,7 +70,7 @@ export default function Settings() {
         try {
             await logout.mutateAsync();
         } finally {
-            localStorage.removeItem("user");
+            clearStoredAuthUser();
             queryClient.clear();
             window.location.href = "/login";
         }
@@ -94,7 +95,8 @@ export default function Settings() {
 
     const handleClearData = () => {
         if (confirm(t("settings.confirm_clear"))) {
-            localStorage.clear();
+            clearAppStorage();
+            queryClient.clear();
             window.location.reload();
         }
     };

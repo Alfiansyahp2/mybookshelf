@@ -1,7 +1,7 @@
 import { Clock, BookOpen, Activity, ChevronUp, ChevronDown, Play, Pause, Check, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Book } from "@shared/types";
-import type { ReadingSession } from "../../api/readingSessions.api";
+import type { ReadingSession } from "@features/reading/api/readingSessions.api";
 import { formatHHMMSS } from "./sessionUtils";
 
 interface SessionTimerCardProps {

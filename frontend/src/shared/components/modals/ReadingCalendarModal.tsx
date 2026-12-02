@@ -3,6 +3,12 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, ChevronDown, BookOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import {
+    formatFullDate,
+    formatMonthName,
+    formatMonthYear,
+    formatWeekdayShort,
+} from "@shared/utils/formatters";
 import type { Book } from "@shared/types";
 
 interface ReadingCalendarModalProps {
@@ -209,14 +215,14 @@ export default function ReadingCalendarModal({
                                         onClick={() => setShowDatePicker(!showDatePicker)}
                                         className="cursor-pointer hover:text-[#5e4b37] transition-colors text-lg md:text-[22px] text-[#2a1a08] w-40 md:w-48 font-serif font-bold text-right md:text-left flex items-center justify-end md:justify-start gap-1 select-none"
                                     >
-                                        {new Date(
-                                            currentDate.getFullYear(),
-                                            currentDate.getMonth(),
-                                            1,
-                                        ).toLocaleDateString(t("locale", "id-ID"), {
-                                            month: "long",
-                                            year: "numeric",
-                                        })}
+                                        {formatMonthYear(
+                                            new Date(
+                                                currentDate.getFullYear(),
+                                                currentDate.getMonth(),
+                                                1,
+                                            ),
+                                            t("locale", "id-ID"),
+                                        )}
                                         <ChevronDown size={18} className={`transition-transform ${showDatePicker ? "rotate-180" : ""}`} />
                                     </h2>
 
@@ -260,7 +266,18 @@ export default function ReadingCalendarModal({
                                                                 }}
                                                                 className={`py-2 px-1 text-sm rounded-lg font-medium transition-colors ${isSelected ? "bg-[#8B7355] text-white shadow-sm" : "text-[#2a1a08] hover:bg-[#8B7355]/10"}`}
                                                             >
-                                                                {new Date(2000, i, 1).toLocaleDateString(t("locale", "id-ID"), { month: "short" })}
+                                                                {formatMonthName(
+                                                                    new Date(
+                                                                        2000,
+                                                                        i,
+                                                                        1,
+                                                                    ),
+                                                                    "short",
+                                                                    t(
+                                                                        "locale",
+                                                                        "id-ID",
+                                                                    ),
+                                                                )}
                                                             </button>
                                                         );
                                                     })}
@@ -284,9 +301,9 @@ export default function ReadingCalendarModal({
                                         key={idx}
                                         className="text-center py-2 text-[11px] font-bold text-[#8B7355] tracking-wider uppercase"
                                     >
-                                        {date.toLocaleDateString(
+                                        {formatWeekdayShort(
+                                            date,
                                             t("locale", "id-ID"),
-                                            { weekday: "short" },
                                         )}
                                     </div>
                                 );
@@ -315,7 +332,7 @@ export default function ReadingCalendarModal({
                                                 className={`w-7 h-7 flex items-center justify-center rounded-full text-xs font-bold ${isToday ? "bg-[#8B7355] text-white shadow-sm" : "text-[#5C4532]"}`}
                                             >
                                                 {cell.date.getDate() === 1
-                                                    ? `${cell.date.toLocaleDateString(t("locale", "id-ID"), { month: "short" })} ${cell.date.getDate()}`
+                                                    ? `${formatMonthName(cell.date, "short", t("locale", "id-ID"))} ${cell.date.getDate()}`
                                                     : cell.date.getDate()}
                                             </div>
                                         </div>
@@ -409,17 +426,10 @@ export default function ReadingCalendarModal({
                                             </span>
                                             {selectedBook.book.finishedDate && (
                                                 <span>
-                                                    {new Date(
+                                                    {formatFullDate(
                                                         selectedBook.book
                                                             .finishedDate,
-                                                    ).toLocaleDateString(
                                                         t("locale", "id-ID"),
-                                                        {
-                                                            weekday: "long",
-                                                            year: "numeric",
-                                                            month: "long",
-                                                            day: "numeric",
-                                                        },
                                                     )}
                                                 </span>
                                             )}

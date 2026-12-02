@@ -12,33 +12,14 @@ import {
 import type {
     BookReadingSessionsResponse,
     ReadingSession,
-} from "../../api/readingSessions.api";
+} from "@features/reading/api/readingSessions.api";
+import { formatDateTime, formatDuration } from "./sessionUtils";
 
 interface ReadingSessionsModalProps {
     isOpen: boolean;
     onClose: () => void;
     sessionData: BookReadingSessionsResponse | undefined;
     bookTitle: string;
-}
-
-function formatDuration(seconds: number | null): string {
-    if (!seconds) return "—";
-    const hrs = Math.floor(seconds / 3600);
-    const mins = Math.floor((seconds % 3600) / 60);
-    const secs = seconds % 60;
-    if (hrs > 0) return `${hrs}j ${mins}m ${secs}d`;
-    if (mins > 0) return `${mins}m ${secs}d`;
-    return `${secs}d`;
-}
-
-function formatDate(dateStr: string): string {
-    return new Date(dateStr).toLocaleDateString("id-ID", {
-        day: "numeric",
-        month: "short",
-        year: "numeric",
-        hour: "2-digit",
-        minute: "2-digit",
-    });
 }
 
 const moodConfig = {
@@ -123,7 +104,7 @@ function SessionCard({
                     </div>
                     <div className="flex items-center gap-1 mt-0.5 text-xs text-walnut/60">
                         <Calendar className="w-3 h-3" />
-                        {formatDate(session.start_time)}
+                        {formatDateTime(session.start_time)}
                     </div>
                 </div>
             </div>

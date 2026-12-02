@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Contracts\Storage\MediaStorageInterface;
 use App\Jobs\ExportAccountingReportJob;
+use App\Models\Book;
 use App\Models\Budget;
 use App\Models\Expense;
 use App\Models\ExpenseCategory;
@@ -391,5 +392,63 @@ PHP;
                 ->count();
             $this->assertSame(0, $remainingSessions);
         }
+    }
+
+    public function test_analytics_purchase_history_form_requests_and_wishlist_summary_behave_safely(): void
+    {
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $this->getJson('/api/v1/statistics?year=1800')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['year']);
+
+        $this->getJson('/api/v1/achievements?category=invalid')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['category']);
+
+        $this->getJson('/api/v1/books/purchase-history?months=120')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['months']);
+
+        $this->getJson('/api/v1/statistics?year=2026')->assertOk();
+        $this->getJson('/api/v1/achievements?unlocked=false')->assertOk();
+        $this->getJson('/api/v1/books/purchase-history?months=6')->assertOk();
+
+        Book::create([
+            'id' => Str::uuid()->toString(),
+            'user_id' => $user->id,
+            'title' => 'Wishlist 1',
+            'author' => 'Martin Fowler',
+            'genre' => 'Architecture, Engineering',
+            'pages' => 400,
+            'status' => 'wishlist',
+        ]);
+        Book::create([
+            'id' => Str::uuid()->toString(),
+            'user_id' => $user->id,
+            'title' => 'Wishlist 2',
+            'author' => 'Martin Fowler',
+            'genre' => 'Engineering',
+            'pages' => 300,
+            'status' => 'wishlist',
+        ]);
+        Book::create([
+            'id' => Str::uuid()->toString(),
+            'user_id' => $user->id,
+            'title' => 'Non Wishlist',
+            'author' => 'Someone Else',
+            'genre' => 'Fiction',
+            'pages' => 200,
+            'status' => 'unread',
+        ]);
+
+        $this->getJson('/api/v1/books/wishlist-summary')
+            ->assertOk()
+            ->assertJsonPath('data.total', 2)
+            ->assertJsonPath('data.top_genre', 'Engineering')
+            ->assertJsonPath('data.top_author', 'Martin Fowler');
+
+        $this->artisan('accounting:sync-books')->assertSuccessful();
     }
 }

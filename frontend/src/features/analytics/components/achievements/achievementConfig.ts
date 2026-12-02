@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import type { TFunction } from "i18next";
 import type { Book } from "@shared/types";
-import type { Achievement as ApiAchievement } from "../../api/achievements.api";
+import type { Achievement as ApiAchievement } from "@features/analytics/api/achievements.api";
 
 export const ACHIEVEMENT_BRAND = {
     cream: "#F8F5F0",

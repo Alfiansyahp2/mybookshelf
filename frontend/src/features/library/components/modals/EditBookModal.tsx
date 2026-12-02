@@ -7,6 +7,7 @@ import type { Book } from "@shared/types";
 import { Save, Trash2, Edit3, Camera, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { devError } from "@shared/lib/logger";
+import { useNotifications } from "@shared/store/useNotificationStore";
 import BookBasicInfoInput from "@shared/components/book-form/BookBasicInfoInput";
 import BookAppearanceInput from "@shared/components/book-form/BookAppearanceInput";
 import BookPurchaseInput from "@shared/components/book-form/BookPurchaseInput";
@@ -132,12 +133,14 @@ export default function EditBookModal({
 
         // Validate size before upload (5MB max)
         if (file.size > 5 * 1024 * 1024) {
-            alert(
-                t(
+            useNotifications.getState().addNotification({
+                title: t("common.error", "Gagal"),
+                message: t(
                     "modals.editBook.file_too_large",
                     "Ukuran file terlalu besar! Maksimal 5MB.",
                 ),
-            );
+                type: "warning",
+            });
             return;
         }
 
@@ -165,13 +168,15 @@ export default function EditBookModal({
                         axiosErr.response?.data?.message ||
                         axiosErr.message ||
                         "";
-                    alert(
-                        t(
+                    useNotifications.getState().addNotification({
+                        title: t("common.error", "Gagal"),
+                        message: t(
                             "modals.editBook.upload_error",
                             "Gagal mengupload cover. Pesan dari server: {{msg}}",
                             { msg: backendMsg },
                         ),
-                    );
+                        type: "warning",
+                    });
                     setCoverPreview(previousPreview); // revert
                     setIsUploading(false);
                 },

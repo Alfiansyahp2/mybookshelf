@@ -2,7 +2,7 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Library, BookOpen, DollarSign, Calendar } from "lucide-react";
 import { MiniSpines } from "./DashboardWidgets";
-import { fadeUp } from "../../constants/dashboardTheme";
+import { fadeUp } from "@features/analytics/constants/dashboardTheme";
 import { useTranslation } from "react-i18next";
 import { useAuthUser } from "@shared/hooks/useAuthSession";
 

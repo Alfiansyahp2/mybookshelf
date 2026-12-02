@@ -1,12 +1,6 @@
-import axios from "axios";
 import { apiClient } from "@shared/api/apiClient";
 import { authSessionApi } from "@shared/hooks/useAuthSession";
 import type { AuthUser, SchemaOf } from "@shared/types/api";
-
-// Get the base API URL without the /api prefix
-const API_BASE_URL =
-    import.meta.env.VITE_API_URL || "http://localhost:8000/api";
-const LARAVEL_BASE_URL = API_BASE_URL.replace("/api", "");
 
 export type User = AuthUser;
 export type LoginCredentials = SchemaOf<"LoginRequest">;
@@ -21,12 +15,7 @@ export const authApi = {
      * Get CSRF cookie for Sanctum SPA authentication.
      */
     async getCsrfCookie(): Promise<void> {
-        await axios.get(`${LARAVEL_BASE_URL}/sanctum/csrf-cookie`, {
-            withCredentials: true,
-            headers: {
-                Accept: "application/json",
-            },
-        });
+        await apiClient.getCsrfCookie();
     },
 
     /**

@@ -1,15 +1,27 @@
 import axios, { AxiosError } from "axios";
 import { queryClient } from "@shared/api/reactQuery";
+import { clearStoredAuthUser } from "@shared/lib/authStorage";
 import { reportClientError, setLastRequestId } from "@shared/lib/telemetry";
 
 // API base URL - in production this should come from environment variables
 const API_BASE_URL =
     import.meta.env.VITE_API_URL || "http://localhost:8000/api";
+const LARAVEL_ORIGIN_URL = API_BASE_URL.replace(/\/api\/?$/, "");
 
 const REQUEST_TIMEOUT_MS = 20_000;
 
-const PUBLIC_EXACT_ROUTES = new Set(["/", "/landing", "/login", "/register"]);
-const PUBLIC_PREFIX_ROUTES = ["/landing/book/", "/book/"];
+const PUBLIC_EXACT_ROUTES = new Set([
+    "/",
+    "/landing",
+    "/login",
+    "/register",
+    "/verify-email",
+]);
+const PUBLIC_PREFIX_ROUTES = [
+    "/landing/book/",
+    "/book/",
+    "/email/verify/",
+];
 
 export function isPublicRoute(pathname: string): boolean {
     if (PUBLIC_EXACT_ROUTES.has(pathname)) {
@@ -48,9 +60,17 @@ class ApiClient {
             withCredentials: true, // Required for Sanctum SPA authentication
         });
 
-        // Request interceptor - add CSRF token for mutating requests
+        // Request interceptor - add CSRF token for mutating requests and let browser set FormData boundary
         this.client.interceptors.request.use(
             (config) => {
+                if (
+                    typeof FormData !== "undefined" &&
+                    config.data instanceof FormData &&
+                    config.headers
+                ) {
+                    delete config.headers["Content-Type"];
+                }
+
                 if (
                     ["post", "put", "patch", "delete"].includes(
                         config.method?.toLowerCase() || "",
@@ -82,7 +102,7 @@ class ApiClient {
                 }
                 const status = error.response?.status;
                 if (status === 401) {
-                    localStorage.removeItem("user");
+                    clearStoredAuthUser();
                     queryClient.clear();
                     if (
                         typeof window !== "undefined" &&
@@ -101,6 +121,12 @@ class ApiClient {
                 return Promise.reject(error);
             },
         );
+    }
+
+    async getCsrfCookie(): Promise<void> {
+        await this.client.get("/sanctum/csrf-cookie", {
+            baseURL: LARAVEL_ORIGIN_URL,
+        });
     }
 
     async get(url: string, params?: Record<string, unknown>, signal?: AbortSignal) {

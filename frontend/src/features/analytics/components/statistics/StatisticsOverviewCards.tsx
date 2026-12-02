@@ -1,7 +1,7 @@
 import { BookOpen, Clock, FileText, Wallet } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { formatIdr } from "@shared/utils/formatters";
-import type { StatisticsOverview, StatisticsPurchases, StatisticsReadingTime } from "../../api/statistics.api";
+import { formatIdr, formatNumber } from "@shared/utils/formatters";
+import type { StatisticsOverview, StatisticsPurchases, StatisticsReadingTime } from "@features/analytics/api/statistics.api";
 
 interface StatisticsOverviewCardsProps {
     overview?: StatisticsOverview;
@@ -44,10 +44,10 @@ export default function StatisticsOverviewCards({
                     <FileText size={16} className="text-walnut dark:text-gold" />
                 </div>
                 <p className="text-2xl font-serif font-bold text-ink">
-                    {(overview?.pages_read ?? 0).toLocaleString()}
+                    {formatNumber(overview?.pages_read ?? 0)}
                     <span className="text-sm font-sans font-normal text-walnut/65 dark:text-cream/50">
                         {" "}
-                        / {(overview?.total_pages ?? 0).toLocaleString()}
+                        / {formatNumber(overview?.total_pages ?? 0)}
                     </span>
                 </p>
             </div>

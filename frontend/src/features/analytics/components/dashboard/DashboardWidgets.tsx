@@ -3,9 +3,10 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { BookOpen, Star } from "lucide-react";
 import { useTranslation } from "react-i18next";
-import { BRAND } from "../../constants/dashboardTheme";
+import { formatMonthName } from "@shared/utils/formatters";
+import { BRAND } from "@features/analytics/constants/dashboardTheme";
 import type { Book } from "@shared/types";
-import type { StatisticsDailyActivity } from "../../api/statistics.api";
+import type { StatisticsDailyActivity } from "@features/analytics/api/statistics.api";
 
 interface ActivitySquare {
     date: string;
@@ -261,9 +262,11 @@ export function ContributionGraph({
             const m = firstSquareInCol.rawDate.getMonth();
             if (m !== currentMonth) {
                 monthLabels.push({
-                    month: firstSquareInCol.rawDate.toLocaleString("en-US", {
-                        month: "short",
-                    }),
+                    month: formatMonthName(
+                        firstSquareInCol.rawDate,
+                        "short",
+                        "en-US",
+                    ),
                     x: col * 16, // 12px width + 4px gap
                 });
                 currentMonth = m;

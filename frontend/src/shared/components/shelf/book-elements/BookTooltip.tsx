@@ -4,7 +4,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Star, Heart, BookOpen } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import type { Book } from "@shared/types";
-import { STATUS_CFG } from "./bookConstants";
+import { getBookStatusConfig } from "@shared/constants/bookStatuses";
 
 interface BookTooltipProps {
     book: Book;
@@ -30,8 +30,8 @@ export const BookTooltip: React.FC<BookTooltipProps> = React.memo(
             placeOnLeft: boolean;
         } | null>(null);
 
-        const sCfg = STATUS_CFG[book.status] ?? STATUS_CFG["unread"];
-        const statusLabel = t(`status.${book.status}`, sCfg.defaultLabel);
+        const sCfg = getBookStatusConfig(book.status);
+        const statusLabel = t(sCfg.labelKey, sCfg.defaultLabel);
         const isFavorite = Boolean(book.favorite || book.isFavorite);
         const readingProgressPct =
             book.pages && book.pages > 0
@@ -303,7 +303,7 @@ export const BookTooltip: React.FC<BookTooltipProps> = React.memo(
                                             alignItems: "center",
                                             gap: 5,
                                             background: sCfg.bg,
-                                            color: sCfg.text,
+                                            color: sCfg.color,
                                             fontSize: 10.5,
                                             fontWeight: 600,
                                             padding: "3px 10px",

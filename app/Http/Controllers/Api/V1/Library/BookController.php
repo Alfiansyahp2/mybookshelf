@@ -151,4 +151,14 @@ class BookController extends Controller
 
         return response()->success(new BookResource($updatedBook), 'Book moved to shelf successfully');
     }
+
+    /**
+     * Get aggregated summary metrics for the user's wishlist books.
+     */
+    public function wishlistSummary(Request $request): JsonResponse
+    {
+        $summary = $this->bookService->getWishlistSummary($request->user()->id);
+
+        return response()->success($summary, 'Wishlist summary retrieved successfully');
+    }
 }

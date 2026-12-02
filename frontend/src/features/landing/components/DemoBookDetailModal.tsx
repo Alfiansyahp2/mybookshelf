@@ -5,58 +5,13 @@ import { useTranslation } from "react-i18next";
 import type { Book } from "@shared/types";
 import BookDetailLeftPage from "@shared/components/book-details/BookDetailLeftPage";
 import BookDetailRightPage from "@shared/components/book-details/BookDetailRightPage";
+import { getBookStatusConfig } from "@shared/constants/bookStatuses";
 
 interface DemoBookDetailModalProps {
     book: Book | null;
     isOpen: boolean;
     onClose: () => void;
 }
-
-const STATUS_CFG: Record<
-    string,
-    { labelKey: string; color: string; bg: string; border: string; dot: string; label: string }
-> = {
-    reading: {
-        labelKey: "status.reading",
-        label: "Sedang Dibaca",
-        color: "#065f46",
-        bg: "#d1fae5",
-        border: "#6ee7b7",
-        dot: "#10b981",
-    },
-    finished: {
-        labelKey: "status.finished",
-        label: "Selesai",
-        color: "#1e40af",
-        bg: "#dbeafe",
-        border: "#93c5fd",
-        dot: "#3b82f6",
-    },
-    unread: {
-        labelKey: "status.unread",
-        label: "Belum Dibaca",
-        color: "#374151",
-        bg: "#f3f4f6",
-        border: "#d1d5db",
-        dot: "#9ca3af",
-    },
-    wishlist: {
-        labelKey: "status.wishlist",
-        label: "Wishlist",
-        color: "#6b21a8",
-        bg: "#f3e8ff",
-        border: "#c4b5fd",
-        dot: "#a855f7",
-    },
-    borrowed: {
-        labelKey: "status.borrowed",
-        label: "Dipinjam",
-        color: "#92400e",
-        bg: "#fef3c7",
-        border: "#fcd34d",
-        dot: "#f59e0b",
-    },
-};
 
 type RightTab = "progress" | "session" | "notes" | "info";
 
@@ -108,8 +63,8 @@ export default function DemoBookDetailModal({
 
     if (!isOpen || !book) return null;
 
-    const baseCfg = STATUS_CFG[book.status] ?? STATUS_CFG["unread"];
-    const cfg = { ...baseCfg, label: t(baseCfg.labelKey, baseCfg.label) };
+    const baseCfg = getBookStatusConfig(book.status);
+    const cfg = { ...baseCfg, label: t(baseCfg.labelKey, baseCfg.defaultLabel) };
     const progress =
         book.pages && book.pages > 0
             ? Math.round(((book.currentPage || 0) / book.pages) * 100)

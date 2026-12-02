@@ -29,6 +29,16 @@ export const defaultHandlers = [
             },
         });
     }),
+    http.get("http://localhost:8000/api/v1/books/wishlist-summary", () => {
+        return HttpResponse.json({
+            success: true,
+            data: {
+                total: 0,
+                top_genre: null,
+                top_author: null,
+            },
+        });
+    }),
     http.get("http://localhost:8000/api/v1/accounting/categories", () => {
         return HttpResponse.json({
             success: true,

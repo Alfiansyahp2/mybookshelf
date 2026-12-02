@@ -14,20 +14,39 @@ class AchievementService
     /**
      * Retrieve all achievements with live server-computed user progress and persisted unlock state.
      *
+     * @param  array{category?: ?string, unlocked?: ?bool}  $filters
      * @return Collection<int, Achievement>
      */
-    public function listForUser(User $user): Collection
+    public function listForUser(User $user, array $filters = []): Collection
     {
-        $achievements = Achievement::with(['users' => function ($query) use ($user): void {
+        $query = Achievement::with(['users' => function ($query) use ($user): void {
             $query->where('users.id', $user->id);
-        }])->get();
+        }]);
+
+        if (isset($filters['category'])) {
+            $query->where('category', $filters['category']);
+        }
+
+        $achievements = $query->get();
 
         $metrics = $this->computeMetricsForUser($user->id);
 
-        return $achievements->each(function (Achievement $achievement) use ($metrics): void {
+        $achievements->each(function (Achievement $achievement) use ($metrics): void {
             $computed = $this->resolveMetricForAchievement($achievement, $metrics);
             $achievement->setAttribute('computed_current', $computed);
         });
+
+        if (isset($filters['unlocked'])) {
+            $wantUnlocked = (bool) $filters['unlocked'];
+            $achievements = $achievements->filter(function (Achievement $achievement) use ($wantUnlocked): bool {
+                $pivot = $achievement->users->first()?->getRelation('pivot');
+                $isUnlocked = $pivot instanceof Pivot && (bool) $pivot->getAttribute('unlocked');
+
+                return $isUnlocked === $wantUnlocked;
+            })->values();
+        }
+
+        return $achievements;
     }
 
     /**

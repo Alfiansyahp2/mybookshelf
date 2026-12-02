@@ -1,6 +1,7 @@
 import { motion } from "framer-motion";
 import { BookOpen, Bookmark, FileText, TrendingUp } from "lucide-react";
 import { useTranslation } from "react-i18next";
+import { formatNumber } from "@shared/utils/formatters";
 
 interface ReadingKpiStripProps {
     totalReadingBooks: number;
@@ -87,10 +88,10 @@ export default function ReadingKpiStrip({
                         {t("reading.pages_read", "Halaman Dibaca")}
                     </div>
                     <div className="text-lg sm:text-xl font-serif font-bold text-ink leading-tight tabular-nums truncate">
-                        {totalPagesRead.toLocaleString()}{" "}
+                        {formatNumber(totalPagesRead)}{" "}
                         <span className="text-[11px] font-sans font-normal text-walnut/65 dark:text-cream/50">
                             {totalPages > 0
-                                ? `/ ${totalPages.toLocaleString()}`
+                                ? `/ ${formatNumber(totalPages)}`
                                 : t("reading.pages_unit", "hal")}
                         </span>
                     </div>
@@ -114,7 +115,7 @@ export default function ReadingKpiStrip({
                         </span>
                         {totalPages > 0 && (
                             <span className="text-[10px] text-walnut/65 dark:text-cream/50 tabular-nums shrink-0">
-                                -{remainingPages.toLocaleString()}{" "}
+                                -{formatNumber(remainingPages)}{" "}
                                 {t("reading.pages_unit", "hal")}
                             </span>
                         )}

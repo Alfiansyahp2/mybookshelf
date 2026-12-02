@@ -1,7 +1,0 @@
-{
-  "permissions": {
-    "allow": [
-      "Bash(php test_api_calls.php)"
-    ]
-  }
-}
