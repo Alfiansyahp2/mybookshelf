@@ -12,6 +12,7 @@ import { useBookstore } from "@shared/store/useBookstore";
 import Bookshelf from "@shared/components/shelf/Bookshelf";
 import MobileCoverGrid from "@shared/components/shelf/MobileCoverGrid";
 import AddBookModal from "@shared/components/modals/AddBookModal";
+import Pagination from "@shared/components/ui/Pagination";
 import LibraryToolbar from "../components/shelf/LibraryToolbar";
 
 export default function LibraryPage() {
@@ -40,6 +41,7 @@ export default function LibraryPage() {
     }, [searchParams, setSearchParams, setSelectedBookId, toggleBookDetail]);
 
     const [activeFilter, setActiveFilter] = useState<string>("all");
+    const [page, setPage] = useState<number>(1);
     const [viewMode, setViewMode] = useState<"shelf" | "grid">("shelf");
     const [isEditMode, setIsEditMode] = useState(false);
     const [isAddBookModalOpen, setIsAddBookModalOpen] = useState(false);
@@ -56,7 +58,8 @@ export default function LibraryPage() {
             ? {}
             : { status: activeFilter as BookStatus }),
         ...(urlSearch ? { search: urlSearch } : {}),
-        per_page: 500,
+        per_page: 100,
+        page,
     };
     const { data: booksResponse, isLoading, error } = useBooks(filterParams);
     const { data: shelves = [], isLoading: shelvesLoading } = useShelves();
@@ -148,7 +151,10 @@ export default function LibraryPage() {
                 onViewModeChange={setViewMode}
                 onEditModeChange={setIsEditMode}
                 onFilterToggle={() => setIsFilterExpanded((prev) => !prev)}
-                onFilterSelect={setActiveFilter}
+                onFilterSelect={(filter) => {
+                    setActiveFilter(filter);
+                    setPage(1);
+                }}
                 onOpenCalendar={() => setIsCalendarModalOpen(true)}
             />
 
@@ -206,6 +212,15 @@ export default function LibraryPage() {
                     />
                 )}
             </div>
+
+            {meta && meta.last_page > 1 && (
+                <Pagination
+                    currentPage={meta.current_page}
+                    totalPages={meta.last_page}
+                    onPageChange={setPage}
+                    className="relative z-10 mt-6 mb-2"
+                />
+            )}
 
             {books.length === 0 && (
                 <div className="flex flex-col items-center justify-center py-16 text-center">

@@ -24,7 +24,7 @@ class BookIndexRequest extends ApiFormRequest
             'has_notes' => 'nullable',
             'genre' => 'nullable|string|max:100',
             'year' => 'nullable|integer|min:1900|max:2100',
-            'per_page' => 'nullable|integer|min:1|max:500',
+            'per_page' => 'nullable|integer|min:1|max:100',
             'page' => 'nullable|integer|min:1',
         ];
     }

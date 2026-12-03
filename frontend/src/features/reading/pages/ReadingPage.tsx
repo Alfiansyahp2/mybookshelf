@@ -4,6 +4,7 @@ import { BookOpen, Library, Plus } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import toast from "react-hot-toast";
 import BookLoader from "@shared/components/ui/BookLoader";
+import Pagination from "@shared/components/ui/Pagination";
 import SEO from "@shared/components/ui/SEO";
 import type { BooksFilterKey } from "@shared/api/queryKeys";
 import type { Book } from "@shared/types";
@@ -38,6 +39,7 @@ export default function ReadingPage() {
 
     const [selectedYear, setSelectedYear] = useState<number | null>(null);
     const [shelfFilter, setShelfFilter] = useState<ReadingShelfFilter>("all");
+    const [collectionPage, setCollectionPage] = useState(1);
     const [viewMode, setViewMode] = useState<"shelf" | "grid">(
         typeof window !== "undefined" && window.innerWidth < 768
             ? "grid"
@@ -55,7 +57,7 @@ export default function ReadingPage() {
 
     const { data: readingFocusResponse, isLoading: readingLoading } = useBooks({
         status: "reading",
-        per_page: 500,
+        per_page: 100,
     });
 
     const collectionFilters = useMemo<BooksFilterKey>(
@@ -65,9 +67,10 @@ export default function ReadingPage() {
                 : shelfFilter === "unread"
                   ? { status: "unread" }
                   : { statuses: ["reading", "unread"] }),
-            per_page: 500,
+            per_page: 100,
+            page: collectionPage,
         }),
-        [shelfFilter],
+        [shelfFilter, collectionPage],
     );
     const { data: collectionResponse, isLoading: collectionLoading } =
         useBooks(collectionFilters);
@@ -75,7 +78,7 @@ export default function ReadingPage() {
     const { data: yearBooksResponse } = useBooks(
         {
             year: selectedYear ?? undefined,
-            per_page: 500,
+            per_page: 100,
         },
         { enabled: selectedYear !== null },
     );
@@ -402,7 +405,10 @@ export default function ReadingPage() {
                     displayedShelfBooks={displayedShelfBooks}
                     shelfGroups={shelfGroups}
                     shelfFilter={shelfFilter}
-                    onShelfFilterChange={setShelfFilter}
+                    onShelfFilterChange={(nextFilter) => {
+                        setShelfFilter(nextFilter);
+                        setCollectionPage(1);
+                    }}
                     viewMode={viewMode}
                     onViewModeChange={setViewMode}
                     selectedBookId={selectedBookId}
@@ -410,6 +416,18 @@ export default function ReadingPage() {
                     onBookClick={handleBookClick}
                     onAddBook={handleAddBook}
                 />
+
+                {collectionResponse?.data?.meta &&
+                    collectionResponse.data.meta.last_page > 1 && (
+                        <Pagination
+                            currentPage={
+                                collectionResponse.data.meta.current_page
+                            }
+                            totalPages={collectionResponse.data.meta.last_page}
+                            onPageChange={setCollectionPage}
+                            className="mt-6"
+                        />
+                    )}
 
                 {totalReadingBooks === 0 && totalUnreadBooks === 0 && (
                     <ReadingEmptyState

@@ -14,6 +14,7 @@ import NotesFilterBar, {
 } from "../components/notes/NotesFilterBar";
 import NoteBookCard from "../components/notes/NoteBookCard";
 import NoteEditorModal from "../components/notes/NoteEditorModal";
+import Pagination from "@shared/components/ui/Pagination";
 
 export default function NotesPage() {
     const { t } = useTranslation();
@@ -21,6 +22,7 @@ export default function NotesPage() {
     const { setSelectedBookId, toggleBookDetail } = useBookstore();
 
     const [filter, setFilter] = useState<NotesFilter>("with_notes");
+    const [page, setPage] = useState(1);
     const [searchQuery, setSearchQuery] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [editingBook, setEditingBook] = useState<Book | null>(null);
@@ -30,6 +32,7 @@ export default function NotesPage() {
         const trimmed = searchQuery.trim();
         const timer = setTimeout(() => {
             setDebouncedSearch(trimmed);
+            setPage(1);
         }, 300);
         return () => clearTimeout(timer);
     }, [searchQuery]);
@@ -44,9 +47,10 @@ export default function NotesPage() {
                     ? { has_notes: false }
                     : {}),
             ...(debouncedSearch ? { search: debouncedSearch } : {}),
-            per_page: 500,
+            per_page: 100,
+            page,
         }),
-        [filter, debouncedSearch],
+        [filter, debouncedSearch, page],
     );
 
     const { data: booksResponse, isLoading } = useBooks(notesFilters);
@@ -144,7 +148,10 @@ export default function NotesPage() {
                     totalCount={totalCount}
                     withNotesCount={withNotesCount}
                     withoutNotesCount={withoutNotesCount}
-                    onFilterChange={setFilter}
+                    onFilterChange={(nextFilter) => {
+                        setFilter(nextFilter);
+                        setPage(1);
+                    }}
                     onSearchChange={setSearchQuery}
                 />
 
@@ -178,6 +185,15 @@ export default function NotesPage() {
                             />
                         ))}
                     </div>
+                )}
+
+                {booksResponse?.data?.meta && booksResponse.data.meta.last_page > 1 && (
+                    <Pagination
+                        currentPage={booksResponse.data.meta.current_page}
+                        totalPages={booksResponse.data.meta.last_page}
+                        onPageChange={setPage}
+                        className="mt-6"
+                    />
                 )}
             </div>
 

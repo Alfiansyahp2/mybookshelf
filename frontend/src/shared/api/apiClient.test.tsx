@@ -1,4 +1,5 @@
-import { http, HttpResponse } from "msw";
+import axios from "axios";
+import { delay, http, HttpResponse } from "msw";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { server } from "../../test/msw/server";
 import {
@@ -25,6 +26,8 @@ describe("apiClient security & session hygiene", () => {
         expect(isPublicRoute("/book/abc")).toBe(true);
         expect(isPublicRoute("/login")).toBe(true);
         expect(isPublicRoute("/register")).toBe(true);
+        expect(isPublicRoute("/forgot-password")).toBe(true);
+        expect(isPublicRoute("/reset-password")).toBe(true);
         expect(isPublicRoute("/verify-email")).toBe(true);
         expect(isPublicRoute("/email/verify/u1/hash1")).toBe(true);
 
@@ -109,5 +112,37 @@ describe("apiClient security & session hygiene", () => {
         const res = await apiClient.post("/v1/books/b1/cover", formData);
         expect(res?.data?.cover_image).toBe("/storage/covers/b1.jpg");
         expect(receivedContentType).toContain("multipart/form-data");
+    });
+
+    it("fails measurably when a request exceeds the configured timeout", async () => {
+        const originalTimeout = apiClient.instance.defaults.timeout;
+        const originalAdapter = apiClient.instance.defaults.adapter;
+        apiClient.instance.defaults.timeout = 40;
+        apiClient.instance.defaults.adapter = "fetch";
+
+        server.use(
+            http.get("http://localhost:8000/api/v1/books", async () => {
+                await delay(250);
+                return HttpResponse.json({ success: true, data: [] });
+            }),
+        );
+
+        try {
+            let caught: unknown;
+            try {
+                await apiClient.get("/v1/books");
+            } catch (error) {
+                caught = error;
+            }
+
+            expect(axios.isAxiosError(caught)).toBe(true);
+            if (axios.isAxiosError(caught)) {
+                expect(["ETIMEDOUT", "ECONNABORTED"]).toContain(caught.code);
+                expect(caught.message.toLowerCase()).toContain("timeout");
+            }
+        } finally {
+            apiClient.instance.defaults.timeout = originalTimeout;
+            apiClient.instance.defaults.adapter = originalAdapter;
+        }
     });
 });

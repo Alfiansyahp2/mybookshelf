@@ -1,4 +1,5 @@
 import { useState, type Dispatch, type FormEvent, type SetStateAction } from "react";
+import { Link } from "react-router-dom";
 import { Mail, Lock, Eye, EyeOff } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { BookInlineLoader } from "@shared/components/ui/BookLoader";
@@ -44,9 +45,17 @@ export default function LoginForm({
 
             {/* Password */}
             <div>
-                <label className="block text-xs font-bold tracking-wider text-slate-700 dark:text-[#94a3b8] uppercase mb-1.5">
-                    {t("login.password", "Password")}
-                </label>
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                    <label className="block text-xs font-bold tracking-wider text-slate-700 dark:text-[#94a3b8] uppercase">
+                        {t("login.password", "Password")}
+                    </label>
+                    <Link
+                        to="/forgot-password"
+                        className="text-xs font-medium text-indigo-600 hover:text-indigo-500 dark:text-[#ffd166] dark:hover:text-[#ffe08a] transition-colors"
+                    >
+                        {t("login.forgot_password", "Forgot password?")}
+                    </Link>
+                </div>
                 <div className="relative">
                     <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-500 dark:text-[#ffd166] w-4 h-4" />
                     <input

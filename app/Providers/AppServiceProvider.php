@@ -15,6 +15,7 @@ use App\Models\Book;
 use App\Observers\BookObserver;
 use App\Services\Storage\DiskMediaStorage;
 use Barryvdh\LaravelIdeHelper\IdeHelperServiceProvider;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Event;
@@ -44,6 +45,15 @@ class AppServiceProvider extends ServiceProvider
     {
         Password::defaults(function (): Password {
             return Password::min(8)->letters()->numbers();
+        });
+
+        ResetPassword::createUrlUsing(function (object $notifiable, string $token): string {
+            $frontendUrl = rtrim((string) config('app.frontend_url', config('app.url')), '/');
+            $email = method_exists($notifiable, 'getEmailForPasswordReset')
+                ? (string) $notifiable->getEmailForPasswordReset()
+                : (string) ($notifiable->email ?? '');
+
+            return $frontendUrl.'/reset-password?token='.urlencode($token).'&email='.urlencode($email);
         });
 
         $this->configureRateLimiting();

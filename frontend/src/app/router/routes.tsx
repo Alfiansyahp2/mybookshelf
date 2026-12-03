@@ -13,6 +13,12 @@ const LandingBookDetailPage = lazy(
     () => import("@features/landing/pages/LandingBookDetailPage"),
 );
 const LoginPage = lazy(() => import("@features/auth/pages/LoginPage"));
+const ForgotPasswordPage = lazy(
+    () => import("@features/auth/pages/ForgotPasswordPage"),
+);
+const ResetPasswordPage = lazy(
+    () => import("@features/auth/pages/ResetPasswordPage"),
+);
 const VerifyEmailPage = lazy(
     () => import("@features/auth/pages/VerifyEmailPage"),
 );
@@ -98,6 +104,14 @@ export function AppRoutes() {
             />
             <Route path="/login" element={wrapRoute(<LoginPage />)} />
             <Route path="/register" element={wrapRoute(<LoginPage />)} />
+            <Route
+                path="/forgot-password"
+                element={wrapRoute(<ForgotPasswordPage />)}
+            />
+            <Route
+                path="/reset-password"
+                element={wrapRoute(<ResetPasswordPage />)}
+            />
             <Route
                 path="/verify-email"
                 element={wrapRoute(<VerifyEmailPage />)}

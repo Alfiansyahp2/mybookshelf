@@ -8,8 +8,10 @@ import {
 } from "@shared/hooks/useAuthSession";
 import {
     authApi,
+    type ForgotPasswordPayload,
     type LoginCredentials,
     type RegisterCredentials,
+    type ResetPasswordPayload,
 } from "../api/auth.api";
 
 export { useAuthUser, useLogout, useUpdateProfile, useUpdatePassword };
@@ -41,5 +43,25 @@ export function useRegister() {
         onSuccess: (data) => {
             syncAuthSessionUser(queryClient, data);
         },
+    });
+}
+
+/**
+ * Hook to send a password reset email link.
+ */
+export function useForgotPassword() {
+    return useMutation({
+        mutationFn: (payload: ForgotPasswordPayload) =>
+            authApi.forgotPassword(payload),
+    });
+}
+
+/**
+ * Hook to reset password using a token from the reset email.
+ */
+export function useResetPassword() {
+    return useMutation({
+        mutationFn: (payload: ResetPasswordPayload) =>
+            authApi.resetPassword(payload),
     });
 }
