@@ -30,7 +30,6 @@ class BookResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'user_id' => $this->user_id,
             'shelf_id' => $this->shelf_id,
             'title' => $this->title,
             'author' => $this->author,
@@ -83,7 +82,6 @@ class BookResource extends JsonResource
             'last_modified' => $this->toIso8601($this->last_modified),
             'created_at' => $this->toIso8601($this->created_at),
             'updated_at' => $this->toIso8601($this->updated_at),
-            'deleted_at' => $this->toIso8601($this->deleted_at),
 
             'session_stats' => $this->when(isset($this->session_stats), fn () => $this->session_stats),
 

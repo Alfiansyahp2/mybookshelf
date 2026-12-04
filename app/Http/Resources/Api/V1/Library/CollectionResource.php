@@ -23,7 +23,6 @@ class CollectionResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'user_id' => $this->user_id,
             'name' => $this->name,
             'description' => $this->description,
             'color' => $this->color,
@@ -31,7 +30,6 @@ class CollectionResource extends JsonResource
             'progress' => (float) $this->progress,
             'created_at' => $this->toIso8601($this->created_at),
             'updated_at' => $this->toIso8601($this->updated_at),
-            'deleted_at' => $this->toIso8601($this->deleted_at),
             'books' => BookResource::collection($this->whenLoaded('books')),
         ];
     }

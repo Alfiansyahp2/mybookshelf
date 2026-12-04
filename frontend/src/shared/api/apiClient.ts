@@ -15,6 +15,8 @@ const PUBLIC_EXACT_ROUTES = new Set([
     "/landing",
     "/login",
     "/register",
+    "/forgot-password",
+    "/reset-password",
     "/verify-email",
 ]);
 const PUBLIC_PREFIX_ROUTES = [

@@ -24,7 +24,6 @@ class ReadingSessionResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'user_id' => $this->user_id,
             'book_id' => $this->book_id,
             'start_time' => $this->toIso8601($this->start_time),
             'end_time' => $this->toIso8601($this->end_time),

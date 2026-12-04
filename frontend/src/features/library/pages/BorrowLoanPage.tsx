@@ -12,6 +12,7 @@ import { useBookstore } from "@shared/store/useBookstore";
 import BorrowStatsGrid from "../components/borrow-loan/BorrowStatsGrid";
 import LoanBookCard from "../components/borrow-loan/LoanBookCard";
 import BorrowLoanModal from "../components/borrow-loan/BorrowLoanModal";
+import Pagination from "@shared/components/ui/Pagination";
 
 type FilterTab = "borrowed" | "overdue" | "available";
 
@@ -36,6 +37,7 @@ export default function BorrowLoanPage() {
     const { setSelectedBookId, toggleBookDetail } = useBookstore();
 
     const [activeTab, setActiveTab] = useState<FilterTab>("borrowed");
+    const [page, setPage] = useState(1);
     const [searchQuery, setSearchQuery] = useState("");
     const [debouncedSearch, setDebouncedSearch] = useState("");
     const [isLoanModalOpen, setIsLoanModalOpen] = useState(false);
@@ -47,6 +49,7 @@ export default function BorrowLoanPage() {
         const trimmed = searchQuery.trim();
         const timer = setTimeout(() => {
             setDebouncedSearch(trimmed);
+            setPage(1);
         }, 300);
         return () => clearTimeout(timer);
     }, [searchQuery]);
@@ -56,21 +59,22 @@ export default function BorrowLoanPage() {
     const listFilters = useMemo<BooksFilterKey>(() => {
         const searchPart = debouncedSearch ? { search: debouncedSearch } : {};
         if (activeTab === "borrowed") {
-            return { status: "borrowed", ...searchPart, per_page: 500 };
+            return { status: "borrowed", ...searchPart, per_page: 100, page };
         }
         if (activeTab === "overdue") {
-            return { overdue: true, ...searchPart, per_page: 500 };
+            return { overdue: true, ...searchPart, per_page: 100, page };
         }
         return {
             exclude_statuses: ["borrowed", "wishlist"],
             ...searchPart,
-            per_page: 500,
+            per_page: 100,
+            page,
         };
-    }, [activeTab, debouncedSearch]);
+    }, [activeTab, debouncedSearch, page]);
 
     const { data: booksResponse, isLoading } = useBooks(listFilters);
     const { data: modalBooksResponse } = useBooks(
-        { exclude_statuses: ["borrowed", "wishlist"], per_page: 500 },
+        { exclude_statuses: ["borrowed", "wishlist"], per_page: 100 },
         { enabled: isLoanModalOpen },
     );
 
@@ -240,7 +244,10 @@ export default function BorrowLoanPage() {
                             <button
                                 key={tab.key}
                                 type="button"
-                                onClick={() => setActiveTab(tab.key)}
+                                onClick={() => {
+                                    setActiveTab(tab.key);
+                                    setPage(1);
+                                }}
                                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${activeTab === tab.key
                                     ? "bg-walnut text-white shadow-xs"
                                     : "text-ink/75 hover:text-ink"
@@ -310,6 +317,15 @@ export default function BorrowLoanPage() {
                             />
                         ))}
                     </div>
+                )}
+
+                {booksResponse?.data?.meta && booksResponse.data.meta.last_page > 1 && (
+                    <Pagination
+                        currentPage={booksResponse.data.meta.current_page}
+                        totalPages={booksResponse.data.meta.last_page}
+                        onPageChange={setPage}
+                        className="mt-6"
+                    />
                 )}
             </div>
 

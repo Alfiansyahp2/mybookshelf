@@ -53,11 +53,19 @@ class ProfileService
             'remember_token' => Str::random(60),
         ])->save();
 
-        // Revoke all Sanctum personal access tokens for this user.
+        // Revoke all Sanctum personal access tokens and other active sessions.
+        $this->revokeTokensAndSessions($user, preserveCurrentSession: true);
+    }
+
+    /**
+     * Revoke all Sanctum personal access tokens and terminate stored sessions for a user.
+     */
+    public function revokeTokensAndSessions(User $user, bool $preserveCurrentSession = true): void
+    {
         $user->tokens()->delete();
 
         $request = app()->bound('request') ? request() : null;
-        if ($request !== null && $request->hasSession() && Auth::guard('web')->id() === $user->id) {
+        if ($preserveCurrentSession && $request !== null && $request->hasSession() && Auth::guard('web')->id() === $user->id) {
             $request->session()->migrate(true);
         }
 
@@ -65,7 +73,7 @@ class ProfileService
             $table = (string) config('session.table', 'sessions');
             if (Schema::hasTable($table)) {
                 $query = DB::table($table)->where('user_id', $user->id);
-                if ($request !== null && $request->hasSession()) {
+                if ($preserveCurrentSession && $request !== null && $request->hasSession()) {
                     $query->where('id', '!=', $request->session()->getId());
                 }
                 $query->delete();

@@ -46,12 +46,20 @@ class CollectionController extends Controller
     /**
      * Display the specified collection.
      */
-    public function show(Collection $collection): JsonResponse
+    public function show(Request $request, Collection $collection): JsonResponse
     {
         Gate::authorize('view', $collection);
 
+        $limit = max(1, min($request->integer('per_page', 50), 100));
+
+        $collection
+            ->loadCount('books')
+            ->load([
+                'books' => fn ($query) => $query->limit($limit),
+            ]);
+
         return response()->success(
-            new CollectionResource($collection->load('books')),
+            new CollectionResource($collection),
             'Collection retrieved successfully'
         );
     }

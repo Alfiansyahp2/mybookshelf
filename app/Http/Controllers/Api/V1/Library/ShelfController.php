@@ -45,11 +45,19 @@ class ShelfController extends Controller
     /**
      * Display the specified shelf.
      */
-    public function show(Shelf $shelf): JsonResponse
+    public function show(Request $request, Shelf $shelf): JsonResponse
     {
         Gate::authorize('view', $shelf);
 
-        return response()->success(new ShelfResource($shelf->load('books')), 'Shelf retrieved successfully');
+        $limit = max(1, min($request->integer('per_page', 50), 100));
+
+        $shelf
+            ->loadCount('books')
+            ->load([
+                'books' => fn ($query) => $query->orderBy('position')->limit($limit),
+            ]);
+
+        return response()->success(new ShelfResource($shelf), 'Shelf retrieved successfully');
     }
 
     /**

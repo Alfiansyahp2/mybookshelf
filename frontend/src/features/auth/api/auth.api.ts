@@ -10,6 +10,17 @@ export interface AuthResponse {
     user: User;
 }
 
+export interface ForgotPasswordPayload {
+    email: string;
+}
+
+export interface ResetPasswordPayload {
+    token: string;
+    email: string;
+    password: string;
+    password_confirmation: string;
+}
+
 export const authApi = {
     /**
      * Get CSRF cookie for Sanctum SPA authentication.
@@ -34,6 +45,28 @@ export const authApi = {
         await this.getCsrfCookie();
         const response = await apiClient.post("/v1/auth/register", credentials);
         return response.data || response;
+    },
+
+    /**
+     * Request a password reset link (SPA session-based + CSRF).
+     */
+    async forgotPassword(
+        payload: ForgotPasswordPayload,
+    ): Promise<{ sent?: boolean }> {
+        await this.getCsrfCookie();
+        const response = await apiClient.post("/v1/auth/forgot-password", payload);
+        return (response.data || response) as { sent?: boolean };
+    },
+
+    /**
+     * Complete password reset with emailed token (SPA session-based + CSRF).
+     */
+    async resetPassword(
+        payload: ResetPasswordPayload,
+    ): Promise<{ reset?: boolean }> {
+        await this.getCsrfCookie();
+        const response = await apiClient.post("/v1/auth/reset-password", payload);
+        return (response.data || response) as { reset?: boolean };
     },
 
     me: authSessionApi.me,

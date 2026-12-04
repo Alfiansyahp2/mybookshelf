@@ -32,7 +32,7 @@ export interface BooksListResponse {
 // Raw API Book type (snake_case from Laravel)
 export interface RawBook {
     id: string;
-    user_id: string;
+    user_id?: string;
     shelf_id: string | null;
     title: string;
     author: string;
@@ -71,7 +71,7 @@ export interface RawBook {
     read_dates: string[] | null;
     date_added: string;
     last_modified: string;
-    deleted_at: string | null;
+    deleted_at?: string | null;
 }
 
 export function transformBook(raw: RawBook): Book {

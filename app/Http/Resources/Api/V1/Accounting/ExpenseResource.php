@@ -24,7 +24,6 @@ class ExpenseResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'user_id' => $this->user_id,
             'book_id' => $this->book_id,
             'title' => $this->title,
             'description' => $this->description,
@@ -54,7 +53,6 @@ class ExpenseResource extends JsonResource
             'book' => $this->whenLoaded('book', fn () => new BookResource($this->book)),
             'created_at' => $this->toIso8601($this->created_at),
             'updated_at' => $this->toIso8601($this->updated_at),
-            'deleted_at' => $this->toIso8601($this->deleted_at),
         ];
     }
 }

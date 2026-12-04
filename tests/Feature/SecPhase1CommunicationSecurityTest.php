@@ -10,6 +10,7 @@ use App\Models\Expense;
 use App\Models\ExpenseCategory;
 use App\Models\User;
 use App\Services\Accounting\AccountingReportService;
+use Illuminate\Auth\Notifications\ResetPassword;
 use Illuminate\Auth\Notifications\VerifyEmail;
 use Illuminate\Foundation\Http\Middleware\ValidateCsrfToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -106,6 +107,21 @@ PHP;
                 'password_confirmation' => 'StrongPass123',
             ])
             ->assertStatus(419);
+
+        $this->withHeaders($headers)
+            ->postJson('/api/v1/auth/forgot-password', [
+                'email' => $user->email,
+            ])
+            ->assertStatus(419);
+
+        $this->withHeaders($headers)
+            ->postJson('/api/v1/auth/reset-password', [
+                'token' => 'fake-token',
+                'email' => $user->email,
+                'password' => 'NewStrong123',
+                'password_confirmation' => 'NewStrong123',
+            ])
+            ->assertStatus(419);
     }
 
     public function test_sec06_trusted_proxies_honor_forwarded_ip_and_https_only_when_configured(): void
@@ -191,12 +207,16 @@ PHP;
             ->assertStatus(422)
             ->assertJsonValidationErrors(['per_page']);
 
-        // Library shelf_id UUID validation + temporary per_page=500 SPA compatibility
+        // Library shelf_id UUID validation + strict per_page max 100
         $this->getJson('/api/v1/books?shelf_id=invalid-uuid')
             ->assertStatus(422)
             ->assertJsonValidationErrors(['shelf_id']);
 
         $this->getJson('/api/v1/books?per_page=500')
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['per_page']);
+
+        $this->getJson('/api/v1/books?per_page=100')
             ->assertOk();
 
         // Reading sessions query validation
@@ -450,5 +470,89 @@ PHP;
             ->assertJsonPath('data.top_author', 'Martin Fowler');
 
         $this->artisan('accounting:sync-books')->assertSuccessful();
+    }
+
+    public function test_sec09_forgot_and_reset_password_flow_enforces_policy_and_revokes_sessions(): void
+    {
+        Notification::fake();
+
+        $user = User::factory()->create([
+            'password' => Hash::make('OldStrong123'),
+            'remember_token' => 'initial-reset-remember-token',
+        ]);
+        $user->createToken('existing-token');
+
+        if (DB::getSchemaBuilder()->hasTable(config('session.table', 'sessions'))) {
+            config(['session.driver' => 'database']);
+            DB::table(config('session.table', 'sessions'))->insert([
+                'id' => 'reset-session-'.Str::random(10),
+                'user_id' => $user->id,
+                'ip_address' => '127.0.0.1',
+                'user_agent' => 'PHPUnit',
+                'payload' => base64_encode(serialize([])),
+                'last_activity' => time(),
+            ]);
+        }
+
+        // Unknown email still returns generic 200 without user enumeration
+        $this->postJson('/api/v1/auth/forgot-password', [
+            'email' => 'unknown-reader@example.com',
+        ])->assertOk();
+        Notification::assertNothingSent();
+
+        // Known email sends ResetPassword notification targeting SPA /reset-password route
+        $this->postJson('/api/v1/auth/forgot-password', [
+            'email' => $user->email,
+        ])->assertOk();
+
+        $capturedToken = null;
+        Notification::assertSentTo($user, ResetPassword::class, function (ResetPassword $notification) use ($user, &$capturedToken): bool {
+            $capturedToken = $notification->token;
+            $resetUrl = $notification->toMail($user)->actionUrl;
+
+            return str_contains($resetUrl, '/reset-password?')
+                && str_contains($resetUrl, 'token='.urlencode($notification->token))
+                && str_contains($resetUrl, 'email='.urlencode($user->email));
+        });
+
+        $this->assertNotNull($capturedToken);
+
+        // Weak password rejected by Password::defaults()
+        $this->postJson('/api/v1/auth/reset-password', [
+            'token' => $capturedToken,
+            'email' => $user->email,
+            'password' => '12345678',
+            'password_confirmation' => '12345678',
+        ])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['password']);
+
+        // Valid reset updates password, rotates remember_token, revokes tokens & DB sessions
+        $this->postJson('/api/v1/auth/reset-password', [
+            'token' => $capturedToken,
+            'email' => $user->email,
+            'password' => 'ResetStrong123',
+            'password_confirmation' => 'ResetStrong123',
+        ])->assertOk();
+
+        $freshUser = $user->fresh();
+        $this->assertTrue(Hash::check('ResetStrong123', $freshUser->password));
+        $this->assertNotSame('initial-reset-remember-token', $freshUser->remember_token);
+        $this->assertSame(0, $freshUser->tokens()->count());
+
+        if (DB::getSchemaBuilder()->hasTable(config('session.table', 'sessions'))) {
+            $remainingSessions = DB::table(config('session.table', 'sessions'))
+                ->where('user_id', $user->id)
+                ->count();
+            $this->assertSame(0, $remainingSessions);
+        }
+
+        // Consumed token cannot be reused
+        $this->postJson('/api/v1/auth/reset-password', [
+            'token' => $capturedToken,
+            'email' => $user->email,
+            'password' => 'AnotherStrong123',
+            'password_confirmation' => 'AnotherStrong123',
+        ])->assertStatus(422);
     }
 }
