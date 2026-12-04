@@ -34,7 +34,7 @@ export type TimelineEventType =
 
 export interface Expense {
     id: string;
-    user_id: string;
+    user_id?: string;
     book_id?: string;
     title: string;
     description?: string;
@@ -74,7 +74,7 @@ export interface Expense {
 
 export interface ExpenseCategory {
     id: string;
-    user_id: string;
+    user_id?: string;
     name: string;
     description?: string;
     color: string;
@@ -94,7 +94,7 @@ export interface ExpenseCategory {
 
 export interface Budget {
     id: string;
-    user_id: string;
+    user_id?: string;
     category_id?: string;
     name: string;
     description?: string;
@@ -136,7 +136,7 @@ export interface CurrencyRate {
 
 export interface AccountingTimelineEvent {
     id: string;
-    user_id: string;
+    user_id?: string;
     expense_id?: string;
     budget_id?: string;
     type: TimelineEventType;

@@ -30,7 +30,6 @@ class ExpenseCategoryResource extends JsonResource
 
         return [
             'id' => $this->id,
-            'user_id' => $this->user_id,
             'name' => $this->name,
             'description' => $this->description,
             'color' => $this->color,
@@ -47,7 +46,6 @@ class ExpenseCategoryResource extends JsonResource
             'budgets' => BudgetResource::collection($this->whenLoaded('budgets')),
             'created_at' => $this->toIso8601($this->created_at),
             'updated_at' => $this->toIso8601($this->updated_at),
-            'deleted_at' => $this->toIso8601($this->deleted_at),
         ];
     }
 }

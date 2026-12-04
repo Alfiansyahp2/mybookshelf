@@ -11,6 +11,7 @@ use App\Http\Resources\Api\V1\Accounting\ExpenseResource;
 use App\Models\ExpenseCategory;
 use App\Services\Accounting\ExpenseCategoryService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Gate;
 
@@ -61,13 +62,18 @@ class ExpenseCategoryController extends Controller
     /**
      * Display the specified expense category.
      */
-    public function show(ExpenseCategory $category): JsonResponse
+    public function show(Request $request, ExpenseCategory $category): JsonResponse
     {
         Gate::authorize('view', $category);
 
+        $limit = max(1, min($request->integer('per_page', 50), 100));
+
         $category
             ->loadSum('expenses as total_expenses', 'amount_base_currency')
-            ->load(['expenses', 'budgets']);
+            ->load([
+                'expenses' => fn ($query) => $query->latest('expense_date')->limit($limit),
+                'budgets' => fn ($query) => $query->latest('created_at')->limit($limit),
+            ]);
 
         return response()->success(
             new ExpenseCategoryResource($category),

@@ -7,6 +7,7 @@ use Exception;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
 class CurrencyRateService
 {
@@ -420,7 +421,18 @@ class CurrencyRateService
             return (float) $rate->rate;
         }
 
-        return self::FALLBACK_RATES_TO_IDR[$code] ?? 1.0;
+        if (array_key_exists($code, self::FALLBACK_RATES_TO_IDR)) {
+            return self::FALLBACK_RATES_TO_IDR[$code];
+        }
+
+        Log::warning('CurrencyRateService::resolveIdrRateWithFallback missing rate', [
+            'currency' => $code,
+            'user_id' => $userId,
+        ]);
+
+        throw ValidationException::withMessages([
+            'currency' => ["No active exchange rate found for {$code} to IDR."],
+        ]);
     }
 
     /**

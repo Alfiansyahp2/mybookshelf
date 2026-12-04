@@ -25,18 +25,7 @@
     <meta property="twitter:image" content="/og-image.svg">
 
     <!-- Anti-flicker Theme Script (Default Light Mode) -->
-    <script>
-      (function() {
-        try {
-          var t = localStorage.getItem('theme');
-          if (t === 'dark') {
-            document.documentElement.classList.add('dark');
-          } else {
-            document.documentElement.classList.remove('dark');
-          }
-        } catch (e) {}
-      })();
-    </script>
+    <script src="/theme-init.js"></script>
   </head>
   <body>
     <div id="root"></div>

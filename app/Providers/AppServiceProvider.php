@@ -113,5 +113,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('exports', function (Request $request): Limit {
             return Limit::perMinute(5)->by($request->user()?->id ?: $request->ip());
         });
+
+        RateLimiter::for('media', function (Request $request): Limit {
+            return Limit::perMinute(60)->by($request->user()?->id ?: $request->ip());
+        });
     }
 }

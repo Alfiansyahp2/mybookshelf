@@ -23,7 +23,6 @@ class ShelfResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'user_id' => $this->user_id,
             'name' => $this->name,
             'capacity' => $this->capacity,
             'order' => $this->order,
@@ -35,7 +34,7 @@ class ShelfResource extends JsonResource
             'occupancy' => $this->when(
                 $this->relationLoaded('books'),
                 function (): array {
-                    $occupied = $this->books->count();
+                    $occupied = (int) ($this->books_count ?? $this->books->count());
 
                     return [
                         'total' => $this->capacity,

@@ -10,7 +10,7 @@ Route::get('/health', HealthController::class);
 
 // Cryptographically signed temporary media endpoint (used when local disk serves private files)
 Route::get('v1/media/signed', SignedMediaController::class)
-    ->middleware('signed')
+    ->middleware(['signed', 'throttle:media'])
     ->name('api.v1.media.signed');
 
 require __DIR__.'/api/v1/auth.php';

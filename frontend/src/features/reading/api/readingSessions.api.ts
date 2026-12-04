@@ -3,7 +3,7 @@ import type { Book } from "@shared/types";
 
 export interface ReadingSession {
     id: string;
-    user_id: string;
+    user_id?: string;
     book_id: string;
     start_time: string;
     end_time: string | null;

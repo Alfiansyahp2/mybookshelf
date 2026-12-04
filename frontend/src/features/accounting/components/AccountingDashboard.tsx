@@ -24,7 +24,6 @@ export default function AccountingDashboard({
 }: AccountingDashboardProps) {
     const { t } = useTranslation();
     const { data: overview, isLoading } = useAccountingOverview({ period });
-    const { data: monthOverview } = useAccountingOverview({ period: "month" });
 
     if (isLoading) {
         return (
@@ -39,8 +38,7 @@ export default function AccountingDashboard({
 
     const budgetData = overview?.budget;
     const categoriesData = overview?.expenses_by_category || [];
-    const recentExpenses: Expense[] =
-        monthOverview?.recent_expenses || overview?.recent_expenses || [];
+    const recentExpenses: Expense[] = overview?.recent_expenses || [];
 
     return (
         <div className="space-y-6">
